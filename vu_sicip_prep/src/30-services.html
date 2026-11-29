@@ -1,0 +1,134 @@
+
+<!-- ============================================================ PART III -->
+<section class="chapter" id="ch-transport" data-title="TCP, UDP and ports" data-part="Part III · Transport, services and security">
+  <header>
+    <div class="kicker">Transport, services and security</div>
+    <h2 class="title">TCP, UDP and ports</h2>
+    <p class="lede">TCP is reliable and connection-oriented; UDP is fast and connectionless; ports pick the application.</p>
+  </header>
+  <div class="table-wrap"><table class="data">
+    <tr><th></th><th>TCP</th><th>UDP</th></tr>
+    <tr><td>Connection</td><td>Connection-oriented: <b>SYN → SYN-ACK → ACK</b></td><td>Connectionless</td></tr>
+    <tr><td>Reliability</td><td>ACKs, retransmission, ordering, <b>flow control (sliding window)</b>, congestion control</td><td>Best effort</td></tr>
+    <tr><td>Header</td><td>20–60 bytes</td><td><b>8 bytes</b></td></tr>
+    <tr><td>Used by</td><td>HTTP(S), FTP, SMTP, SSH, Telnet, POP3, IMAP</td><td>DNS queries, DHCP, TFTP, SNMP, NTP, VoIP/streaming</td></tr>
+  </table></div>
+  <p>TCP closes with FIN/ACK in both directions; <b>RST</b> aborts. The ACK number is the <b>next byte expected</b>. Ports: <b>well-known 0–1023</b>, registered 1024–49151, dynamic 49152–65535. A <b>socket</b> = IP + port.</p>
+  <div class="table-wrap"><table class="data">
+    <tr><th>Port</th><th>Service</th><th>Port</th><th>Service</th></tr>
+    <tr><td>20 / 21</td><td>FTP data / control</td><td>110</td><td>POP3</td></tr>
+    <tr><td>22</td><td>SSH</td><td>123</td><td>NTP</td></tr>
+    <tr><td>23</td><td>Telnet</td><td>143</td><td>IMAP</td></tr>
+    <tr><td>25</td><td>SMTP</td><td>161 / 162</td><td>SNMP / trap</td></tr>
+    <tr><td>53</td><td>DNS</td><td>179</td><td>BGP</td></tr>
+    <tr><td>67 / 68</td><td>DHCP server / client</td><td>443</td><td>HTTPS</td></tr>
+    <tr><td>69</td><td>TFTP</td><td>514</td><td>Syslog</td></tr>
+    <tr><td>80</td><td>HTTP</td><td>3389</td><td>RDP</td></tr>
+  </table></div>
+  <div class="widget" data-widget="portDrill"></div>
+  <div class="callout recap"><div class="ct">✔ Must remember</div><p>SYN, SYN-ACK, ACK. UDP header 8 bytes. Well-known 0–1023. FTP 20/21, SSH 22, Telnet 23, SMTP 25, DNS 53, DHCP 67/68, TFTP 69, HTTP 80, POP3 110, NTP 123, IMAP 143, SNMP 161, HTTPS 443.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q":"The TCP three-way handshake is …","o":["SYN, ACK, SYN-ACK","SYN, SYN-ACK, ACK","ACK, SYN, FIN","SYN, FIN, ACK"],"a":1,"e":"Client SYN, server SYN-ACK, client ACK.","h":"Request, agree, confirm."},
+    {"q":"Size of the UDP header?","o":["8 bytes","20 bytes","16 bytes","40 bytes"],"a":0,"e":"Source port, destination port, length, checksum: 2 bytes each.","h":"Very small."},
+    {"q":"Which protocol uses UDP port 69?","o":["FTP","TFTP","SNMP","DHCP"],"a":1,"e":"TFTP, often used to copy IOS images.","h":"Trivial."},
+    {"q":"HTTPS uses port …","o":["80","8080","443","22"],"a":2,"e":"HTTP over TLS on TCP 443.","h":"Secure web."},
+    {"q":"Which application normally uses UDP?","o":["SMTP","SSH","DNS query","HTTP"],"a":2,"e":"DNS queries use UDP 53.","h":"Name lookups."},
+    {"q":"TCP flow control uses …","o":["Checksum","Sliding window","TTL","Port numbers"],"a":1,"e":"The receiver advertises how much it can accept.","h":"Window size."},
+    {"q":"A segment carries bytes 1001–2000. The receiver’s ACK number is …","o":["1000","2000","2001","1001"],"a":2,"e":"ACK = next byte expected.","h":"Next byte."},
+    {"q":"A secure replacement for Telnet is …","o":["FTP","SSH","SNMP","HTTP"],"a":1,"e":"SSH (22) encrypts; Telnet (23) is plain text.","h":"Secure shell."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-services" data-title="DNS, DHCP, ARP, ICMP and NAT" data-part="Part III · Transport, services and security">
+  <header>
+    <div class="kicker">Transport, services and security</div>
+    <h2 class="title">DNS, DHCP, ARP, ICMP and NAT</h2>
+    <p class="lede">The services that resolve names, hand out addresses, find MACs, report errors and share public addresses.</p>
+  </header>
+  <div class="table-wrap"><table class="data">
+    <tr><th>Service</th><th>What to know</th></tr>
+    <tr><td><b>DNS</b></td><td>Name → IP; distributed hierarchy: root → TLD (.com, .bd) → authoritative. <b>Recursive</b> query: resolver returns the final answer; <b>iterative</b>: servers return referrals. Answers cached for their TTL. UDP 53 for queries, <b>TCP 53 for zone transfers</b>.</td></tr>
+    <tr><td>DNS records</td><td><b>A</b> (IPv4), <b>AAAA</b> (IPv6), <b>CNAME</b> (alias), <b>MX</b> (mail server), <b>NS</b> (name server), <b>PTR</b> (reverse), SOA.</td></tr>
+    <tr><td><b>DHCP</b></td><td>Gives IP, mask, gateway, DNS, lease. <b>DORA</b>: Discover (broadcast), Offer, Request, Acknowledge. UDP 67/68. Server on another subnet → router needs <code>ip helper-address</code> (relay).</td></tr>
+    <tr><td><b>ARP</b></td><td>Known IPv4 → MAC on the local link. <b>Request = broadcast, reply = unicast.</b> For remote hosts a PC ARPs for its default gateway. ARP spoofing is an attack.</td></tr>
+    <tr><td><b>ICMP</b></td><td><b>ping</b> = Echo Request (type 8) / Echo Reply (type 0); Destination Unreachable = 3; Time Exceeded = 11. <b>traceroute</b> raises TTL 1, 2, 3 … to list each router.</td></tr>
+    <tr><td><b>NAT</b></td><td>Private → public at the edge. <b>Static</b> (one-to-one), <b>dynamic</b> (pool), <b>PAT / overload</b> (many hosts share one public IP by port). Inside local = private address; inside global = its public address.</td></tr>
+    <tr><td>Others</td><td>NTP (time, UDP 123), SNMP (monitoring, 161/162), Syslog (514); SMTP sends mail, POP3 downloads, IMAP keeps mail on the server.</td></tr>
+  </table></div>
+  <div class="callout paper"><div class="ct">🎯 Interview favourite · typing a URL</div><p>DNS resolves the name → the PC checks whether the server is local; if not, ARP finds the <b>default gateway</b>’s MAC → TCP three-way handshake to port 443 → TLS → HTTP request and response.</p></div>
+  <div class="callout recap"><div class="ct">✔ Must remember</div><p>A, AAAA, CNAME, MX, NS, PTR. DNS UDP 53 (TCP for zone transfer). DHCP DORA, 67/68, relay = ip helper-address. ARP request broadcast, reply unicast. ping = ICMP 8/0; traceroute uses TTL. PAT = NAT overload.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q":"Which DNS record maps a name to an IPv6 address?","o":["A","AAAA","PTR","MX"],"a":1,"e":"A = IPv4, AAAA = IPv6.","h":"Quad-A."},
+    {"q":"Which DNS record identifies a domain’s mail server?","o":["CNAME","NS","MX","SOA"],"a":2,"e":"MX = mail exchanger.","h":"Mail."},
+    {"q":"The DHCP message order is …","o":["Request, Offer, Discover, Ack","Discover, Offer, Request, Acknowledge","Offer, Discover, Ack, Request","Discover, Request, Offer, Ack"],"a":1,"e":"DORA.","h":"D-O-R-A."},
+    {"q":"The DHCP server is on another subnet. The router needs …","o":["NAT","ip helper-address","a static route only","proxy ARP"],"a":1,"e":"Routers do not forward broadcasts; the relay forwards the request.","h":"Relay."},
+    {"q":"An ARP request is sent as a …","o":["unicast","broadcast","multicast","anycast"],"a":1,"e":"The target MAC is unknown, so it is broadcast.","h":"Unknown MAC."},
+    {"q":"Ping uses which ICMP messages?","o":["Echo Request and Echo Reply","Time Exceeded","Destination Unreachable","Redirect"],"a":0,"e":"Types 8 and 0.","h":"Echo."},
+    {"q":"Traceroute works by changing which IP field?","o":["Protocol","TTL","Checksum","Flags"],"a":1,"e":"Each router in turn returns Time Exceeded.","h":"Time to live."},
+    {"q":"Many inside hosts share one public IP using port numbers. This is …","o":["Static NAT","Dynamic NAT","PAT (NAT overload)","NAT64"],"a":2,"e":"Port Address Translation.","h":"Overload."},
+    {"q":"Which protocol keeps e-mail on the server and syncs folders?","o":["SMTP","POP3","IMAP","MIME"],"a":2,"e":"IMAP; POP3 usually downloads and deletes.","h":"Not POP3."},
+    {"q":"DNS zone transfers use …","o":["UDP 53","TCP 53","UDP 67","TCP 25"],"a":1,"e":"Large and must be reliable.","h":"Reliable transport."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-security" data-title="Security essentials" data-part="Part III · Transport, services and security">
+  <header>
+    <div class="kicker">Transport, services and security</div>
+    <h2 class="title">Security essentials</h2>
+    <p class="lede">The CIA triad, attacks, which key does what, and the defences a network admin uses.</p>
+  </header>
+  <div class="table-wrap"><table class="data">
+    <tr><th>Topic</th><th>What to know</th></tr>
+    <tr><td><b>CIA triad</b></td><td><b>Confidentiality</b> (only authorised readers), <b>Integrity</b> (no unauthorised change), <b>Availability</b> (works when needed). DoS attacks availability.</td></tr>
+    <tr><td>Attacks</td><td><b>Passive</b>: eavesdropping, traffic analysis. <b>Active</b>: masquerade (spoofing), replay, modification, DoS/DDoS. Also man-in-the-middle, phishing, MAC flooding, ARP spoofing.</td></tr>
+    <tr><td>Malware</td><td>Virus (needs a host file), <b>worm</b> (spreads by itself), Trojan (disguised), ransomware.</td></tr>
+    <tr><td>Cryptography</td><td><b>Symmetric</b> (one shared key): DES, 3DES, <b>AES</b>. <b>Asymmetric</b> (public/private pair): <b>RSA</b>, ECC, Diffie-Hellman. <b>Hash</b> (integrity, one-way): MD5, SHA-256.</td></tr>
+    <tr><td>Which key?</td><td>Confidential message to Bob → encrypt with <b>Bob’s public key</b>. Digital signature → sign with <b>your own private key</b>.</td></tr>
+    <tr><td>Defences</td><td><b>Firewall</b> (filters; stateful tracks connections), <b>IDS</b> (detects/alerts) vs <b>IPS</b> (blocks inline), <b>VPN</b> (IPsec: ESP encrypts; SSL/TLS), DMZ for public servers.</td></tr>
+    <tr><td>AAA</td><td>Authentication, authorization, accounting. <b>RADIUS</b> (open, UDP) vs <b>TACACS+</b> (Cisco, TCP 49, encrypts the whole body). 802.1X port authentication.</td></tr>
+    <tr><td>Switch security</td><td>Port security, DHCP snooping, Dynamic ARP Inspection, shut unused ports.</td></tr>
+    <tr><td>Device access</td><td><code>enable secret</code> (hashed), <code>service password-encryption</code>, SSH instead of Telnet (<code>transport input ssh</code>).</td></tr>
+    <tr><td>Wi-Fi</td><td>WEP broken → WPA → <b>WPA2 (AES)</b> → <b>WPA3 (SAE)</b>. 2.4 GHz non-overlapping channels <b>1, 6, 11</b>.</td></tr>
+  </table></div>
+  <h3>ACLs</h3>
+  <div class="table-wrap"><table class="data">
+    <tr><th>Type</th><th>Numbers</th><th>Matches</th><th>Place</th></tr>
+    <tr><td><b>Standard</b></td><td>1–99</td><td>Source IP only</td><td>Near the <b>destination</b></td></tr>
+    <tr><td><b>Extended</b></td><td>100–199</td><td>Source, destination, protocol, port</td><td>Near the <b>source</b></td></tr>
+  </table></div>
+  <p>Processed top-down, first match wins, and every ACL ends with an invisible <b>implicit deny any</b>.</p>
+  <div class="callout recap"><div class="ct">✔ Must remember</div><p>CIA. Passive vs active attacks. AES symmetric, RSA asymmetric, SHA hash. Encrypt with receiver’s public key; sign with own private key. IDS detects, IPS blocks. Standard ACL 1–99 near destination; extended 100–199 near source; implicit deny. WPA2 AES, WPA3 SAE.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q":"A DoS attack violates …","o":["Confidentiality","Integrity","Availability","Non-repudiation"],"a":2,"e":"The service becomes unavailable.","h":"The service stops."},
+    {"q":"Traffic analysis is …","o":["an active attack","a passive attack","a replay attack","a DoS attack"],"a":1,"e":"The attacker only observes.","h":"Observing only."},
+    {"q":"Alice sends Bob a message only Bob can read. She encrypts with …","o":["Alice’s private key","Alice’s public key","Bob’s public key","Bob’s private key"],"a":2,"e":"Only Bob’s private key can decrypt it.","h":"Bob decrypts."},
+    {"q":"A digital signature is created with the sender’s …","o":["public key","private key","session key","receiver’s public key"],"a":1,"e":"Verified with the sender’s public key.","h":"Only the sender can sign."},
+    {"q":"Which is symmetric?","o":["RSA","AES","Diffie-Hellman","ECC"],"a":1,"e":"AES uses one shared key.","h":"One key."},
+    {"q":"A standard ACL filters on …","o":["source IP only","destination IP only","ports","protocol"],"a":0,"e":"Standard ACLs check only the source.","h":"Simplest."},
+    {"q":"Where should an extended ACL go?","o":["Near the destination","Near the source","Every interface","The switch"],"a":1,"e":"Drop unwanted traffic early.","h":"Stop it early."},
+    {"q":"What is at the end of every ACL?","o":["permit any","implicit deny any","log","nothing"],"a":1,"e":"Unmatched traffic is denied.","h":"Implicit."},
+    {"q":"A device that sits inline and blocks attacks is …","o":["IDS","IPS","Proxy","Honeypot"],"a":1,"e":"IPS prevents; IDS only alerts.","h":"P = prevention."},
+    {"q":"Self-spreading malware that needs no host file is a …","o":["virus","worm","Trojan","rootkit"],"a":1,"e":"Worms replicate over the network by themselves.","h":"No host."},
+    {"q":"Which Wi-Fi security uses SAE?","o":["WEP","WPA","WPA2","WPA3"],"a":3,"e":"WPA3 replaces the PSK handshake with SAE.","h":"Newest."}
+  ]</script></div>
+</section>
+
+<!-- ============================================================ PART IV -->
+<section class="chapter" id="ch-mock" data-title="Timed mock test" data-part="Part IV · Practice">
+  <header>
+    <div class="kicker">Practice</div>
+    <h2 class="title">Timed mock test</h2>
+    <p class="lede">A random paper from every chapter, one minute per question, with a per-topic score.</p>
+  </header>
+  <p>Aim for <b>80% or more</b>. After each attempt, re-read the “Must remember” boxes of your weakest chapters.</p>
+  <div class="callout paper"><div class="ct">🎯 Exam-day strategy</div>
+    <ul>
+      <li>Check for <b>negative marking</b>; if it exists, skip questions where you cannot rule out at least two options.</li>
+      <li>First pass: everything you know instantly. Second pass: subnetting and formula questions.</li>
+      <li>Write the mask row <code>128 192 224 240 248 252 254 255</code> on your rough sheet first.</li>
+      <li>Watch for NOT / EXCEPT in the question.</li>
+      <li>Interview: be ready to explain the OSI model, subnet a /24, describe what happens when you open a website, and say why you want CCNA and can commit to 4 months plus Japanese classes.</li>
+    </ul>
+  </div>
+  <div class="widget" data-widget="mockExam"></div>
+</section>

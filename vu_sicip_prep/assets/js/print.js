@@ -1,8 +1,7 @@
 /* Print mode: open index.html?print to get the PDF layout of the same book.
-   - every static widget is started at once (so its default worked example is printed)
-   - drill-type widgets are replaced by a pointer to the web book
+   - only the subnet calculator is printed (as a worked example); other widgets are hidden
    - each chapter's quiz becomes numbered MCQs with an answer key at the end of the chapter
-   - the mock-test chapter gets a fixed 50-question paper (seeded) with an answer key
+   - the mock-test chapter points to the timed web version
    - a printed table of contents is inserted after the cover */
 (function () {
   'use strict';
@@ -10,7 +9,7 @@
   document.documentElement.classList.add('print');
   const Book = window.Book, el = Book.el;
   const WEB = 'https://mrb-rafi.github.io/paper-lessons/vu_sicip_prep/';
-  const interactiveOnly = { heroDemo: 1, layerQuiz: 1, subnetDrill: 1, portDrill: 1, mockExam: 1, iosDemo: 1 };
+  const printed = { subnetCalc: 1 }; // the only widget worth printing (a worked subnetting example)
   const L = 'abcd';
 
   function printQuiz(items, host, startNo, title) {
@@ -37,9 +36,9 @@
     document.querySelectorAll('[data-widget]').forEach(function (w) {
       const name = w.getAttribute('data-widget');
       w._started = true;
-      if (interactiveOnly[name]) {
-        w.innerHTML = '<div class="wt">Interactive drill</div><div class="wd">This exercise (' + name.replace(/([A-Z])/g, ' $1').toLowerCase() + ') runs in the web book: <a href="' + WEB + '">' + WEB + '</a></div>';
+      if (!printed[name]) {
         if (name === 'heroDemo') w.closest('.hero-demo').style.display = 'none';
+        w.style.display = 'none';
         return;
       }
       try { Book.widgets[name](w); } catch (e) { w.innerHTML = '<div class="note">(' + name + ')</div>'; }
@@ -53,21 +52,9 @@
       printQuiz(items, q, 1, 'Practice MCQs');
       answerKey(items, ch, 1);
     });
-    // mock paper
+    // mock test: the PDF only points to the timed version in the web book (a printed paper would repeat the chapter MCQs)
     const mock = document.getElementById('ch-mock');
-    if (mock) {
-      const rnd = Book.rng(2026);
-      const byCh = {};
-      Book.shuffle(bank, rnd).forEach(function (x) { (byCh[x.ch] = byCh[x.ch] || []).push(x); });
-      const keys = Object.keys(byCh); let paper = [];
-      while (paper.length < Math.min(50, bank.length)) keys.forEach(function (k) { if (byCh[k].length && paper.length < 50) paper.push(byCh[k].pop()); });
-      paper = Book.shuffle(paper, rnd);
-      const intro = el('p', { html: '<b>Mock paper A</b> — 50 questions, 50 minutes. The questions are drawn from the chapter banks (so a few will look familiar); cover the answer key and treat it as a real test. More random papers, with a timer and per-topic score, are in the web book.' }, mock);
-      const host = el('div', { class: 'quiz' }, mock);
-      printQuiz(paper, host, 1, 'Mock paper A');
-      answerKey(paper.map(function (x) { return Object.assign({}, x, { e: (x.e || '') + ' [Ch. ' + x.chNum + ']' }); }), mock, 1);
-      void intro;
-    }
+    if (mock) el('p', { html: 'The timed mock test (random papers from all chapters, per-topic score) runs in the web book: <a href="' + WEB + '#ch-mock">' + WEB + '#ch-mock</a>. On paper: cover the answer keys and redo each chapter’s MCQs.' }, mock);
     // printed table of contents
     const hero = document.getElementById('top');
     const toc = el('div', { class: 'ptoc' });

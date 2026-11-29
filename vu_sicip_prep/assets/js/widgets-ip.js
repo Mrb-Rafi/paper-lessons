@@ -1,4 +1,4 @@
-/* Widgets for Part III (IPv4, subnetting, VLSM, IPv6, routing). */
+/* Part II widgets (IPv4, subnetting, VLSM, routing). */
 (function () {
   'use strict';
   const Book = window.Book, W = Book.widgets, el = Book.el;
@@ -157,58 +157,6 @@
       });
       out.innerHTML = '<table><tr><th>Name</th><th>Hosts</th><th>Prefix (usable)</th><th>Mask</th><th>Network</th><th>Range</th><th>Broadcast</th></tr>' + rows + '</table>' +
         '<div class="note">' + (ok ? 'Next free address: ' + IP.str(next >>> 0) + '.' : 'Some subnets do not fit in ' + base.value + '.') + '</div>';
-    }
-    draw();
-  };
-
-  // ---------------------------------------------------------------- IPv6 compress / expand / EUI-64
-  W.ipv6Demo = function (host) {
-    Book.head(host, 'IPv6 shortener and EUI-64', 'Type any valid IPv6 address (full or shortened), or a MAC address for EUI-64.');
-    const c = el('div', { class: 'controls' }, host);
-    const inp = el('input', { type: 'text', value: '2001:0DB8:0000:0000:0000:FF00:0042:8329', style: 'width:26em;max-width:100%' }, el('label', { text: 'IPv6 ' }, c));
-    const c2 = el('div', { class: 'controls' }, host);
-    const mac = el('input', { type: 'text', value: '00:1A:2B:3C:4D:5E', style: 'width:12em' }, el('label', { text: 'MAC ' }, c2));
-    const out = el('div', { class: 'out' }, host);
-    inp.addEventListener('input', draw); mac.addEventListener('input', draw);
-    function expand(s) {
-      s = s.trim().toLowerCase();
-      if (!/^[0-9a-f:]+$/.test(s) || (s.match(/::/g) || []).length > 1) return null;
-      let parts;
-      if (s.indexOf('::') >= 0) {
-        const lr = s.split('::'), L = lr[0] ? lr[0].split(':') : [], R = lr[1] ? lr[1].split(':') : [];
-        const miss = 8 - L.length - R.length; if (miss < 1) return null;
-        parts = L.concat(Array(miss).fill('0'), R);
-      } else parts = s.split(':');
-      if (parts.length !== 8 || parts.some(function (p) { return !/^[0-9a-f]{1,4}$/.test(p); })) return null;
-      return parts.map(function (p) { return ('0000' + p).slice(-4); });
-    }
-    function compress(full) {
-      const g = full.map(function (p) { return p.replace(/^0+(?=.)/, ''); });
-      let best = -1, bl = 0;
-      for (let i = 0; i < 8;) { if (g[i] === '0') { let j = i; while (j < 8 && g[j] === '0') j++; if (j - i > bl) { bl = j - i; best = i; } i = j; } else i++; }
-      if (bl < 2) return g.join(':');
-      return g.slice(0, best).join(':') + '::' + g.slice(best + bl).join(':');
-    }
-    function type(full) {
-      const f = parseInt(full[0], 16);
-      if (full.join('') === '0'.repeat(31) + '1') return 'loopback ::1';
-      if (full.join('') === '0'.repeat(32)) return 'unspecified ::';
-      if ((f & 0xffc0) === 0xfe80) return 'link-local (FE80::/10)';
-      if ((f & 0xff00) === 0xff00) return 'multicast (FF00::/8)';
-      if ((f & 0xfe00) === 0xfc00) return 'unique local (FC00::/7)';
-      if ((f & 0xe000) === 0x2000) return 'global unicast (2000::/3)' + (full[0] === '2001' && full[1] === '0db8' ? ', documentation range 2001:DB8::/32' : '');
-      return 'other / reserved';
-    }
-    function draw() {
-      const full = expand(inp.value);
-      let t = full ? 'Full:       ' + full.join(':').toUpperCase() + '\nShortened:  ' + compress(full).toUpperCase() + '\nType:       ' + type(full) : 'Not a valid IPv6 address (remember: “::” at most once, 8 groups of ≤ 4 hex digits).';
-      const m = mac.value.replace(/[^0-9a-fA-F]/g, '');
-      if (m.length === 12) {
-        const b0 = (parseInt(m.slice(0, 2), 16) ^ 2).toString(16).padStart(2, '0');
-        const eui = (b0 + m.slice(2, 6) + 'fffe' + m.slice(6)).match(/.{4}/g).join(':');
-        t += '\n\nEUI-64 from MAC ' + mac.value + ':\n  split → ' + m.slice(0, 6) + ' | ' + m.slice(6) + ', insert FFFE, flip bit 7 (' + m.slice(0, 2) + ' → ' + b0 + ')\n  interface ID = ' + eui.toUpperCase() + '\n  link-local   = ' + compress(expand('fe80::' + eui)).toUpperCase();
-      }
-      out.textContent = t;
     }
     draw();
   };

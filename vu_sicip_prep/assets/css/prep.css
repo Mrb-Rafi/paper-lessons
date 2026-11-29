@@ -43,11 +43,11 @@ html.print .ptoc ol.plain { list-style: none; padding: 0; margin: 0; font-family
 html.print .ptoc .cols { columns: 2; column-gap: 28px; }
 html.print .ptoc h3 { break-after: avoid; }
 .akey { display: none; }
-html.print .akey { display: block; font-family: var(--font-ui); font-size: 12.5px; border-top: 2px solid var(--line); margin-top: 1.4em; padding-top: .6em; }
-html.print .akey ol { padding-left: 1.6em; }
+html.print .akey { display: block; font-family: var(--font-ui); font-size: 8.5pt; border-top: 2px solid var(--line); margin-top: 1.4em; padding-top: .6em; }
+html.print .akey ol { padding-left: 1.6em; columns: 2; column-gap: 20px; }
 html.print .akey li { margin: .2em 0; break-inside: avoid; }
 html.print ol.pq { padding-left: 1.6em; }
-html.print ol.pq li { break-inside: avoid; margin: .6em 0; }
+html.print ol.pq li { break-inside: avoid; margin: .35em 0; }
 html.print ol.pq .q { margin: 0 0 .25em; font-weight: 600; }
 html.print .po { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; }
 @media print {
@@ -58,8 +58,16 @@ html.print .po { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; }
   .layout { display: block !important; }
   main { margin: 0 !important; padding: 0 !important; max-width: none !important; }
   .hero { padding: 30mm 0 10mm; break-after: page; }
-  .chapter { break-before: page; padding: 0 !important; max-width: none !important; }
-  .chapter#ch-howto { break-before: auto; }
+  html.print body { font-size: 10.5pt; }
+  .chapter { padding: 0 !important; max-width: none !important; margin: 0 0 8mm !important; border-top: 2px solid var(--accent); padding-top: 4mm !important; }
+  .chapter#ch-howto { border-top: none; }
+  .chapter h2.title { font-size: 20pt; }
+  .chapter > header { margin-bottom: .8em; }
+  h3 { font-size: 13pt; margin: 1em 0 .4em; }
+  .callout { padding: 8px 12px; margin: .8em 0; }
+  table.data { font-size: 9.5pt; margin: .6em 0; }
+  table.data th, table.data td { padding: 4px 8px; }
+  .quiz { margin: 1em 0 .4em; font-size: 10pt; }
   .widget, .callout, table.data, figure { break-inside: avoid; }
   .widget { box-shadow: none; margin: 1em 0; }
   h2, h3, h4 { break-after: avoid; }

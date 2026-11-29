@@ -19,11 +19,11 @@ window.LESSONS = [
   {
     id: 'vu_sicip_prep',
     title: 'VU-SICIP Admission Test Prep',
-    subtitle: 'Networking from zero for the VU-SICIP Network Administration (CCNA) MCQ admission test: subnetting drills, 228 practice MCQs and a timed mock test.',
+    subtitle: 'A short, high-yield guide for the VU-SICIP Network Administration (CCNA track) MCQ admission test: core networking, subnetting drills, 95 practice MCQs and a timed mock test.',
     field: 'Exam prep',
     paper: { authors: 'Varendra University · SICIP', title: 'VU-SICIP Admission Announcement 2026', venue: 'courses.vu.edu.bd', year: 2026, url: 'https://courses.vu.edu.bd/notices/1' },
     cover: 'vu_sicip_prep/assets/img/cover.svg',
-    stats: { chapters: 20, widgets: 23, quizzes: 228 },
+    stats: { chapters: 11, widgets: 12, quizzes: 95 },
     store: 'sicipbook:',
     added: '2026-11-29'
   },
