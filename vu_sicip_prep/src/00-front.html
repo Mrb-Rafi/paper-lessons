@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VU-SICIP Admission Test Prep: Interactive Web Book</title>
-<meta name="description" content="A short, high-yield interactive web book for the VU-SICIP (Network Administration / CCNA track) MCQ admission test: the core networking topics, subnetting drills, practice MCQs and a timed mock test.">
+<meta name="description" content="A beginner-friendly interactive web book (with a free PDF) for the VU-SICIP Network Administration (CCNA track) MCQ admission test. No networking background needed.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
@@ -21,6 +21,7 @@
   <a class="brand" href="#top"><span class="mark">NA</span><span>Interactive Web Book</span></a>
   <a class="icon-btn home-link" href="../" title="All lessons">← All lessons</a>
   <div class="spacer"></div>
+  <a class="icon-btn pdf-link" href="VU-SICIP-Admission-Prep.pdf" download title="Download the PDF version">⬇ PDF</a>
   <div class="progress-wrap" title="Chapters marked as read"><div class="progress-bar" id="progressBar"></div></div>
   <span class="progress-label" id="progressLabel"></span>
   <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Light / dark">◐</button>
@@ -33,47 +34,58 @@
 <!-- ============================================================ COVER -->
 <div class="hero" id="top">
   <div class="eyebrow">An Interactive Web Book · Exam preparation</div>
-  <h1>VU-SICIP admission test,<br><em>the essentials.</em></h1>
-  <p class="sub">A short, high-yield guide for the Network Administration (Cisco CCNA track) MCQ admission test. It covers only the core networking topics a fundamentals test is most likely to ask: layers and devices, cabling, switching, IPv4 and subnetting, routing basics, ports, network services and security. Each chapter ends with exam-style MCQs, and a timed mock test draws from all of them.</p>
-  <p class="meta">Built from the public VU-SICIP admission notice and course page and the Cisco CCNA 200-301 exam topics. This book is an independent study aid, not an official publication of Varendra University or SICIP.</p>
+  <h1>VU-SICIP admission test,<br><em>for complete beginners.</em></h1>
+  <p class="sub">Never studied networking? Start here. This short book explains, in plain language, the networking basics most likely to appear in the MCQ admission test for the Network Administration (Cisco CCNA) course: how computers talk, what cables and switches do, IP addresses and subnetting, ports, and basic security. Every new word is explained the first time it appears, and every chapter ends with practice questions.</p>
+  <p class="meta">An independent study aid, not an official publication of Varendra University or SICIP.</p>
+  <div class="pdf-box">
+    <div><b>Prefer reading on paper or offline?</b><br>The same book as a printable PDF, with an answer key after every chapter.</div>
+    <a class="btn primary" href="VU-SICIP-Admission-Prep.pdf" download>⬇ Download the PDF</a>
+  </div>
   <div class="hero-demo"><div data-widget="heroDemo"></div></div>
   <div class="btn-row">
     <a class="btn primary" href="#ch-howto">Start reading →</a>
     <a class="btn" id="resumeBtn" href="#">Resume where you left off</a>
     <a class="btn" href="#ch-mock">Take the mock test</a>
-    <a class="btn" href="VU-SICIP-Admission-Prep.pdf">PDF version</a>
   </div>
 </div>
 
 <!-- ============================================================ FRONT MATTER -->
-<section class="chapter" id="ch-howto" data-title="About the test and this book" data-part="Front matter" data-nonum>
+<section class="chapter" id="ch-howto" data-title="Start here" data-part="Front matter" data-nonum>
   <header>
     <div class="kicker">Front matter</div>
-    <h2 class="title">About the test and this book</h2>
-    <p class="lede">What is known, what to focus on, and how to use the time you have.</p>
+    <h2 class="title">Start here</h2>
+    <p class="lede">What the test is, what this book covers, and how to use it even if networking is completely new to you.</p>
   </header>
-  <h3>What is known</h3>
+  <h3>The test in a few lines</h3>
   <ul>
-    <li>Selection is by an <b>MCQ admission test and an interview</b>. The date shown on the website (30 November 2026) is not final: applicants are told the date and time will be notified by email.</li>
-    <li>The Network Administration course covers “networking fundamentals, routing, switching, IP addressing, network security, and troubleshooting” and prepares for <b>Cisco CCNA</b>.</li>
-    <li>Eligibility: graduates and final-year students of CSE, EEE, IT, SWE and related disciplines.</li>
-    <li>No syllabus, question pattern or past paper has been published.</li>
+    <li>Varendra University runs a free 4-month training under the government’s SICIP programme. The <b>Network Administration</b> course prepares students for <b>Cisco CCNA</b>, a well-known beginner-to-intermediate networking certificate.</li>
+    <li>To get a seat you sit a <b>multiple-choice (MCQ) admission test</b> and then an <b>interview</b>.</li>
+    <li>The website mentions 30 November 2026, but applicants are told by email that the exact date and time will be announced later. Keep an eye on your email.</li>
+    <li>The university has not published a syllabus or old question papers.</li>
   </ul>
-  <p class="small">Sources: <a href="https://courses.vu.edu.bd/">courses.vu.edu.bd</a>, <a href="https://courses.vu.edu.bd/notices/1">admission announcement</a>, <a href="https://courses.vu.edu.bd/courses/network-administration">Network Administration course page</a>.</p>
+  <p class="small">Sources: <a href="https://courses.vu.edu.bd/">courses.vu.edu.bd</a>, the <a href="https://courses.vu.edu.bd/notices/1">admission announcement</a> and the <a href="https://courses.vu.edu.bd/courses/network-administration">Network Administration course page</a>.</p>
 
-  <h3>What this book focuses on</h3>
-  <p>A selection test for a CCNA course most likely checks whether you already have the <b>fundamentals</b>, not CCNA depth. So this book keeps only the topics that answer most fundamentals questions. Subnetting gets the most space, because calculation questions are reliable marks once you know the method.</p>
-  <div class="callout warn"><div class="ct">⚠ Honest note</div><p>This focus is an informed guess, not an official pattern. Comparable Bangladeshi ICT admission tests sometimes add computer fundamentals, IQ and English questions; if an official pattern mentions those, give them some time too.</p></div>
+  <h3>What this book covers, and why</h3>
+  <p>The course itself teaches “networking fundamentals, routing, switching, IP addressing, network security, and troubleshooting”. A test that picks students for such a course will most likely check whether you understand the <b>basics</b>, not advanced material. So this book teaches only those basics, from zero, in this order:</p>
+  <ol>
+    <li><b>Part I · Fundamentals</b>: what a network is, the devices in it, the “layers” every network is described with, cables, and switches.</li>
+    <li><b>Part II · IP addressing and routing</b>: the addresses computers use, how to split them into smaller networks (subnetting), and how routers choose a path.</li>
+    <li><b>Part III · Services and security</b>: port numbers, the everyday services that make the Internet work (DNS, DHCP…), and basic security.</li>
+    <li><b>Part IV · Practice</b>: a timed mock test and a one-page cheat sheet.</li>
+  </ol>
+  <div class="callout warn"><div class="ct">⚠ Honest note</div><p>Because nothing official describes the questions, this selection of topics is a careful guess. If the university publishes a syllabus, follow it first.</p></div>
 
-  <h3>Study plans</h3>
+  <h3>How to study with this book</h3>
   <div class="table-wrap"><table class="data">
-    <tr><th>Time</th><th>Plan</th></tr>
-    <tr><td>1 evening</td><td>Read every “Must remember” box and the <a href="#ch-cheatsheet">cheat sheet</a>. Do the <a href="#ch-subnet">subnetting drill</a> until you get 5 in a row. Take one 25-question mock test.</td></tr>
-    <tr><td>2–3 days</td><td>Day 1: Chapters 1–4. Day 2: Chapters 5–6 with lots of drill. Day 3: Chapters 7–10, then two mock tests; re-read any chapter scoring under 70%.</td></tr>
+    <tr><th>Time you have</th><th>What to do</th></tr>
+    <tr><td>One evening</td><td>Read the green “Must remember” box at the end of every chapter, then the <a href="#ch-cheatsheet">cheat sheet</a>. Practise the <a href="#ch-subnet">subnetting drill</a> until you get 5 right in a row. Take one 25-question mock test.</td></tr>
+    <tr><td>Two or three days</td><td>Day 1: Chapters 1–4. Day 2: Chapters 5–6, with plenty of subnetting practice. Day 3: Chapters 7–10, then two mock tests. Re-read any chapter where you scored below 70%.</td></tr>
   </table></div>
+  <p>Don’t worry if a chapter feels unfamiliar on the first read. Read the “In plain words” boxes first, try the small interactive tools, and answer the questions at the end; the explanation after each answer teaches as much as the chapter.</p>
 
-  <h3>Signposts</h3>
-  <div class="callout paper"><div class="ct">🎯 Exam tip</div><p>Facts and shortcuts that are asked again and again.</p></div>
-  <div class="callout warn"><div class="ct">⚠ Trap</div><p>A common wrong answer and why it is wrong.</p></div>
-  <div class="callout recap"><div class="ct">✔ Must remember</div><p>The chapter in a few lines: revise from these the night before.</p></div>
+  <h3>The boxes you will see</h3>
+  <div class="callout intuition"><div class="ct">💡 In plain words</div><p>A simple everyday comparison. If something feels confusing, read this box first.</p></div>
+  <div class="callout paper"><div class="ct">🎯 Exam tip</div><p>Facts and shortcuts that exam questions like to ask.</p></div>
+  <div class="callout warn"><div class="ct">⚠ Common mistake</div><p>A wrong answer many students pick, and why it is wrong.</p></div>
+  <div class="callout recap"><div class="ct">✔ Must remember</div><p>The chapter in a few lines, for revision the night before.</p></div>
 </section>

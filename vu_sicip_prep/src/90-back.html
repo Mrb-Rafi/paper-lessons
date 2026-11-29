@@ -4,41 +4,83 @@
   <header>
     <div class="kicker">Back matter</div>
     <h2 class="title">Cheat sheet: the night before</h2>
+    <p class="lede">The whole book on one page.</p>
   </header>
   <div class="table-wrap"><table class="data">
     <tr><th>Topic</th><th>Remember</th></tr>
-    <tr><td>Devices</td><td>Hub L1 (one collision domain), switch L2 (per-port collision domains), router L3 (splits broadcast domains)</td></tr>
-    <tr><td>OSI</td><td>Application, Presentation, Session, Transport (segment), Network (packet), Data link (frame), Physical (bits)</td></tr>
-    <tr><td>Address sizes</td><td>MAC 48, IPv4 32, IPv6 128, port 16 bits</td></tr>
-    <tr><td>Cables</td><td>Straight = unlike devices; crossover = like devices (and PC–router); rollover = console; UTP 100 m</td></tr>
-    <tr><td>Formulas</td><td>Mesh \(n(n-1)/2\); Nyquist \(2B\log_2L\); Shannon \(B\log_2(1+\text{SNR})\); Hamming detect \(s+1\), correct \(2t+1\)</td></tr>
-    <tr><td>Ethernet</td><td>Frame 64–1518 B, MTU 1500, FCS CRC-32; CSMA/CD wired, CSMA/CA wireless</td></tr>
-    <tr><td>Switching</td><td>Learn source MAC, forward on destination, flood unknown/broadcast; VLAN = broadcast domain; 802.1Q; STP prevents loops, priority 32768</td></tr>
-    <tr><td>Classes</td><td>A 1–126 /8; B 128–191 /16; C 192–223 /24; D 224–239 multicast; E 240–255</td></tr>
-    <tr><td>Special</td><td>Private 10/8, 172.16/12, 192.168/16; loopback 127/8; APIPA 169.254/16</td></tr>
-    <tr><td>Subnetting</td><td>Mask row 128 192 224 240 248 252 254 255; block = 256 − mask; hosts \(2^h-2\); subnets \(2^s\); /30 = 2 hosts</td></tr>
-    <tr><td>Routing</td><td>Longest prefix → AD → metric; AD connected 0, static 1, EIGRP 90, OSPF 110, RIP 120; RIP max 15 hops; OSPF area 0; BGP between ASes</td></tr>
-    <tr><td>IPv6</td><td>:: once; link-local FE80::/10; global 2000::/3; multicast FF00::/8; ::1 loopback; no broadcast</td></tr>
-    <tr><td>Ports</td><td>FTP 20/21, SSH 22, Telnet 23, SMTP 25, DNS 53, DHCP 67/68, TFTP 69, HTTP 80, POP3 110, NTP 123, IMAP 143, SNMP 161, BGP 179, HTTPS 443</td></tr>
-    <tr><td>Services</td><td>DNS A/AAAA/CNAME/MX/NS/PTR; DHCP DORA; ARP request broadcast; ping ICMP 8/0; traceroute uses TTL; PAT = NAT overload</td></tr>
-    <tr><td>Security</td><td>CIA; AES symmetric, RSA asymmetric, SHA hash; encrypt with receiver’s public key, sign with own private key; standard ACL 1–99 near destination, extended 100–199 near source, implicit deny; WPA2 AES, WPA3 SAE</td></tr>
+    <tr><td>Devices</td><td>Hub = repeats to everyone (layer 1). Switch = delivers inside a network by MAC (layer 2). Router = connects networks by IP (layer 3).</td></tr>
+    <tr><td>Domains</td><td>Switch splits collision domains; router splits broadcast domains.</td></tr>
+    <tr><td>OSI layers</td><td>7 Application, 6 Presentation, 5 Session, 4 Transport (segment), 3 Network (packet), 2 Data link (frame), 1 Physical (bits).</td></tr>
+    <tr><td>Addresses</td><td>MAC 48 bits (layer 2), IPv4 32 bits, IPv6 128 bits (layer 3), port 16 bits (layer 4).</td></tr>
+    <tr><td>Cables</td><td>Straight = different devices; crossover = same devices (and PC–router); rollover = console. UTP max 100 m. Fibre = light, no interference.</td></tr>
+    <tr><td>Formulas</td><td>Mesh cables \(n(n-1)/2\). Nyquist \(2B\log_2L\) (no noise). Shannon \(B\log_2(1+\text{SNR})\) (with noise).</td></tr>
+    <tr><td>Ethernet</td><td>Frame 64–1518 bytes; MTU 1500. Switch learns source MAC, forwards by destination MAC, floods unknown. CSMA/CD wired, CSMA/CA Wi-Fi.</td></tr>
+    <tr><td>VLAN / STP</td><td>VLAN = separate broadcast domain; trunk tag 802.1Q; VLANs talk via a router. STP stops loops; root = lowest bridge ID; priority 32768.</td></tr>
+    <tr><td>IP classes</td><td>A 1–126 (/8), B 128–191 (/16), C 192–223 (/24), D 224–239 multicast, E 240–255.</td></tr>
+    <tr><td>Special IPs</td><td>Private 10.x, 172.16–31.x, 192.168.x. Loopback 127.0.0.1. APIPA 169.254.x (DHCP failed).</td></tr>
+    <tr><td>Subnetting</td><td>Mask row 128 192 224 240 248 252 254 255. Block = 256 − mask number. Hosts \(2^h - 2\). Subnets \(2^s\). /30 = 2 hosts.</td></tr>
+    <tr><td>Routing</td><td>Longest match wins, then lowest AD. AD: connected 0, static 1, EIGRP 90, OSPF 110, RIP 120. Default route 0.0.0.0/0.</td></tr>
+    <tr><td>IPv6</td><td>128 bits; :: only once; FE80 = link-local; ::1 = loopback; no broadcast.</td></tr>
+    <tr><td>TCP / UDP</td><td>TCP reliable, SYN → SYN-ACK → ACK. UDP fast, 8-byte header.</td></tr>
+    <tr><td>Ports</td><td>FTP 20/21, SSH 22, Telnet 23, SMTP 25, DNS 53, DHCP 67/68, TFTP 69, HTTP 80, POP3 110, NTP 123, IMAP 143, SNMP 161, HTTPS 443.</td></tr>
+    <tr><td>Services</td><td>DNS name → IP (A, AAAA, CNAME, MX). DHCP = DORA. ARP IP → MAC (broadcast). ping = ICMP. PAT = many devices share one public IP.</td></tr>
+    <tr><td>Security</td><td>CIA. AES = one key; RSA = public/private. Secret to Bob → Bob’s public key; signature → own private key. Hash = integrity. IDS alerts, IPS blocks. ACL: first match, implicit deny; standard 1–99, extended 100–199.</td></tr>
   </table></div>
+</section>
+
+<section class="chapter" id="ch-glossary" data-title="Word list" data-part="Back matter" data-nonum>
+  <header>
+    <div class="kicker">Back matter</div>
+    <h2 class="title">Word list</h2>
+    <p class="lede">Every important term in one sentence.</p>
+  </header>
+  <dl class="glossary">
+    <dt>Bandwidth</dt><dd>How much data a link can carry per second (or the range of frequencies it can carry).</dd>
+    <dt>Bit / byte</dt><dd>A bit is a single 0 or 1; a byte is 8 bits.</dd>
+    <dt>Broadcast</dt><dd>A message sent to every device on the local network.</dd>
+    <dt>Broadcast domain</dt><dd>The group of devices that receive each other’s broadcasts; routers separate them.</dd>
+    <dt>Collision domain</dt><dd>The group of devices whose signals can collide; each switch port is its own.</dd>
+    <dt>Default gateway</dt><dd>The router a computer sends data to when the destination is outside its own network.</dd>
+    <dt>DHCP</dt><dd>A service that gives devices their IP settings automatically.</dd>
+    <dt>DNS</dt><dd>The “phone book” that turns names like vu.edu.bd into IP addresses.</dd>
+    <dt>Encapsulation</dt><dd>Each layer wrapping the data with its own header before passing it down.</dd>
+    <dt>Ethernet</dt><dd>The standard technology for wired local networks.</dd>
+    <dt>Firewall</dt><dd>A device or program that allows or blocks traffic based on rules.</dd>
+    <dt>Frame</dt><dd>The unit of data at the data link layer (layer 2).</dd>
+    <dt>Host</dt><dd>Any device with an IP address, such as a PC, phone or printer.</dd>
+    <dt>IP address</dt><dd>The address of a device on a network (IPv4: 32 bits; IPv6: 128 bits).</dd>
+    <dt>LAN / WAN</dt><dd>A local network (home, office) / a wide network covering a large area.</dd>
+    <dt>MAC address</dt><dd>The fixed 48-bit hardware ID of a network card.</dd>
+    <dt>NAT</dt><dd>Swapping private addresses for a public one at the router.</dd>
+    <dt>Packet</dt><dd>The unit of data at the network layer (layer 3).</dd>
+    <dt>Port number</dt><dd>A number that says which program on a device the data is for.</dd>
+    <dt>Protocol</dt><dd>An agreed set of rules for communicating.</dd>
+    <dt>Router</dt><dd>A device that connects networks and chooses the path between them.</dd>
+    <dt>Routing table</dt><dd>A router’s list of known networks and where to send data for each.</dd>
+    <dt>Segment</dt><dd>The unit of data at the transport layer (layer 4).</dd>
+    <dt>Subnet / subnet mask</dt><dd>A smaller network made by splitting a bigger one / the number that shows which part of an IP address is the network.</dd>
+    <dt>Switch</dt><dd>A device that connects devices within one network and delivers frames by MAC address.</dd>
+    <dt>TCP / UDP</dt><dd>Reliable, connection-based delivery / fast delivery without guarantees.</dd>
+    <dt>Topology</dt><dd>The shape in which devices are connected (star, mesh, bus, ring).</dd>
+    <dt>TTL</dt><dd>A counter in each packet that drops by 1 at every router; at 0 the packet is thrown away.</dd>
+    <dt>VLAN</dt><dd>A separate group (network) created inside one switch.</dd>
+  </dl>
 </section>
 
 <section class="chapter" id="ch-refs" data-title="Sources" data-part="Back matter" data-nonum>
   <header>
     <div class="kicker">Back matter</div>
-    <h2 class="title">Sources</h2>
+    <h2 class="title">Sources and next steps</h2>
   </header>
   <ul>
-    <li><b>Programme facts</b>: <a href="https://courses.vu.edu.bd/">VU SICIP</a>, <a href="https://courses.vu.edu.bd/notices/1">admission announcement</a>, <a href="https://courses.vu.edu.bd/courses/network-administration">Network Administration course page</a> (retrieved 29 November 2026).</li>
-    <li><b>Topic basis</b>: Cisco CCNA 200-301 exam topics; B. A. Forouzan, <i>Data Communications and Networking</i>.</li>
-    <li><b>Free practice</b>: Cisco Networking Academy “Introduction to Networks” and Cisco Packet Tracer.</li>
+    <li><b>About the programme</b>: <a href="https://courses.vu.edu.bd/">VU SICIP</a>, the <a href="https://courses.vu.edu.bd/notices/1">admission announcement</a> and the <a href="https://courses.vu.edu.bd/courses/network-administration">Network Administration course page</a> (read on 29 November 2026).</li>
+    <li><b>Topics based on</b>: the Cisco CCNA 200-301 exam topics and B. A. Forouzan, <i>Data Communications and Networking</i>.</li>
+    <li><b>Want more practice for free?</b> Cisco Networking Academy’s “Introduction to Networks” course and the free Cisco Packet Tracer simulator.</li>
   </ul>
-  <p class="small">All questions were written for this book; no real VU-SICIP paper has been published. The topic focus is an informed estimate.</p>
+  <p class="small">All questions were written for this book; no real VU-SICIP question paper has been published. The choice of topics is a careful estimate.</p>
 </section>
 
-<footer class="book-foot">VU-SICIP Admission Test Prep Interactive Web Book — an independent study aid, not an official publication of Varendra University or SICIP. All widgets run locally in your browser. <a href="../">Browse all lessons →</a></footer>
+<footer class="book-foot">VU-SICIP Admission Test Prep Interactive Web Book — an independent study aid, not an official publication of Varendra University or SICIP. <a href="VU-SICIP-Admission-Prep.pdf" download>Download the PDF version</a> · <a href="../">Browse all lessons →</a></footer>
 
 </main>
 </div>

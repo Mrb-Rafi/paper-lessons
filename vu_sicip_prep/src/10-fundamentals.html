@@ -1,173 +1,208 @@
 
 <!-- ============================================================ PART I -->
-<section class="chapter" id="ch-intro" data-title="Networks, devices and domains" data-part="Part I · Fundamentals">
+<section class="chapter" id="ch-intro" data-title="What is a network?" data-part="Part I · Fundamentals">
   <header>
     <div class="kicker">Fundamentals</div>
-    <h2 class="title">Networks, devices and domains</h2>
-    <p class="lede">Which device works at which layer, and which devices split collision and broadcast domains.</p>
+    <h2 class="title">What is a network?</h2>
+    <p class="lede">Devices connected together so they can share information, and the three boxes (hub, switch, router) that connect them.</p>
   </header>
-  <h3>Basics in one table</h3>
+  <div class="callout intuition"><div class="ct">💡 In plain words</div><p>A <b>network</b> is like a road system for information. Computers, phones and printers are the houses; cables and Wi-Fi are the roads; and a few special devices act as junctions and traffic police, sending each piece of information the right way.</p></div>
+
+  <h3>The parts of any communication</h3>
+  <p>Whenever two devices communicate, five things are involved: the <b>message</b> (the information), the <b>sender</b>, the <b>receiver</b>, the <b>medium</b> (the cable or radio waves it travels through), and a <b>protocol</b>.</p>
+  <p>A <strong>protocol</strong> is simply a set of agreed rules, like the grammar of a language. Without it, the two sides would not understand each other. A protocol has three parts: <b>syntax</b> (the format: what goes where), <b>semantics</b> (the meaning of each part) and <b>timing</b> (when to send, and how fast).</p>
+
+  <h3>Which way can data flow?</h3>
+  <ul>
+    <li><strong>Simplex</strong>: one direction only, like a TV broadcast or a keyboard sending to a computer.</li>
+    <li><strong>Half-duplex</strong>: both directions, but only one at a time, like a walkie-talkie (“over”).</li>
+    <li><strong>Full-duplex</strong>: both directions at the same time, like a phone call.</li>
+  </ul>
+
+  <h3>Shapes of a network (topologies)</h3>
+  <p>The <strong>topology</strong> is the shape in which devices are connected.</p>
+  <ul>
+    <li><b>Star</b>: every device connects to one central box (a switch). This is how almost every office and home network is built. If the central box fails, everything stops.</li>
+    <li><b>Mesh</b>: every device connects directly to every other one. Very reliable, but needs many cables. For \(n\) devices you need \(n(n-1)/2\) cables, and each device needs \(n-1\) ports. Example: 5 devices → \(5\times4/2 = 10\) cables.</li>
+    <li><b>Bus</b>: all devices hang off one long cable. Cheap, but one break stops everyone.</li>
+    <li><b>Ring</b>: devices form a circle and pass data around it. One break can stop the ring.</li>
+  </ul>
+  <p>By size: a <b>PAN</b> covers a few metres (Bluetooth earphones), a <b>LAN</b> a home, office or campus, a <b>MAN</b> a city, and a <b>WAN</b> a country or more. The <b>Internet</b> is millions of networks joined together.</p>
+
+  <h3>The three boxes: hub, switch, router</h3>
   <div class="table-wrap"><table class="data">
-    <tr><th>Idea</th><th>Key facts</th></tr>
-    <tr><td>Components</td><td>Message, sender, receiver, medium, <b>protocol</b>. A protocol has <b>syntax</b> (format), <b>semantics</b> (meaning), <b>timing</b>.</td></tr>
-    <tr><td>Data flow</td><td><b>Simplex</b> (one way: keyboard), <b>half-duplex</b> (both ways, one at a time: walkie-talkie), <b>full-duplex</b> (both at once: phone).</td></tr>
-    <tr><td>Topologies</td><td><b>Mesh</b>: \(n(n-1)/2\) links, \(n-1\) ports per device, most robust. <b>Star</b>: central switch is a single point of failure. <b>Bus</b>: backbone break stops everything. <b>Ring</b>: one break can stop the ring.</td></tr>
-    <tr><td>Sizes</td><td>PAN (Bluetooth) &lt; LAN (building) &lt; MAN (city) &lt; WAN (country). Internet = network of networks.</td></tr>
-    <tr><td>Switching</td><td><b>Circuit</b> switching reserves a path (telephone); <b>packet</b> switching shares links (Internet).</td></tr>
+    <tr><th>Device</th><th>What it does, simply</th><th>Everyday comparison</th></tr>
+    <tr><td><b>Hub</b> (old)</td><td>Copies everything it receives to <i>every</i> connected device.</td><td>Someone shouting a message to the whole room.</td></tr>
+    <tr><td><b>Switch</b></td><td>Learns which device is on which port and sends each message only to the right one. Connects devices <i>inside</i> one network.</td><td>A receptionist who knows everyone’s desk and delivers notes directly.</td></tr>
+    <tr><td><b>Router</b></td><td>Connects <i>different</i> networks together (for example your home network to the Internet) and chooses the path between them.</td><td>A post office that forwards letters to other cities.</td></tr>
   </table></div>
-  <h3>Devices</h3>
-  <div class="table-wrap"><table class="data">
-    <tr><th>Device</th><th>Layer</th><th>Works with</th><th>Domains</th></tr>
-    <tr><td><b>Hub / repeater</b></td><td>1 Physical</td><td>Bits; repeats out of every port</td><td>Whole hub = <b>one collision domain</b></td></tr>
-    <tr><td><b>Switch / bridge</b></td><td>2 Data link</td><td>Frames, MAC addresses</td><td>Each port = own collision domain; one broadcast domain per VLAN</td></tr>
-    <tr><td><b>Router</b></td><td>3 Network</td><td>Packets, IP addresses</td><td>Each interface = own <b>broadcast domain</b></td></tr>
-    <tr><td>Layer-3 switch</td><td>2 + 3</td><td>Switches and routes between VLANs</td><td></td></tr>
-  </table></div>
-  <div class="callout paper"><div class="ct">🎯 Exam tip · counting domains</div><p><b>Collision domains</b> = number of switch/router ports in use (a whole hub counts as one). <b>Broadcast domains</b> = number of router interfaces in use (or VLANs). Example: a router with 2 interfaces, each to a switch with 4 PCs → collision domains 2 + 8 = 10; broadcast domains 2.</p></div>
-  <div class="callout warn"><div class="ct">⚠ Trap</div><p>Switches do <b>not</b> split broadcast domains (unless you create VLANs). Routers do.</p></div>
-  <div class="callout recap"><div class="ct">✔ Must remember</div><p>Hub L1, switch L2, router L3. Switch splits collision domains; router splits broadcast domains. Mesh \(n(n-1)/2\) links. Star = single point of failure. Syntax/semantics/timing.</p></div>
+
+  <h3>Collision domains and broadcast domains</h3>
+  <p>Two exam favourites. Don’t let the names scare you:</p>
+  <ul>
+    <li>A <strong>collision domain</strong> is a group of devices whose signals can crash into each other if they talk at the same moment. On a hub, everyone shares one, so the whole hub is <b>one collision domain</b>. A switch gives every port its own, so <b>each switch port is a separate collision domain</b>.</li>
+    <li>A <strong>broadcast domain</strong> is the group of devices that hear a “message to everyone” (a <b>broadcast</b>). A switch passes broadcasts to all its ports, so all of them are one broadcast domain. A <b>router stops broadcasts</b>, so <b>each router port is a separate broadcast domain</b>.</li>
+  </ul>
+  <div class="callout paper"><div class="ct">🎯 Exam tip · counting</div><p>Collision domains = count the switch and router ports that are in use (a hub counts as just one). Broadcast domains = count the router ports in use. Example: a router with 2 ports, each going to a switch with 4 PCs → collision domains 2 + 8 = 10, broadcast domains 2.</p></div>
+  <div class="callout warn"><div class="ct">⚠ Common mistake</div><p>“A switch separates broadcast domains.” False. A switch separates <b>collision</b> domains; a <b>router</b> separates broadcast domains.</p></div>
+  <div class="callout recap"><div class="ct">✔ Must remember</div><p>Protocol = agreed rules (syntax, semantics, timing). Simplex / half-duplex / full-duplex. Star = central switch; mesh needs \(n(n-1)/2\) cables. Hub shouts to all, switch delivers within a network, router connects networks. Switch splits collision domains; router splits broadcast domains.</p></div>
   <div class="quiz"><script type="application/json">[
-    {"q":"How many links does a full mesh of 8 devices need?","o":["28","56","16","7"],"a":0,"e":"\\(n(n-1)/2 = 8\\times7/2 = 28\\).","h":"Use \\(n(n-1)/2\\)."},
-    {"q":"Which device separates broadcast domains?","o":["Hub","Repeater","Switch (no VLANs)","Router"],"a":3,"e":"Routers do not forward broadcasts, so each router interface is its own broadcast domain.","h":"Layer 3."},
-    {"q":"A 12-port hub with 12 PCs creates how many collision domains?","o":["12","1","24","0"],"a":1,"e":"A hub repeats every signal out of every port: one shared collision domain.","h":"A hub is a multiport repeater."},
-    {"q":"A 24-port switch (one VLAN, all ports used) has how many collision and broadcast domains?","o":["1 and 24","24 and 1","24 and 24","1 and 1"],"a":1,"e":"Per-port collision domains; one broadcast domain with a single VLAN.","h":"Switch ports."},
-    {"q":"Which topology fails entirely if the central device fails?","o":["Mesh","Star","Dual ring","Fully connected"],"a":1,"e":"All traffic in a star passes through the central switch/hub.","h":"One device in the middle."},
-    {"q":"A walkie-talkie uses which transmission mode?","o":["Simplex","Half-duplex","Full-duplex","Multiplex"],"a":1,"e":"Both directions, but only one at a time.","h":"Press to talk."},
-    {"q":"Which protocol element defines the <i>meaning</i> of each field?","o":["Syntax","Semantics","Timing","Encoding"],"a":1,"e":"Syntax = format, semantics = meaning, timing = when and how fast.","h":"Meaning."},
-    {"q":"Which organisation publishes the 802.3 (Ethernet) and 802.11 (Wi-Fi) standards?","o":["ITU-T","IETF","IEEE","ANSI"],"a":2,"e":"IEEE Project 802 covers LAN/MAN standards.","h":"‘IEEE 802’."}
+    {"q":"How many cables does a full mesh of 8 devices need?","o":["28","56","16","7"],"a":0,"e":"Use \\(n(n-1)/2\\): \\(8\\times7/2 = 28\\).","h":"Every pair of devices needs one cable."},
+    {"q":"Which device connects <i>different</i> networks together?","o":["Hub","Switch","Router","Repeater"],"a":2,"e":"A router joins networks (like your home network and the Internet).","h":"Think of a post office sending letters to other cities."},
+    {"q":"Which device separates broadcast domains?","o":["Hub","Repeater","Switch","Router"],"a":3,"e":"Routers do not pass on broadcasts, so each router port is its own broadcast domain.","h":"The device that connects networks."},
+    {"q":"A hub with 12 PCs connected creates how many collision domains?","o":["12","1","24","0"],"a":1,"e":"A hub repeats everything to every port, so all 12 PCs share one collision domain.","h":"The hub ‘shouts’ to everyone."},
+    {"q":"A 24-port switch with a PC on every port has how many collision domains and broadcast domains?","o":["1 and 24","24 and 1","24 and 24","1 and 1"],"a":1,"e":"Each switch port is its own collision domain; all ports together are one broadcast domain.","h":"Switch = separate collision domains per port."},
+    {"q":"In which topology does everything stop if the central device fails?","o":["Mesh","Star","Ring","Fully connected"],"a":1,"e":"In a star, every device connects through the central switch.","h":"Which shape has one device in the middle?"},
+    {"q":"A walkie-talkie is an example of …","o":["Simplex","Half-duplex","Full-duplex","Broadcast"],"a":1,"e":"Both people can talk, but only one at a time.","h":"You say ‘over’ when you finish."},
+    {"q":"Which part of a protocol describes the <i>meaning</i> of the information?","o":["Syntax","Semantics","Timing","Medium"],"a":1,"e":"Syntax is the format, semantics is the meaning, timing is when and how fast.","h":"Meaning = semantics."}
   ]</script></div>
 </section>
 
-<section class="chapter" id="ch-osi" data-title="OSI and TCP/IP models" data-part="Part I · Fundamentals">
+<section class="chapter" id="ch-osi" data-title="The layers: OSI and TCP/IP" data-part="Part I · Fundamentals">
   <header>
     <div class="kicker">Fundamentals</div>
-    <h2 class="title">The OSI and TCP/IP models</h2>
-    <p class="lede">Seven layers, each with its own job, unit of data and address.</p>
+    <h2 class="title">The layers: OSI and TCP/IP</h2>
+    <p class="lede">Sending data is split into small jobs called layers, each done by a different part of the system.</p>
   </header>
-  <p>Mnemonic from the top: “<b>A</b>ll <b>P</b>eople <b>S</b>eem <b>T</b>o <b>N</b>eed <b>D</b>ata <b>P</b>rocessing”. The OSI model is by <b>ISO</b>.</p>
+  <div class="callout intuition"><div class="ct">💡 In plain words</div><p>Think of sending a parcel. You write a letter (the content), put it in an envelope with the person’s name, the courier adds an address label, the truck carries it, and the road takes the truck. Each step has one job and doesn’t care how the other steps work. Networking is organised the same way, into <b>layers</b>.</p></div>
+  <p>The <strong>OSI model</strong> (made by ISO) describes 7 layers. You will be asked about it, so learn the order. A memory trick from layer 7 down to 1: “<b>A</b>ll <b>P</b>eople <b>S</b>eem <b>T</b>o <b>N</b>eed <b>D</b>ata <b>P</b>rocessing”.</p>
   <div class="table-wrap"><table class="data">
-    <tr><th>#</th><th>Layer</th><th>Job</th><th>PDU</th><th>Examples</th></tr>
-    <tr><td>7</td><td><b>Application</b></td><td>Services to the user</td><td>Data</td><td>HTTP, FTP, SMTP, DNS</td></tr>
-    <tr><td>6</td><td><b>Presentation</b></td><td>Translation, <b>encryption</b>, <b>compression</b></td><td>Data</td><td>JPEG, ASCII, TLS</td></tr>
-    <tr><td>5</td><td><b>Session</b></td><td>Dialog control, synchronization</td><td>Data</td><td>NetBIOS, RPC</td></tr>
-    <tr><td>4</td><td><b>Transport</b></td><td><b>Process-to-process</b>, ports, reliability</td><td><b>Segment</b></td><td>TCP, UDP</td></tr>
-    <tr><td>3</td><td><b>Network</b></td><td><b>Host-to-host</b>, IP addressing, <b>routing</b></td><td><b>Packet</b></td><td>IP, ICMP, routers</td></tr>
-    <tr><td>2</td><td><b>Data link</b></td><td><b>Node-to-node</b>, framing, MAC, error detection</td><td><b>Frame</b></td><td>Ethernet, PPP, switches</td></tr>
-    <tr><td>1</td><td><b>Physical</b></td><td>Bits as signals on the medium</td><td><b>Bits</b></td><td>Cables, hubs</td></tr>
+    <tr><th>#</th><th>Layer</th><th>Its job, simply</th><th>Data is called</th><th>Examples</th></tr>
+    <tr><td>7</td><td><b>Application</b></td><td>The programs and services you use</td><td>Data</td><td>Web (HTTP), e-mail (SMTP), DNS</td></tr>
+    <tr><td>6</td><td><b>Presentation</b></td><td>Puts data in the right format; <b>encrypts</b> and <b>compresses</b> it</td><td>Data</td><td>JPEG, ASCII, encryption</td></tr>
+    <tr><td>5</td><td><b>Session</b></td><td>Starts, manages and ends a conversation</td><td>Data</td><td></td></tr>
+    <tr><td>4</td><td><b>Transport</b></td><td>Delivers to the right <b>program</b> on the computer, using port numbers</td><td><b>Segment</b></td><td>TCP, UDP</td></tr>
+    <tr><td>3</td><td><b>Network</b></td><td>Delivers to the right <b>computer</b> across networks, using IP addresses; <b>routing</b></td><td><b>Packet</b></td><td>IP, routers</td></tr>
+    <tr><td>2</td><td><b>Data link</b></td><td>Delivers to the next device on the same link, using MAC addresses</td><td><b>Frame</b></td><td>Ethernet, switches</td></tr>
+    <tr><td>1</td><td><b>Physical</b></td><td>Turns 0s and 1s into electrical, light or radio signals</td><td><b>Bits</b></td><td>Cables, hubs</td></tr>
   </table></div>
+  <p>When you send something, it goes <b>down</b> the layers; each layer adds its own small label called a <strong>header</strong>. This is called <strong>encapsulation</strong>. At the other end the data goes <b>up</b> the layers and each label is removed. Try it:</p>
   <div class="widget" data-widget="encapDemo"></div>
-  <p>The <b>TCP/IP</b> model (used by the Internet and CCNA) has 4 layers: <b>network access (link), internet, transport, application</b>; OSI session and presentation fold into application. Address sizes: <b>MAC 48 bits</b>, <b>IPv4 32</b>, <b>IPv6 128</b>, <b>port 16</b>.</p>
-  <div class="callout warn"><div class="ct">⚠ Trap</div><p>MAC addresses change at every hop (each link builds a new frame); IP addresses stay the same end to end (unless NAT changes them).</p></div>
+  <p>The Internet actually uses the simpler <strong>TCP/IP model</strong>, with 4 layers: <b>network access</b> (OSI 1–2), <b>internet</b> (OSI 3), <b>transport</b> (OSI 4) and <b>application</b> (OSI 5–7).</p>
+
+  <h3>Three kinds of address</h3>
+  <ul>
+    <li><b>MAC address</b> (layer 2): a fixed ID burned into each network card, 48 bits long, written like <code>00:1A:2B:3C:4D:5E</code>. Like a person’s national ID number.</li>
+    <li><b>IP address</b> (layer 3): the device’s address on the network, like a postal address. IPv4 is 32 bits (<code>192.168.1.10</code>); IPv6 is 128 bits.</li>
+    <li><b>Port number</b> (layer 4): which program on that device gets the data, like the flat number inside a building. 16 bits, e.g. 80 for websites.</li>
+  </ul>
+  <div class="callout warn"><div class="ct">⚠ Common mistake</div><p>As data travels across several routers, the <b>MAC addresses change at every step</b> (each link is a new “hop”), but the <b>IP addresses stay the same</b> from start to finish.</p></div>
+  <p>Practise until you can place things instantly:</p>
   <div class="widget" data-widget="layerQuiz"></div>
-  <div class="callout recap"><div class="ct">✔ Must remember</div><p>Data, segment, packet, frame, bits. Transport = process-to-process (ports), network = host-to-host (IP, routing), data link = node-to-node (MAC, framing). Encryption/compression = presentation. MAC 48, IPv4 32, IPv6 128, port 16 bits.</p></div>
+  <div class="callout recap"><div class="ct">✔ Must remember</div><p>7 layers: Application, Presentation, Session, Transport, Network, Data link, Physical. Data names: data → segment → packet → frame → bits. Transport = right program (ports); Network = right computer (IP, routing); Data link = next device (MAC). Encryption/compression = presentation. MAC 48 bits, IPv4 32, IPv6 128, port 16.</p></div>
   <div class="quiz"><script type="application/json">[
-    {"q":"Which OSI layer provides process-to-process delivery?","o":["Network","Transport","Session","Data link"],"a":1,"e":"Transport uses port numbers to reach the right process.","h":"Ports."},
-    {"q":"Encryption and compression are functions of which layer?","o":["Application","Presentation","Session","Transport"],"a":1,"e":"Presentation handles translation, encryption and compression.","h":"How data is presented."},
-    {"q":"The PDU at the data link layer is a …","o":["Segment","Packet","Frame","Bit"],"a":2,"e":"Data → segment → packet → frame → bits.","h":"Ethernet sends …"},
-    {"q":"Which layer is responsible for routing?","o":["Data link","Network","Transport","Physical"],"a":1,"e":"The network layer picks paths using IP addresses.","h":"Routers."},
-    {"q":"How many bits are in a MAC address?","o":["32","48","64","128"],"a":1,"e":"48 bits = 6 bytes = 12 hex digits.","h":"6 bytes."},
-    {"q":"A packet crosses three routers. Which address changes at every hop?","o":["Destination IP","Source IP","MAC addresses","Port numbers"],"a":2,"e":"Each link gets a new frame with new MACs; IPs stay the same (without NAT).","h":"Frames are rebuilt per link."},
-    {"q":"In the 4-layer TCP/IP model, which OSI layers merge into the application layer?","o":["Session, presentation, application","Transport and network","Data link and physical","Network and session"],"a":0,"e":"TCP/IP has no separate session or presentation layer.","h":"Top three."},
-    {"q":"Dialog control and synchronization belong to which layer?","o":["Session","Presentation","Transport","Application"],"a":0,"e":"The session layer manages dialogs and checkpoints.","h":"Sessions."}
+    {"q":"Which layer makes sure data reaches the right <b>program</b> on a computer?","o":["Network","Transport","Session","Data link"],"a":1,"e":"The transport layer uses port numbers to pick the program (process).","h":"Port numbers live here."},
+    {"q":"Encryption and compression happen at which layer?","o":["Application","Presentation","Session","Transport"],"a":1,"e":"The presentation layer prepares the data’s format, including encryption and compression.","h":"How data is ‘presented’."},
+    {"q":"At the data link layer, data is called a …","o":["Segment","Packet","Frame","Bit"],"a":2,"e":"Data → segment (4) → packet (3) → frame (2) → bits (1).","h":"Ethernet sends …"},
+    {"q":"Which layer is responsible for routing (choosing a path between networks)?","o":["Data link","Network","Transport","Physical"],"a":1,"e":"The network layer uses IP addresses to choose a path; routers work here.","h":"Routers."},
+    {"q":"How long is a MAC address?","o":["32 bits","48 bits","64 bits","128 bits"],"a":1,"e":"48 bits, written as 12 hexadecimal digits.","h":"6 groups of 2 characters."},
+    {"q":"Data passes through three routers. Which address changes at every step?","o":["Destination IP","Source IP","MAC addresses","Port numbers"],"a":2,"e":"Each link builds a new frame with new MAC addresses; the IP addresses stay the same.","h":"Frames are rebuilt at every hop."},
+    {"q":"Adding a header at each layer as data goes down is called …","o":["Routing","Encapsulation","Switching","Encryption"],"a":1,"e":"Like putting a letter into an envelope, then into a parcel.","h":"Putting it in a capsule."},
+    {"q":"The 4-layer TCP/IP model combines OSI session, presentation and application into …","o":["Transport","Internet","Application","Network access"],"a":2,"e":"TCP/IP has one application layer covering OSI layers 5–7.","h":"The top layer."}
   ]</script></div>
 </section>
 
-<section class="chapter" id="ch-media" data-title="Cabling, media and signal basics" data-part="Part I · Fundamentals">
+<section class="chapter" id="ch-media" data-title="Cables, Wi-Fi and signals" data-part="Part I · Fundamentals">
   <header>
     <div class="kicker">Fundamentals</div>
-    <h2 class="title">Cabling, media and signal basics</h2>
-    <p class="lede">Which cable goes where, the media facts that are asked most, and a page of physical-layer one-liners.</p>
+    <h2 class="title">Cables, Wi-Fi and signals</h2>
+    <p class="lede">The physical “roads” data travels on, which cable to use where, and a few signal facts.</p>
   </header>
-  <h3>Ethernet cables</h3>
+  <h3>The common cables</h3>
+  <ul>
+    <li><strong>Twisted pair (UTP)</strong>: the normal network cable, with an <b>RJ-45</b> plug (looks like a wide phone plug). Inside are 4 pairs of copper wires twisted together; the twisting reduces interference. Maximum length: <b>100 metres</b>. Categories: Cat5e (up to 1 Gbps), Cat6 and Cat6a (up to 10 Gbps). <b>STP</b> is the same with extra shielding.</li>
+    <li><strong>Coaxial</strong>: the round cable used for cable TV, with a BNC or screw connector.</li>
+    <li><strong>Optical fibre</strong>: a thin glass strand that carries <b>light</b>. The light stays inside by bouncing off the walls (<b>total internal reflection</b>). Very fast, long distance, and not affected by electrical interference. <b>Single-mode</b> fibre uses a laser and goes very far; <b>multimode</b> fibre uses an LED and is for shorter distances.</li>
+    <li><strong>Wireless</strong>: radio waves (Wi-Fi, mobile), microwaves (satellite links; need a clear line of sight) and infrared (TV remote; very short range).</li>
+  </ul>
+  <p>Names like <b>100BASE-TX</b> mean: 100 Mbps speed, “BASE” = baseband (the cable carries one signal), TX = twisted pair. 1000BASE-T is Gigabit over twisted pair; names ending in FX, SX or LX are fibre.</p>
+
+  <h3>Which cable connects what?</h3>
+  <p>An Ethernet cable has 8 wires. Computers send on some wires and switches send on others, so the cable has to “cross” the wires when two devices of the same type are connected.</p>
+  <ul>
+    <li><b>Straight-through</b> cable: for <b>different</b> types of device, e.g. PC ↔ switch, switch ↔ router.</li>
+    <li><b>Crossover</b> cable: for the <b>same</b> type of device, e.g. switch ↔ switch, PC ↔ PC, router ↔ router. Also PC ↔ router (both are “computer-like”).</li>
+    <li><b>Rollover (console)</b> cable: from your laptop to a router’s or switch’s <b>console port</b>, to set it up for the first time.</li>
+  </ul>
   <div class="widget" data-widget="cableDemo"></div>
-  <ul>
-    <li><b>Straight-through</b> (same standard, T568B, both ends): <b>unlike</b> devices: PC–switch, switch–router.</li>
-    <li><b>Crossover</b> (T568A one end, T568B the other): <b>like</b> devices: switch–switch, PC–PC, router–router, and <b>PC–router</b>.</li>
-    <li><b>Rollover / console</b>: PC to a router or switch console port. Modern ports with <b>Auto-MDIX</b> fix the wrong cable automatically.</li>
-  </ul>
-  <h3>Media</h3>
+  <div class="callout paper"><div class="ct">🎯 Exam tip</div><p>Modern devices have <b>Auto-MDIX</b>, which fixes the wrong cable automatically, but exam questions still expect the classic rule: <b>unlike devices → straight, like devices → crossover</b>.</p></div>
+
+  <h3>Signal facts, explained simply</h3>
+  <p>These come up occasionally. You only need the idea and the formula:</p>
   <div class="table-wrap"><table class="data">
-    <tr><th>Medium</th><th>Key facts</th></tr>
-    <tr><td><b>UTP / STP</b></td><td>RJ-45; twisting cancels noise and crosstalk; max <b>100 m</b>. Cat5e = 1 Gbps, Cat6a = 10 Gbps.</td></tr>
-    <tr><td><b>Coaxial</b></td><td>BNC connector; cable TV.</td></tr>
-    <tr><td><b>Fibre</b></td><td>Light by <b>total internal reflection</b>; immune to EMI. <b>Single-mode</b>: laser, small core, long distance. <b>Multimode</b>: LED, short distance.</td></tr>
-    <tr><td>Wireless</td><td>Radio (omnidirectional), microwave (line-of-sight: satellite, cellular), infrared (short range, remotes).</td></tr>
+    <tr><th>Term</th><th>What it means</th></tr>
+    <tr><td><b>Frequency</b></td><td>How many times a wave repeats per second (hertz, Hz). \(f = 1/T\), where \(T\) is the time for one repeat. A 1 ms repeat → 1000 Hz.</td></tr>
+    <tr><td><b>Bandwidth</b></td><td>The range of frequencies a channel can carry (highest − lowest). More bandwidth = more data per second.</td></tr>
+    <tr><td><b>Nyquist formula</b></td><td>Maximum bit rate on a perfect, noise-free channel: \(2 \times B \times \log_2 L\), where \(B\) is bandwidth and \(L\) the number of signal levels. 3000 Hz with 2 levels → 6000 bits per second.</td></tr>
+    <tr><td><b>Shannon formula</b></td><td>Maximum on a real, noisy channel: \(B \times \log_2(1 + \text{SNR})\). SNR = signal-to-noise ratio (how much stronger the signal is than the noise). 1 MHz with SNR 63 → 6 Mbps.</td></tr>
+    <tr><td><b>Attenuation</b></td><td>The signal getting weaker over distance. Measured in decibels; losing half the power = −3 dB.</td></tr>
+    <tr><td><b>Line coding</b></td><td>How 0s and 1s are drawn as voltages. Learn one: <b>Manchester</b> always changes voltage in the <b>middle of every bit</b> (used by old 10 Mbps Ethernet).</td></tr>
+    <tr><td><b>Multiplexing</b></td><td>Many signals sharing one cable: by frequency (FDM), by light colour in fibre (WDM), or by taking turns in time (TDM).</td></tr>
   </table></div>
-  <p>Names: <b>10BASE-T</b> = 10 Mbps, baseband, twisted pair. 100BASE-TX (UTP), 100BASE-FX (fibre), 1000BASE-T, 1000BASE-SX/LX (fibre).</p>
-  <h3>Physical-layer quick facts</h3>
-  <div class="table-wrap"><table class="data">
-    <tr><th>Topic</th><th>One-liner</th></tr>
-    <tr><td>Frequency</td><td>\(f = 1/T\); bandwidth = highest − lowest frequency.</td></tr>
-    <tr><td>Nyquist (noiseless)</td><td>Bit rate = \(2B\log_2 L\). 3000 Hz, 2 levels → 6000 bps.</td></tr>
-    <tr><td>Shannon (noisy)</td><td>Capacity = \(B\log_2(1+\text{SNR})\). 1 MHz, SNR 63 → 6 Mbps. SNR<sub>dB</sub> = \(10\log_{10}\)SNR.</td></tr>
-    <tr><td>Decibel</td><td>\(10\log_{10}(P_2/P_1)\); half the power = −3 dB.</td></tr>
-    <tr><td>Delay</td><td>Propagation = distance ÷ speed; transmission = size ÷ bandwidth.</td></tr>
-    <tr><td>Line coding</td><td>Unipolar (one side of zero), NRZ-L (level = bit), NRZ-I (invert on 1), <b>Manchester</b> (transition in the middle of every bit; 10 Mbps Ethernet), AMI (1s alternate +/−).</td></tr>
-    <tr><td>PCM</td><td>Sample at ≥ 2 × highest frequency: voice 4 kHz → 8000 samples/s × 8 bits = 64 kbps.</td></tr>
-    <tr><td>Modulation</td><td>ASK (amplitude), FSK (frequency), PSK (phase), QAM (amplitude + phase).</td></tr>
-    <tr><td>Multiplexing</td><td>FDM (frequency), WDM (light wavelengths, fibre), TDM (time slots). T-1 = 1.544 Mbps.</td></tr>
-  </table></div>
-  <div class="callout recap"><div class="ct">✔ Must remember</div><p>Straight = unlike devices; crossover = like devices (and PC–router); rollover = console. UTP 100 m. Fibre: total internal reflection; single-mode long, multimode short. Nyquist \(2B\log_2L\), Shannon \(B\log_2(1+\text{SNR})\). Manchester = mid-bit transition.</p></div>
+  <div class="callout recap"><div class="ct">✔ Must remember</div><p>UTP + RJ-45, max 100 m. Fibre = light, total internal reflection, no interference; single-mode = laser, long; multimode = LED, short. Straight = different devices; crossover = same devices (and PC–router); rollover = console. Nyquist \(2B\log_2L\) (no noise); Shannon \(B\log_2(1+\text{SNR})\) (with noise). Manchester = change in the middle of each bit.</p></div>
   <div class="quiz"><script type="application/json">[
-    {"q":"Which cable connects a PC directly to a switch?","o":["Crossover","Straight-through","Rollover","Coaxial"],"a":1,"e":"Unlike devices → straight-through.","h":"Unlike devices."},
-    {"q":"Which cable connects two switches (without Auto-MDIX)?","o":["Straight-through","Crossover","Rollover","Console"],"a":1,"e":"Like devices need a crossover.","h":"Like devices."},
-    {"q":"A cable from a PC to a router’s console port is a …","o":["Rollover cable","Crossover cable","Straight-through","Fibre patch"],"a":0,"e":"The console (rollover) cable reverses all 8 pins.","h":"Console."},
-    {"q":"Maximum segment length for UTP Ethernet?","o":["185 m","500 m","100 m","2 km"],"a":2,"e":"Twisted-pair Ethernet segments are limited to 100 m.","h":"Same for 10/100/1000BASE-T."},
-    {"q":"Which fibre type uses a laser and suits long distances?","o":["Multimode step-index","Multimode graded-index","Single-mode","Plastic"],"a":2,"e":"Single-mode has a tiny core and no modal dispersion.","h":"One mode."},
-    {"q":"Which medium is immune to electromagnetic interference?","o":["UTP","STP","Coaxial","Optical fibre"],"a":3,"e":"Fibre carries light, not electricity.","h":"Light."},
-    {"q":"Maximum bit rate of a noiseless 3000 Hz channel with 4 levels (Nyquist)?","o":["6 kbps","12 kbps","24 kbps","3 kbps"],"a":1,"e":"\\(2\\times3000\\times\\log_2 4 = 12000\\) bps.","h":"\\(2B\\log_2L\\)."},
-    {"q":"Shannon capacity of a 2 MHz channel with SNR = 255?","o":["8 Mbps","16 Mbps","4 Mbps","510 Mbps"],"a":1,"e":"\\(2\\times10^6\\times\\log_2 256 = 16\\) Mbps.","h":"\\(\\log_2 256 = 8\\)."},
-    {"q":"Which line coding has a transition in the middle of every bit?","o":["NRZ-L","AMI","Manchester","Unipolar NRZ"],"a":2,"e":"Manchester always transitions mid-bit, which provides synchronization.","h":"10 Mbps Ethernet."}
+    {"q":"Which cable connects a PC to a switch?","o":["Crossover","Straight-through","Rollover","Coaxial"],"a":1,"e":"PC and switch are different kinds of device → straight-through.","h":"Different devices."},
+    {"q":"Which cable connects two switches (old rule, no Auto-MDIX)?","o":["Straight-through","Crossover","Rollover","Console"],"a":1,"e":"Same kind of device → crossover.","h":"Same devices."},
+    {"q":"You want to configure a brand-new router from your laptop’s console port. Which cable?","o":["Rollover (console)","Crossover","Straight-through","Fibre"],"a":0,"e":"The rollover (console) cable is used for first-time setup through the console port.","h":"Console."},
+    {"q":"What is the maximum length of a UTP Ethernet cable run?","o":["185 m","500 m","100 m","2 km"],"a":2,"e":"Twisted-pair Ethernet is limited to 100 metres.","h":"A round number."},
+    {"q":"Which cable is not affected by electrical interference?","o":["UTP","STP","Coaxial","Optical fibre"],"a":3,"e":"Fibre carries light, not electricity.","h":"It uses light."},
+    {"q":"Which fibre uses a laser and suits long distances?","o":["Multimode","Single-mode","Coaxial","UTP"],"a":1,"e":"Single-mode fibre has a very thin core and a laser, so light travels many kilometres.","h":"Only one path (mode) for the light."},
+    {"q":"Nyquist: maximum bit rate of a noise-free 3000 Hz channel with 4 levels?","o":["6 kbps","12 kbps","24 kbps","3 kbps"],"a":1,"e":"\\(2\\times3000\\times\\log_2 4 = 2\\times3000\\times2 = 12000\\) bits per second.","h":"\\(\\log_2 4 = 2\\)."},
+    {"q":"Shannon: capacity of a 2 MHz channel with SNR = 255?","o":["8 Mbps","16 Mbps","4 Mbps","510 Mbps"],"a":1,"e":"\\(2\\text{ MHz}\\times\\log_2(256) = 2\\times8 = 16\\) Mbps.","h":"\\(\\log_2 256 = 8\\)."},
+    {"q":"Which line coding changes voltage in the middle of every bit?","o":["NRZ","AMI","Manchester","Unipolar"],"a":2,"e":"Manchester always has a mid-bit change, which helps the receiver keep time.","h":"Used by 10 Mbps Ethernet."}
   ]</script></div>
 </section>
 
-<section class="chapter" id="ch-ethernet" data-title="Ethernet, switching and VLANs" data-part="Part I · Fundamentals">
+<section class="chapter" id="ch-ethernet" data-title="Ethernet and switches" data-part="Part I · Fundamentals">
   <header>
     <div class="kicker">Fundamentals</div>
-    <h2 class="title">Ethernet, switching and VLANs</h2>
-    <p class="lede">How a switch forwards frames, how VLANs split a LAN, what STP is for, plus the data-link one-liners.</p>
+    <h2 class="title">Ethernet and switches</h2>
+    <p class="lede">How a switch learns where everyone is, how VLANs split one switch into separate groups, and why loops must be stopped.</p>
   </header>
-  <h3>The Ethernet frame</h3>
-  <div class="table-wrap"><table class="data">
-    <tr><th>Preamble + SFD</th><th>Dest MAC</th><th>Source MAC</th><th>Type</th><th>Data</th><th>FCS</th></tr>
-    <tr><td>8 bytes</td><td>6</td><td>6</td><td>2</td><td>46–1500</td><td>4 (CRC-32)</td></tr>
-  </table></div>
-  <p>Frame size <b>64–1518 bytes</b>; payload limit (<b>MTU</b>) 1500 bytes. Broadcast MAC = <code>FF:FF:FF:FF:FF:FF</code>.</p>
-  <h3>How a switch works</h3>
-  <div class="widget" data-widget="switchDemo"></div>
+  <h3>Ethernet and the frame</h3>
+  <p><strong>Ethernet</strong> is the standard way wired networks work. Data is sent in <strong>frames</strong>. A frame is like an envelope: it has the <b>destination MAC</b> (who it’s for), the <b>source MAC</b> (who sent it), the data inside (up to <b>1500 bytes</b>, called the <b>MTU</b>), and at the end an <b>FCS</b>, a check value that lets the receiver detect damage. A whole frame is between <b>64 and 1518 bytes</b>. The special MAC <code>FF:FF:FF:FF:FF:FF</code> means “everyone” (a broadcast).</p>
+
+  <h3>How a switch learns</h3>
+  <div class="callout intuition"><div class="ct">💡 In plain words</div><p>A new receptionist doesn’t know where anyone sits. Each time someone hands in a note, she writes down “this person sits at desk 3”. If a note is for someone she doesn’t know yet, she announces it to all desks. Soon she knows everyone and delivers notes directly. A switch does exactly this with MAC addresses.</p></div>
   <ol>
-    <li><b>Learn</b> the <i>source</i> MAC → incoming port (MAC/CAM table).</li>
-    <li><b>Forward</b> by the <i>destination</i> MAC if it is in the table.</li>
-    <li><b>Flood</b> unknown unicast and broadcast out of every port except the incoming one.</li>
+    <li><b>Learn</b>: look at the <b>source</b> MAC of each frame and remember which port it came from (in the <b>MAC address table</b>).</li>
+    <li><b>Forward</b>: if the <b>destination</b> MAC is in the table, send the frame out of that one port only.</li>
+    <li><b>Flood</b>: if the destination is unknown, or it’s a broadcast, send it out of every port except the one it came in on.</li>
   </ol>
-  <p>Methods: <b>store-and-forward</b> (checks the FCS), <b>cut-through</b> (fastest), fragment-free (first 64 bytes).</p>
-  <h3>VLANs and STP</h3>
+  <p>Try sending frames and watch the table fill up:</p>
+  <div class="widget" data-widget="switchDemo"></div>
+
+  <h3>VLANs: several networks on one switch</h3>
+  <p>A <strong>VLAN</strong> (virtual LAN) divides one physical switch into separate groups, as if they were different switches. For example, the Sales PCs in VLAN 10 and the Accounts PCs in VLAN 20 cannot see each other’s broadcasts. <b>Each VLAN is its own broadcast domain</b> and its own IP network.</p>
   <ul>
-    <li>A <b>VLAN</b> is a logical LAN: <b>each VLAN is its own broadcast domain and subnet</b>. Access port = one VLAN; <b>trunk</b> = many VLANs, tagged with <b>IEEE 802.1Q</b>; the <b>native VLAN</b> (default 1) is untagged. Different VLANs talk only through a router or Layer-3 switch (<b>inter-VLAN routing</b>, e.g. router-on-a-stick).</li>
-    <li><b>STP (802.1D)</b> blocks redundant switch links to prevent <b>Layer-2 loops and broadcast storms</b>. Root bridge = <b>lowest bridge ID</b> (priority, default <b>32768</b>, then MAC). Port states: blocking → listening → learning → forwarding. <b>RSTP</b> = 802.1w (faster).</li>
-    <li><b>EtherChannel</b> bundles links: <b>LACP</b> (IEEE) or PAgP (Cisco).</li>
+    <li>An <b>access port</b> belongs to one VLAN (where a PC plugs in).</li>
+    <li>A <b>trunk port</b> carries many VLANs between switches. It marks each frame with its VLAN number using a small tag; the standard for this tag is <b>IEEE 802.1Q</b>. Frames of the <b>native VLAN</b> (VLAN 1 by default) travel without a tag.</li>
+    <li>For VLAN 10 and VLAN 20 to talk to each other you need a <b>router</b> (or a “Layer-3 switch”). This is called <b>inter-VLAN routing</b>.</li>
   </ul>
-  <h3>Data-link quick facts</h3>
+
+  <h3>Spanning Tree Protocol (STP): stopping loops</h3>
+  <div class="callout intuition"><div class="ct">💡 In plain words</div><p>Companies connect switches with extra cables so that one broken cable doesn’t cut the network. But extra paths create circles, and a broadcast can then run around the circle forever, multiplying until the network collapses (a <b>broadcast storm</b>). STP is like closing some roads with a barrier: it switches off the extra paths and opens them again only if the main path breaks.</p></div>
+  <p>STP (standard <b>IEEE 802.1D</b>) first chooses a <b>root bridge</b>, the switch with the <b>lowest bridge ID</b> (a priority number, default <b>32768</b>, then the MAC address). Ports then go through the states <b>blocking → listening → learning → forwarding</b>. A faster version is <b>RSTP</b> (802.1w).</p>
+
+  <h3>Data link quick facts</h3>
   <div class="table-wrap"><table class="data">
-    <tr><th>Topic</th><th>One-liner</th></tr>
-    <tr><td>Parity</td><td>A single parity bit detects any <b>odd</b> number of bit errors.</td></tr>
-    <tr><td>CRC</td><td>Modulo-2 (XOR) division; append \(r\) zeros; remainder = CRC; receiver remainder 0 = OK. Data 1001, generator 1011 → CRC 110.</td></tr>
-    <tr><td>Checksum</td><td>One’s-complement sum, then complement; used by IP, TCP, UDP.</td></tr>
-    <tr><td>Hamming</td><td>Detect \(s\) errors: \(d_{\min} = s+1\); correct \(t\): \(d_{\min} = 2t+1\).</td></tr>
-    <tr><td>Access</td><td><b>CSMA/CD</b> = wired Ethernet (detects collisions); <b>CSMA/CA</b> = Wi-Fi (avoids them; RTS/CTS for hidden stations).</td></tr>
-    <tr><td>ALOHA</td><td>Pure max 18.4% (G = 0.5); slotted max 36.8% (G = 1).</td></tr>
+    <tr><th>Term</th><th>What it means</th></tr>
+    <tr><td><b>Parity bit</b></td><td>One extra bit added so the number of 1s is even. It can detect an <b>odd</b> number of flipped bits (1, 3, …) but not 2.</td></tr>
+    <tr><td><b>CRC</b></td><td>A stronger check: the sender divides the data by an agreed number (using simple XOR) and sends the remainder along. The receiver repeats the division; remainder 0 = no error found. Ethernet’s FCS is a CRC.</td></tr>
+    <tr><td><b>Checksum</b></td><td>Add up the data and send the total (in a special form); used by IP, TCP and UDP.</td></tr>
+    <tr><td><b>CSMA/CD</b></td><td>Old wired Ethernet rule: listen before talking; if two talk at once (a collision), stop, wait a random time, try again.</td></tr>
+    <tr><td><b>CSMA/CA</b></td><td>Wi-Fi rule: wireless devices can’t hear collisions, so they try to <b>avoid</b> them, waiting and asking permission (RTS/CTS).</td></tr>
   </table></div>
-  <div class="callout recap"><div class="ct">✔ Must remember</div><p>Frame 64–1518 B, MTU 1500, FCS = CRC-32. Switch learns source MAC, forwards on destination, floods unknown/broadcast. VLAN = broadcast domain; 802.1Q trunk; native VLAN untagged. STP stops loops, lowest bridge ID wins, priority 32768. CSMA/CD wired, CSMA/CA wireless.</p></div>
+  <div class="callout recap"><div class="ct">✔ Must remember</div><p>Frame 64–1518 bytes, MTU 1500. Switch: learn the <b>source</b> MAC, forward by the <b>destination</b> MAC, flood unknown and broadcast frames. VLAN = separate broadcast domain; trunk tag = 802.1Q; VLANs talk through a router. STP stops loops; lowest bridge ID = root; default priority 32768. CSMA/CD = wired, CSMA/CA = Wi-Fi.</p></div>
   <div class="quiz"><script type="application/json">[
-    {"q":"A switch receives a frame for an unknown destination MAC. It …","o":["drops it","floods it out of all ports except the incoming one","sends it to the router","sends it back"],"a":1,"e":"Unknown unicast is flooded; the reply teaches the switch where that MAC lives.","h":"It still tries to deliver."},
-    {"q":"Which field does a switch use to <b>build</b> its MAC table?","o":["Destination MAC","Source MAC","Destination IP","Type"],"a":1,"e":"The source MAC shows which port that host is on.","h":"Who sent it?"},
-    {"q":"Minimum and maximum Ethernet frame sizes are …","o":["46 and 1500 bytes","64 and 1518 bytes","64 and 1500 bytes","72 and 1526 bytes"],"a":1,"e":"Header 14 + data 46–1500 + FCS 4.","h":"Add header and FCS."},
-    {"q":"Which standard tags frames on a VLAN trunk?","o":["802.1D","802.1Q","802.3ad","802.11"],"a":1,"e":"802.1Q adds a 4-byte tag with a 12-bit VLAN ID.","h":"Q."},
-    {"q":"What problem does STP prevent?","o":["IP conflicts","Layer-2 loops and broadcast storms","Collisions on hubs","Routing loops"],"a":1,"e":"Redundant switch links would loop frames forever.","h":"Loops in switched networks."},
-    {"q":"How does STP choose the root bridge?","o":["Highest MAC","Lowest bridge ID","Most ports","Fastest links"],"a":1,"e":"Lowest priority, then lowest MAC.","h":"Lowest wins."},
-    {"q":"Hosts in VLAN 10 and VLAN 20 must communicate. You need …","o":["a hub","a router or Layer-3 switch","VLAN 1","a crossover cable"],"a":1,"e":"Different VLANs are different subnets.","h":"Different broadcast domains."},
-    {"q":"Which access method does Wi-Fi use?","o":["CSMA/CD","CSMA/CA","Token passing","Pure ALOHA"],"a":1,"e":"Wireless stations cannot reliably detect collisions, so they avoid them.","h":"Avoidance."},
-    {"q":"A single even-parity bit can detect …","o":["all errors","any odd number of bit errors","any even number of bit errors","only burst errors"],"a":1,"e":"Two flipped bits leave the parity unchanged.","h":"Two flips cancel."},
-    {"q":"Data 1001, generator 1011. The CRC is …","o":["110","011","101","000"],"a":0,"e":"Divide 1001000 by 1011 with XOR → remainder 110.","h":"Append 3 zeros, XOR-divide."}
+    {"q":"A switch gets a frame for a MAC address it has never seen. What does it do?","o":["Drops it","Sends it out of all ports except the one it came in on","Sends it to the router","Sends it back"],"a":1,"e":"It floods the frame. When the device replies, the switch learns where it is.","h":"Like the receptionist announcing to all desks."},
+    {"q":"Which address does a switch look at to <b>learn</b> where a device is?","o":["Destination MAC","Source MAC","Destination IP","Port number"],"a":1,"e":"The source MAC tells the switch which port that sender is on.","h":"Who sent the frame?"},
+    {"q":"What are the smallest and largest Ethernet frame sizes?","o":["46 and 1500 bytes","64 and 1518 bytes","64 and 1500 bytes","72 and 1526 bytes"],"a":1,"e":"64 to 1518 bytes; the data part inside is at most 1500 bytes (the MTU).","h":"The data limit is 1500; the whole frame is a bit bigger."},
+    {"q":"Which standard adds VLAN tags on a trunk link?","o":["802.1D","802.1Q","802.3","802.11"],"a":1,"e":"802.1Q is the VLAN tagging standard (802.1D is STP, 802.3 is Ethernet, 802.11 is Wi-Fi).","h":"Q for tag."},
+    {"q":"What problem does STP solve?","o":["IP address conflicts","Loops between switches (broadcast storms)","Slow Wi-Fi","Virus attacks"],"a":1,"e":"STP blocks extra paths so frames can’t circle forever.","h":"Spanning tree = no circles."},
+    {"q":"STP picks as root bridge the switch with …","o":["the highest MAC","the lowest bridge ID","the most ports","the fastest links"],"a":1,"e":"Lowest priority wins; if equal, the lowest MAC wins.","h":"Lowest wins."},
+    {"q":"PCs in VLAN 10 need to talk to PCs in VLAN 20. What is needed?","o":["A hub","A router or Layer-3 switch","A longer cable","Nothing"],"a":1,"e":"Different VLANs are different networks, so traffic must be routed.","h":"Different networks need a router."},
+    {"q":"Wi-Fi uses which access rule?","o":["CSMA/CD","CSMA/CA","Token passing","None"],"a":1,"e":"Wireless devices avoid collisions (CA) because they cannot detect them (CD).","h":"Avoid."},
+    {"q":"A single even-parity bit can detect …","o":["every error","an odd number of flipped bits","an even number of flipped bits","only 2-bit errors"],"a":1,"e":"If two bits flip, the count of 1s stays even, so the error is missed.","h":"Two flips cancel out."}
   ]</script></div>
 </section>

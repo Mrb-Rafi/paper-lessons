@@ -75,3 +75,12 @@ html.print .po { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; }
   .quiz { border: none; padding: 0; }
   .book-foot { font-size: 11px; }
 }
+
+/* PDF download: topbar button + box on the cover (hidden in the PDF itself) */
+.topbar .pdf-link { display: inline-flex; align-items: center; text-decoration: none; font-weight: 600; white-space: nowrap; }
+.pdf-box { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; margin-top: 22px; padding: 14px 18px; border-radius: 12px; background: var(--accent-soft); border: 1px solid var(--accent); font-family: var(--font-ui); font-size: 15px; }
+@media (max-width: 640px) { .topbar .pdf-link { padding: 6px 8px; } }
+@media print { .pdf-box, .pdf-link, .book-foot a[download] { display: none !important; } }
+html.print dl.glossary { columns: 2; column-gap: 24px; font-size: 9.5pt; }
+html.print dl.glossary dt { break-after: avoid; margin-top: .5em; }
+html.print dl.glossary dd { break-before: avoid; }

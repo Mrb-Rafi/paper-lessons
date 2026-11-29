@@ -1,19 +1,19 @@
 # VU-SICIP Admission Test Prep — Interactive Web Book
 
-A short, high-yield guide for the MCQ admission test of the **VU-SICIP Vendor Certification Training Project** (Varendra University, Network Administration / Cisco CCNA track). Live: https://mrb-rafi.github.io/paper-lessons/vu_sicip_prep/ · PDF (27 pages): [`VU-SICIP-Admission-Prep.pdf`](VU-SICIP-Admission-Prep.pdf)
+A short, beginner-friendly guide (no networking background assumed) for the MCQ admission test of the **VU-SICIP Vendor Certification Training Project** (Varendra University, Network Administration / Cisco CCNA track). Live: https://mrb-rafi.github.io/paper-lessons/vu_sicip_prep/ · PDF (34 pages, also linked from the web book): [`VU-SICIP-Admission-Prep.pdf`](VU-SICIP-Admission-Prep.pdf)
 
 ## What's inside
 
-11 short chapters in 4 parts, 12 widgets, 95 exam-style MCQs with explanations, and a timed mock test (25 or 50 questions, optional negative marking, per-chapter score).
+11 short chapters in 4 parts, 12 widgets, 90 exam-style MCQs with explanations, and a timed mock test (25 or 50 questions, optional negative marking, per-chapter score).
 
 | Part | Chapters |
 |---|---|
-| I · Fundamentals | Networks, devices and domains · OSI and TCP/IP · Cabling, media and signal basics · Ethernet, switching and VLANs |
-| II · IP addressing and routing | IPv4 addresses · Subnetting and VLSM · Routing and IPv6 essentials |
-| III · Transport, services and security | TCP, UDP and ports · DNS, DHCP, ARP, ICMP and NAT · Security essentials |
-| IV · Practice | Timed mock test, cheat sheet, sources |
+| I · Fundamentals | What is a network? · The layers: OSI and TCP/IP · Cables, Wi-Fi and signals · Ethernet and switches |
+| II · IP addressing and routing | IP addresses and binary · Subnetting, step by step · Routing and IPv6 basics |
+| III · Services and security | TCP, UDP and port numbers · Everyday network services · Security basics |
+| IV · Practice | Timed mock test, cheat sheet, word list, sources |
 
-Theory that is asked less often (Nyquist/Shannon, line coding, CRC, Hamming, ALOHA, CSMA) is kept as one-line quick facts inside Chapters 3 and 4.
+Every term is explained the first time it appears, with “In plain words” boxes using everyday comparisons. Theory that is asked less often (Nyquist/Shannon, line coding, CRC, parity, CSMA) is kept as short plain-language tables inside Chapters 3 and 4.
 
 ## What is known about the test
 

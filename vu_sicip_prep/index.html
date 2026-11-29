@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VU-SICIP Admission Test Prep: Interactive Web Book</title>
-<meta name="description" content="A short, high-yield interactive web book for the VU-SICIP (Network Administration / CCNA track) MCQ admission test: the core networking topics, subnetting drills, practice MCQs and a timed mock test.">
+<meta name="description" content="A beginner-friendly interactive web book (with a free PDF) for the VU-SICIP Network Administration (CCNA track) MCQ admission test. No networking background needed.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
@@ -21,6 +21,7 @@
   <a class="brand" href="#top"><span class="mark">NA</span><span>Interactive Web Book</span></a>
   <a class="icon-btn home-link" href="../" title="All lessons">← All lessons</a>
   <div class="spacer"></div>
+  <a class="icon-btn pdf-link" href="VU-SICIP-Admission-Prep.pdf" download title="Download the PDF version">⬇ PDF</a>
   <div class="progress-wrap" title="Chapters marked as read"><div class="progress-bar" id="progressBar"></div></div>
   <span class="progress-label" id="progressLabel"></span>
   <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Light / dark">◐</button>
@@ -33,489 +34,588 @@
 <!-- ============================================================ COVER -->
 <div class="hero" id="top">
   <div class="eyebrow">An Interactive Web Book · Exam preparation</div>
-  <h1>VU-SICIP admission test,<br><em>the essentials.</em></h1>
-  <p class="sub">A short, high-yield guide for the Network Administration (Cisco CCNA track) MCQ admission test. It covers only the core networking topics a fundamentals test is most likely to ask: layers and devices, cabling, switching, IPv4 and subnetting, routing basics, ports, network services and security. Each chapter ends with exam-style MCQs, and a timed mock test draws from all of them.</p>
-  <p class="meta">Built from the public VU-SICIP admission notice and course page and the Cisco CCNA 200-301 exam topics. This book is an independent study aid, not an official publication of Varendra University or SICIP.</p>
+  <h1>VU-SICIP admission test,<br><em>for complete beginners.</em></h1>
+  <p class="sub">Never studied networking? Start here. This short book explains, in plain language, the networking basics most likely to appear in the MCQ admission test for the Network Administration (Cisco CCNA) course: how computers talk, what cables and switches do, IP addresses and subnetting, ports, and basic security. Every new word is explained the first time it appears, and every chapter ends with practice questions.</p>
+  <p class="meta">An independent study aid, not an official publication of Varendra University or SICIP.</p>
+  <div class="pdf-box">
+    <div><b>Prefer reading on paper or offline?</b><br>The same book as a printable PDF, with an answer key after every chapter.</div>
+    <a class="btn primary" href="VU-SICIP-Admission-Prep.pdf" download>⬇ Download the PDF</a>
+  </div>
   <div class="hero-demo"><div data-widget="heroDemo"></div></div>
   <div class="btn-row">
     <a class="btn primary" href="#ch-howto">Start reading →</a>
     <a class="btn" id="resumeBtn" href="#">Resume where you left off</a>
     <a class="btn" href="#ch-mock">Take the mock test</a>
-    <a class="btn" href="VU-SICIP-Admission-Prep.pdf">PDF version</a>
   </div>
 </div>
 
 <!-- ============================================================ FRONT MATTER -->
-<section class="chapter" id="ch-howto" data-title="About the test and this book" data-part="Front matter" data-nonum>
+<section class="chapter" id="ch-howto" data-title="Start here" data-part="Front matter" data-nonum>
   <header>
     <div class="kicker">Front matter</div>
-    <h2 class="title">About the test and this book</h2>
-    <p class="lede">What is known, what to focus on, and how to use the time you have.</p>
+    <h2 class="title">Start here</h2>
+    <p class="lede">What the test is, what this book covers, and how to use it even if networking is completely new to you.</p>
   </header>
-  <h3>What is known</h3>
+  <h3>The test in a few lines</h3>
   <ul>
-    <li>Selection is by an <b>MCQ admission test and an interview</b>. The date shown on the website (30 November 2026) is not final: applicants are told the date and time will be notified by email.</li>
-    <li>The Network Administration course covers “networking fundamentals, routing, switching, IP addressing, network security, and troubleshooting” and prepares for <b>Cisco CCNA</b>.</li>
-    <li>Eligibility: graduates and final-year students of CSE, EEE, IT, SWE and related disciplines.</li>
-    <li>No syllabus, question pattern or past paper has been published.</li>
+    <li>Varendra University runs a free 4-month training under the government’s SICIP programme. The <b>Network Administration</b> course prepares students for <b>Cisco CCNA</b>, a well-known beginner-to-intermediate networking certificate.</li>
+    <li>To get a seat you sit a <b>multiple-choice (MCQ) admission test</b> and then an <b>interview</b>.</li>
+    <li>The website mentions 30 November 2026, but applicants are told by email that the exact date and time will be announced later. Keep an eye on your email.</li>
+    <li>The university has not published a syllabus or old question papers.</li>
   </ul>
-  <p class="small">Sources: <a href="https://courses.vu.edu.bd/">courses.vu.edu.bd</a>, <a href="https://courses.vu.edu.bd/notices/1">admission announcement</a>, <a href="https://courses.vu.edu.bd/courses/network-administration">Network Administration course page</a>.</p>
+  <p class="small">Sources: <a href="https://courses.vu.edu.bd/">courses.vu.edu.bd</a>, the <a href="https://courses.vu.edu.bd/notices/1">admission announcement</a> and the <a href="https://courses.vu.edu.bd/courses/network-administration">Network Administration course page</a>.</p>
 
-  <h3>What this book focuses on</h3>
-  <p>A selection test for a CCNA course most likely checks whether you already have the <b>fundamentals</b>, not CCNA depth. So this book keeps only the topics that answer most fundamentals questions. Subnetting gets the most space, because calculation questions are reliable marks once you know the method.</p>
-  <div class="callout warn"><div class="ct">⚠ Honest note</div><p>This focus is an informed guess, not an official pattern. Comparable Bangladeshi ICT admission tests sometimes add computer fundamentals, IQ and English questions; if an official pattern mentions those, give them some time too.</p></div>
+  <h3>What this book covers, and why</h3>
+  <p>The course itself teaches “networking fundamentals, routing, switching, IP addressing, network security, and troubleshooting”. A test that picks students for such a course will most likely check whether you understand the <b>basics</b>, not advanced material. So this book teaches only those basics, from zero, in this order:</p>
+  <ol>
+    <li><b>Part I · Fundamentals</b>: what a network is, the devices in it, the “layers” every network is described with, cables, and switches.</li>
+    <li><b>Part II · IP addressing and routing</b>: the addresses computers use, how to split them into smaller networks (subnetting), and how routers choose a path.</li>
+    <li><b>Part III · Services and security</b>: port numbers, the everyday services that make the Internet work (DNS, DHCP…), and basic security.</li>
+    <li><b>Part IV · Practice</b>: a timed mock test and a one-page cheat sheet.</li>
+  </ol>
+  <div class="callout warn"><div class="ct">⚠ Honest note</div><p>Because nothing official describes the questions, this selection of topics is a careful guess. If the university publishes a syllabus, follow it first.</p></div>
 
-  <h3>Study plans</h3>
+  <h3>How to study with this book</h3>
   <div class="table-wrap"><table class="data">
-    <tr><th>Time</th><th>Plan</th></tr>
-    <tr><td>1 evening</td><td>Read every “Must remember” box and the <a href="#ch-cheatsheet">cheat sheet</a>. Do the <a href="#ch-subnet">subnetting drill</a> until you get 5 in a row. Take one 25-question mock test.</td></tr>
-    <tr><td>2–3 days</td><td>Day 1: Chapters 1–4. Day 2: Chapters 5–6 with lots of drill. Day 3: Chapters 7–10, then two mock tests; re-read any chapter scoring under 70%.</td></tr>
+    <tr><th>Time you have</th><th>What to do</th></tr>
+    <tr><td>One evening</td><td>Read the green “Must remember” box at the end of every chapter, then the <a href="#ch-cheatsheet">cheat sheet</a>. Practise the <a href="#ch-subnet">subnetting drill</a> until you get 5 right in a row. Take one 25-question mock test.</td></tr>
+    <tr><td>Two or three days</td><td>Day 1: Chapters 1–4. Day 2: Chapters 5–6, with plenty of subnetting practice. Day 3: Chapters 7–10, then two mock tests. Re-read any chapter where you scored below 70%.</td></tr>
   </table></div>
+  <p>Don’t worry if a chapter feels unfamiliar on the first read. Read the “In plain words” boxes first, try the small interactive tools, and answer the questions at the end; the explanation after each answer teaches as much as the chapter.</p>
 
-  <h3>Signposts</h3>
-  <div class="callout paper"><div class="ct">🎯 Exam tip</div><p>Facts and shortcuts that are asked again and again.</p></div>
-  <div class="callout warn"><div class="ct">⚠ Trap</div><p>A common wrong answer and why it is wrong.</p></div>
-  <div class="callout recap"><div class="ct">✔ Must remember</div><p>The chapter in a few lines: revise from these the night before.</p></div>
+  <h3>The boxes you will see</h3>
+  <div class="callout intuition"><div class="ct">💡 In plain words</div><p>A simple everyday comparison. If something feels confusing, read this box first.</p></div>
+  <div class="callout paper"><div class="ct">🎯 Exam tip</div><p>Facts and shortcuts that exam questions like to ask.</p></div>
+  <div class="callout warn"><div class="ct">⚠ Common mistake</div><p>A wrong answer many students pick, and why it is wrong.</p></div>
+  <div class="callout recap"><div class="ct">✔ Must remember</div><p>The chapter in a few lines, for revision the night before.</p></div>
 </section>
 
 <!-- ============================================================ PART I -->
-<section class="chapter" id="ch-intro" data-title="Networks, devices and domains" data-part="Part I · Fundamentals">
+<section class="chapter" id="ch-intro" data-title="What is a network?" data-part="Part I · Fundamentals">
   <header>
     <div class="kicker">Fundamentals</div>
-    <h2 class="title">Networks, devices and domains</h2>
-    <p class="lede">Which device works at which layer, and which devices split collision and broadcast domains.</p>
+    <h2 class="title">What is a network?</h2>
+    <p class="lede">Devices connected together so they can share information, and the three boxes (hub, switch, router) that connect them.</p>
   </header>
-  <h3>Basics in one table</h3>
+  <div class="callout intuition"><div class="ct">💡 In plain words</div><p>A <b>network</b> is like a road system for information. Computers, phones and printers are the houses; cables and Wi-Fi are the roads; and a few special devices act as junctions and traffic police, sending each piece of information the right way.</p></div>
+
+  <h3>The parts of any communication</h3>
+  <p>Whenever two devices communicate, five things are involved: the <b>message</b> (the information), the <b>sender</b>, the <b>receiver</b>, the <b>medium</b> (the cable or radio waves it travels through), and a <b>protocol</b>.</p>
+  <p>A <strong>protocol</strong> is simply a set of agreed rules, like the grammar of a language. Without it, the two sides would not understand each other. A protocol has three parts: <b>syntax</b> (the format: what goes where), <b>semantics</b> (the meaning of each part) and <b>timing</b> (when to send, and how fast).</p>
+
+  <h3>Which way can data flow?</h3>
+  <ul>
+    <li><strong>Simplex</strong>: one direction only, like a TV broadcast or a keyboard sending to a computer.</li>
+    <li><strong>Half-duplex</strong>: both directions, but only one at a time, like a walkie-talkie (“over”).</li>
+    <li><strong>Full-duplex</strong>: both directions at the same time, like a phone call.</li>
+  </ul>
+
+  <h3>Shapes of a network (topologies)</h3>
+  <p>The <strong>topology</strong> is the shape in which devices are connected.</p>
+  <ul>
+    <li><b>Star</b>: every device connects to one central box (a switch). This is how almost every office and home network is built. If the central box fails, everything stops.</li>
+    <li><b>Mesh</b>: every device connects directly to every other one. Very reliable, but needs many cables. For \(n\) devices you need \(n(n-1)/2\) cables, and each device needs \(n-1\) ports. Example: 5 devices → \(5\times4/2 = 10\) cables.</li>
+    <li><b>Bus</b>: all devices hang off one long cable. Cheap, but one break stops everyone.</li>
+    <li><b>Ring</b>: devices form a circle and pass data around it. One break can stop the ring.</li>
+  </ul>
+  <p>By size: a <b>PAN</b> covers a few metres (Bluetooth earphones), a <b>LAN</b> a home, office or campus, a <b>MAN</b> a city, and a <b>WAN</b> a country or more. The <b>Internet</b> is millions of networks joined together.</p>
+
+  <h3>The three boxes: hub, switch, router</h3>
   <div class="table-wrap"><table class="data">
-    <tr><th>Idea</th><th>Key facts</th></tr>
-    <tr><td>Components</td><td>Message, sender, receiver, medium, <b>protocol</b>. A protocol has <b>syntax</b> (format), <b>semantics</b> (meaning), <b>timing</b>.</td></tr>
-    <tr><td>Data flow</td><td><b>Simplex</b> (one way: keyboard), <b>half-duplex</b> (both ways, one at a time: walkie-talkie), <b>full-duplex</b> (both at once: phone).</td></tr>
-    <tr><td>Topologies</td><td><b>Mesh</b>: \(n(n-1)/2\) links, \(n-1\) ports per device, most robust. <b>Star</b>: central switch is a single point of failure. <b>Bus</b>: backbone break stops everything. <b>Ring</b>: one break can stop the ring.</td></tr>
-    <tr><td>Sizes</td><td>PAN (Bluetooth) &lt; LAN (building) &lt; MAN (city) &lt; WAN (country). Internet = network of networks.</td></tr>
-    <tr><td>Switching</td><td><b>Circuit</b> switching reserves a path (telephone); <b>packet</b> switching shares links (Internet).</td></tr>
+    <tr><th>Device</th><th>What it does, simply</th><th>Everyday comparison</th></tr>
+    <tr><td><b>Hub</b> (old)</td><td>Copies everything it receives to <i>every</i> connected device.</td><td>Someone shouting a message to the whole room.</td></tr>
+    <tr><td><b>Switch</b></td><td>Learns which device is on which port and sends each message only to the right one. Connects devices <i>inside</i> one network.</td><td>A receptionist who knows everyone’s desk and delivers notes directly.</td></tr>
+    <tr><td><b>Router</b></td><td>Connects <i>different</i> networks together (for example your home network to the Internet) and chooses the path between them.</td><td>A post office that forwards letters to other cities.</td></tr>
   </table></div>
-  <h3>Devices</h3>
-  <div class="table-wrap"><table class="data">
-    <tr><th>Device</th><th>Layer</th><th>Works with</th><th>Domains</th></tr>
-    <tr><td><b>Hub / repeater</b></td><td>1 Physical</td><td>Bits; repeats out of every port</td><td>Whole hub = <b>one collision domain</b></td></tr>
-    <tr><td><b>Switch / bridge</b></td><td>2 Data link</td><td>Frames, MAC addresses</td><td>Each port = own collision domain; one broadcast domain per VLAN</td></tr>
-    <tr><td><b>Router</b></td><td>3 Network</td><td>Packets, IP addresses</td><td>Each interface = own <b>broadcast domain</b></td></tr>
-    <tr><td>Layer-3 switch</td><td>2 + 3</td><td>Switches and routes between VLANs</td><td></td></tr>
-  </table></div>
-  <div class="callout paper"><div class="ct">🎯 Exam tip · counting domains</div><p><b>Collision domains</b> = number of switch/router ports in use (a whole hub counts as one). <b>Broadcast domains</b> = number of router interfaces in use (or VLANs). Example: a router with 2 interfaces, each to a switch with 4 PCs → collision domains 2 + 8 = 10; broadcast domains 2.</p></div>
-  <div class="callout warn"><div class="ct">⚠ Trap</div><p>Switches do <b>not</b> split broadcast domains (unless you create VLANs). Routers do.</p></div>
-  <div class="callout recap"><div class="ct">✔ Must remember</div><p>Hub L1, switch L2, router L3. Switch splits collision domains; router splits broadcast domains. Mesh \(n(n-1)/2\) links. Star = single point of failure. Syntax/semantics/timing.</p></div>
+
+  <h3>Collision domains and broadcast domains</h3>
+  <p>Two exam favourites. Don’t let the names scare you:</p>
+  <ul>
+    <li>A <strong>collision domain</strong> is a group of devices whose signals can crash into each other if they talk at the same moment. On a hub, everyone shares one, so the whole hub is <b>one collision domain</b>. A switch gives every port its own, so <b>each switch port is a separate collision domain</b>.</li>
+    <li>A <strong>broadcast domain</strong> is the group of devices that hear a “message to everyone” (a <b>broadcast</b>). A switch passes broadcasts to all its ports, so all of them are one broadcast domain. A <b>router stops broadcasts</b>, so <b>each router port is a separate broadcast domain</b>.</li>
+  </ul>
+  <div class="callout paper"><div class="ct">🎯 Exam tip · counting</div><p>Collision domains = count the switch and router ports that are in use (a hub counts as just one). Broadcast domains = count the router ports in use. Example: a router with 2 ports, each going to a switch with 4 PCs → collision domains 2 + 8 = 10, broadcast domains 2.</p></div>
+  <div class="callout warn"><div class="ct">⚠ Common mistake</div><p>“A switch separates broadcast domains.” False. A switch separates <b>collision</b> domains; a <b>router</b> separates broadcast domains.</p></div>
+  <div class="callout recap"><div class="ct">✔ Must remember</div><p>Protocol = agreed rules (syntax, semantics, timing). Simplex / half-duplex / full-duplex. Star = central switch; mesh needs \(n(n-1)/2\) cables. Hub shouts to all, switch delivers within a network, router connects networks. Switch splits collision domains; router splits broadcast domains.</p></div>
   <div class="quiz"><script type="application/json">[
-    {"q":"How many links does a full mesh of 8 devices need?","o":["28","56","16","7"],"a":0,"e":"\\(n(n-1)/2 = 8\\times7/2 = 28\\).","h":"Use \\(n(n-1)/2\\)."},
-    {"q":"Which device separates broadcast domains?","o":["Hub","Repeater","Switch (no VLANs)","Router"],"a":3,"e":"Routers do not forward broadcasts, so each router interface is its own broadcast domain.","h":"Layer 3."},
-    {"q":"A 12-port hub with 12 PCs creates how many collision domains?","o":["12","1","24","0"],"a":1,"e":"A hub repeats every signal out of every port: one shared collision domain.","h":"A hub is a multiport repeater."},
-    {"q":"A 24-port switch (one VLAN, all ports used) has how many collision and broadcast domains?","o":["1 and 24","24 and 1","24 and 24","1 and 1"],"a":1,"e":"Per-port collision domains; one broadcast domain with a single VLAN.","h":"Switch ports."},
-    {"q":"Which topology fails entirely if the central device fails?","o":["Mesh","Star","Dual ring","Fully connected"],"a":1,"e":"All traffic in a star passes through the central switch/hub.","h":"One device in the middle."},
-    {"q":"A walkie-talkie uses which transmission mode?","o":["Simplex","Half-duplex","Full-duplex","Multiplex"],"a":1,"e":"Both directions, but only one at a time.","h":"Press to talk."},
-    {"q":"Which protocol element defines the <i>meaning</i> of each field?","o":["Syntax","Semantics","Timing","Encoding"],"a":1,"e":"Syntax = format, semantics = meaning, timing = when and how fast.","h":"Meaning."},
-    {"q":"Which organisation publishes the 802.3 (Ethernet) and 802.11 (Wi-Fi) standards?","o":["ITU-T","IETF","IEEE","ANSI"],"a":2,"e":"IEEE Project 802 covers LAN/MAN standards.","h":"‘IEEE 802’."}
+    {"q":"How many cables does a full mesh of 8 devices need?","o":["28","56","16","7"],"a":0,"e":"Use \\(n(n-1)/2\\): \\(8\\times7/2 = 28\\).","h":"Every pair of devices needs one cable."},
+    {"q":"Which device connects <i>different</i> networks together?","o":["Hub","Switch","Router","Repeater"],"a":2,"e":"A router joins networks (like your home network and the Internet).","h":"Think of a post office sending letters to other cities."},
+    {"q":"Which device separates broadcast domains?","o":["Hub","Repeater","Switch","Router"],"a":3,"e":"Routers do not pass on broadcasts, so each router port is its own broadcast domain.","h":"The device that connects networks."},
+    {"q":"A hub with 12 PCs connected creates how many collision domains?","o":["12","1","24","0"],"a":1,"e":"A hub repeats everything to every port, so all 12 PCs share one collision domain.","h":"The hub ‘shouts’ to everyone."},
+    {"q":"A 24-port switch with a PC on every port has how many collision domains and broadcast domains?","o":["1 and 24","24 and 1","24 and 24","1 and 1"],"a":1,"e":"Each switch port is its own collision domain; all ports together are one broadcast domain.","h":"Switch = separate collision domains per port."},
+    {"q":"In which topology does everything stop if the central device fails?","o":["Mesh","Star","Ring","Fully connected"],"a":1,"e":"In a star, every device connects through the central switch.","h":"Which shape has one device in the middle?"},
+    {"q":"A walkie-talkie is an example of …","o":["Simplex","Half-duplex","Full-duplex","Broadcast"],"a":1,"e":"Both people can talk, but only one at a time.","h":"You say ‘over’ when you finish."},
+    {"q":"Which part of a protocol describes the <i>meaning</i> of the information?","o":["Syntax","Semantics","Timing","Medium"],"a":1,"e":"Syntax is the format, semantics is the meaning, timing is when and how fast.","h":"Meaning = semantics."}
   ]</script></div>
 </section>
 
-<section class="chapter" id="ch-osi" data-title="OSI and TCP/IP models" data-part="Part I · Fundamentals">
+<section class="chapter" id="ch-osi" data-title="The layers: OSI and TCP/IP" data-part="Part I · Fundamentals">
   <header>
     <div class="kicker">Fundamentals</div>
-    <h2 class="title">The OSI and TCP/IP models</h2>
-    <p class="lede">Seven layers, each with its own job, unit of data and address.</p>
+    <h2 class="title">The layers: OSI and TCP/IP</h2>
+    <p class="lede">Sending data is split into small jobs called layers, each done by a different part of the system.</p>
   </header>
-  <p>Mnemonic from the top: “<b>A</b>ll <b>P</b>eople <b>S</b>eem <b>T</b>o <b>N</b>eed <b>D</b>ata <b>P</b>rocessing”. The OSI model is by <b>ISO</b>.</p>
+  <div class="callout intuition"><div class="ct">💡 In plain words</div><p>Think of sending a parcel. You write a letter (the content), put it in an envelope with the person’s name, the courier adds an address label, the truck carries it, and the road takes the truck. Each step has one job and doesn’t care how the other steps work. Networking is organised the same way, into <b>layers</b>.</p></div>
+  <p>The <strong>OSI model</strong> (made by ISO) describes 7 layers. You will be asked about it, so learn the order. A memory trick from layer 7 down to 1: “<b>A</b>ll <b>P</b>eople <b>S</b>eem <b>T</b>o <b>N</b>eed <b>D</b>ata <b>P</b>rocessing”.</p>
   <div class="table-wrap"><table class="data">
-    <tr><th>#</th><th>Layer</th><th>Job</th><th>PDU</th><th>Examples</th></tr>
-    <tr><td>7</td><td><b>Application</b></td><td>Services to the user</td><td>Data</td><td>HTTP, FTP, SMTP, DNS</td></tr>
-    <tr><td>6</td><td><b>Presentation</b></td><td>Translation, <b>encryption</b>, <b>compression</b></td><td>Data</td><td>JPEG, ASCII, TLS</td></tr>
-    <tr><td>5</td><td><b>Session</b></td><td>Dialog control, synchronization</td><td>Data</td><td>NetBIOS, RPC</td></tr>
-    <tr><td>4</td><td><b>Transport</b></td><td><b>Process-to-process</b>, ports, reliability</td><td><b>Segment</b></td><td>TCP, UDP</td></tr>
-    <tr><td>3</td><td><b>Network</b></td><td><b>Host-to-host</b>, IP addressing, <b>routing</b></td><td><b>Packet</b></td><td>IP, ICMP, routers</td></tr>
-    <tr><td>2</td><td><b>Data link</b></td><td><b>Node-to-node</b>, framing, MAC, error detection</td><td><b>Frame</b></td><td>Ethernet, PPP, switches</td></tr>
-    <tr><td>1</td><td><b>Physical</b></td><td>Bits as signals on the medium</td><td><b>Bits</b></td><td>Cables, hubs</td></tr>
+    <tr><th>#</th><th>Layer</th><th>Its job, simply</th><th>Data is called</th><th>Examples</th></tr>
+    <tr><td>7</td><td><b>Application</b></td><td>The programs and services you use</td><td>Data</td><td>Web (HTTP), e-mail (SMTP), DNS</td></tr>
+    <tr><td>6</td><td><b>Presentation</b></td><td>Puts data in the right format; <b>encrypts</b> and <b>compresses</b> it</td><td>Data</td><td>JPEG, ASCII, encryption</td></tr>
+    <tr><td>5</td><td><b>Session</b></td><td>Starts, manages and ends a conversation</td><td>Data</td><td></td></tr>
+    <tr><td>4</td><td><b>Transport</b></td><td>Delivers to the right <b>program</b> on the computer, using port numbers</td><td><b>Segment</b></td><td>TCP, UDP</td></tr>
+    <tr><td>3</td><td><b>Network</b></td><td>Delivers to the right <b>computer</b> across networks, using IP addresses; <b>routing</b></td><td><b>Packet</b></td><td>IP, routers</td></tr>
+    <tr><td>2</td><td><b>Data link</b></td><td>Delivers to the next device on the same link, using MAC addresses</td><td><b>Frame</b></td><td>Ethernet, switches</td></tr>
+    <tr><td>1</td><td><b>Physical</b></td><td>Turns 0s and 1s into electrical, light or radio signals</td><td><b>Bits</b></td><td>Cables, hubs</td></tr>
   </table></div>
+  <p>When you send something, it goes <b>down</b> the layers; each layer adds its own small label called a <strong>header</strong>. This is called <strong>encapsulation</strong>. At the other end the data goes <b>up</b> the layers and each label is removed. Try it:</p>
   <div class="widget" data-widget="encapDemo"></div>
-  <p>The <b>TCP/IP</b> model (used by the Internet and CCNA) has 4 layers: <b>network access (link), internet, transport, application</b>; OSI session and presentation fold into application. Address sizes: <b>MAC 48 bits</b>, <b>IPv4 32</b>, <b>IPv6 128</b>, <b>port 16</b>.</p>
-  <div class="callout warn"><div class="ct">⚠ Trap</div><p>MAC addresses change at every hop (each link builds a new frame); IP addresses stay the same end to end (unless NAT changes them).</p></div>
+  <p>The Internet actually uses the simpler <strong>TCP/IP model</strong>, with 4 layers: <b>network access</b> (OSI 1–2), <b>internet</b> (OSI 3), <b>transport</b> (OSI 4) and <b>application</b> (OSI 5–7).</p>
+
+  <h3>Three kinds of address</h3>
+  <ul>
+    <li><b>MAC address</b> (layer 2): a fixed ID burned into each network card, 48 bits long, written like <code>00:1A:2B:3C:4D:5E</code>. Like a person’s national ID number.</li>
+    <li><b>IP address</b> (layer 3): the device’s address on the network, like a postal address. IPv4 is 32 bits (<code>192.168.1.10</code>); IPv6 is 128 bits.</li>
+    <li><b>Port number</b> (layer 4): which program on that device gets the data, like the flat number inside a building. 16 bits, e.g. 80 for websites.</li>
+  </ul>
+  <div class="callout warn"><div class="ct">⚠ Common mistake</div><p>As data travels across several routers, the <b>MAC addresses change at every step</b> (each link is a new “hop”), but the <b>IP addresses stay the same</b> from start to finish.</p></div>
+  <p>Practise until you can place things instantly:</p>
   <div class="widget" data-widget="layerQuiz"></div>
-  <div class="callout recap"><div class="ct">✔ Must remember</div><p>Data, segment, packet, frame, bits. Transport = process-to-process (ports), network = host-to-host (IP, routing), data link = node-to-node (MAC, framing). Encryption/compression = presentation. MAC 48, IPv4 32, IPv6 128, port 16 bits.</p></div>
+  <div class="callout recap"><div class="ct">✔ Must remember</div><p>7 layers: Application, Presentation, Session, Transport, Network, Data link, Physical. Data names: data → segment → packet → frame → bits. Transport = right program (ports); Network = right computer (IP, routing); Data link = next device (MAC). Encryption/compression = presentation. MAC 48 bits, IPv4 32, IPv6 128, port 16.</p></div>
   <div class="quiz"><script type="application/json">[
-    {"q":"Which OSI layer provides process-to-process delivery?","o":["Network","Transport","Session","Data link"],"a":1,"e":"Transport uses port numbers to reach the right process.","h":"Ports."},
-    {"q":"Encryption and compression are functions of which layer?","o":["Application","Presentation","Session","Transport"],"a":1,"e":"Presentation handles translation, encryption and compression.","h":"How data is presented."},
-    {"q":"The PDU at the data link layer is a …","o":["Segment","Packet","Frame","Bit"],"a":2,"e":"Data → segment → packet → frame → bits.","h":"Ethernet sends …"},
-    {"q":"Which layer is responsible for routing?","o":["Data link","Network","Transport","Physical"],"a":1,"e":"The network layer picks paths using IP addresses.","h":"Routers."},
-    {"q":"How many bits are in a MAC address?","o":["32","48","64","128"],"a":1,"e":"48 bits = 6 bytes = 12 hex digits.","h":"6 bytes."},
-    {"q":"A packet crosses three routers. Which address changes at every hop?","o":["Destination IP","Source IP","MAC addresses","Port numbers"],"a":2,"e":"Each link gets a new frame with new MACs; IPs stay the same (without NAT).","h":"Frames are rebuilt per link."},
-    {"q":"In the 4-layer TCP/IP model, which OSI layers merge into the application layer?","o":["Session, presentation, application","Transport and network","Data link and physical","Network and session"],"a":0,"e":"TCP/IP has no separate session or presentation layer.","h":"Top three."},
-    {"q":"Dialog control and synchronization belong to which layer?","o":["Session","Presentation","Transport","Application"],"a":0,"e":"The session layer manages dialogs and checkpoints.","h":"Sessions."}
+    {"q":"Which layer makes sure data reaches the right <b>program</b> on a computer?","o":["Network","Transport","Session","Data link"],"a":1,"e":"The transport layer uses port numbers to pick the program (process).","h":"Port numbers live here."},
+    {"q":"Encryption and compression happen at which layer?","o":["Application","Presentation","Session","Transport"],"a":1,"e":"The presentation layer prepares the data’s format, including encryption and compression.","h":"How data is ‘presented’."},
+    {"q":"At the data link layer, data is called a …","o":["Segment","Packet","Frame","Bit"],"a":2,"e":"Data → segment (4) → packet (3) → frame (2) → bits (1).","h":"Ethernet sends …"},
+    {"q":"Which layer is responsible for routing (choosing a path between networks)?","o":["Data link","Network","Transport","Physical"],"a":1,"e":"The network layer uses IP addresses to choose a path; routers work here.","h":"Routers."},
+    {"q":"How long is a MAC address?","o":["32 bits","48 bits","64 bits","128 bits"],"a":1,"e":"48 bits, written as 12 hexadecimal digits.","h":"6 groups of 2 characters."},
+    {"q":"Data passes through three routers. Which address changes at every step?","o":["Destination IP","Source IP","MAC addresses","Port numbers"],"a":2,"e":"Each link builds a new frame with new MAC addresses; the IP addresses stay the same.","h":"Frames are rebuilt at every hop."},
+    {"q":"Adding a header at each layer as data goes down is called …","o":["Routing","Encapsulation","Switching","Encryption"],"a":1,"e":"Like putting a letter into an envelope, then into a parcel.","h":"Putting it in a capsule."},
+    {"q":"The 4-layer TCP/IP model combines OSI session, presentation and application into …","o":["Transport","Internet","Application","Network access"],"a":2,"e":"TCP/IP has one application layer covering OSI layers 5–7.","h":"The top layer."}
   ]</script></div>
 </section>
 
-<section class="chapter" id="ch-media" data-title="Cabling, media and signal basics" data-part="Part I · Fundamentals">
+<section class="chapter" id="ch-media" data-title="Cables, Wi-Fi and signals" data-part="Part I · Fundamentals">
   <header>
     <div class="kicker">Fundamentals</div>
-    <h2 class="title">Cabling, media and signal basics</h2>
-    <p class="lede">Which cable goes where, the media facts that are asked most, and a page of physical-layer one-liners.</p>
+    <h2 class="title">Cables, Wi-Fi and signals</h2>
+    <p class="lede">The physical “roads” data travels on, which cable to use where, and a few signal facts.</p>
   </header>
-  <h3>Ethernet cables</h3>
+  <h3>The common cables</h3>
+  <ul>
+    <li><strong>Twisted pair (UTP)</strong>: the normal network cable, with an <b>RJ-45</b> plug (looks like a wide phone plug). Inside are 4 pairs of copper wires twisted together; the twisting reduces interference. Maximum length: <b>100 metres</b>. Categories: Cat5e (up to 1 Gbps), Cat6 and Cat6a (up to 10 Gbps). <b>STP</b> is the same with extra shielding.</li>
+    <li><strong>Coaxial</strong>: the round cable used for cable TV, with a BNC or screw connector.</li>
+    <li><strong>Optical fibre</strong>: a thin glass strand that carries <b>light</b>. The light stays inside by bouncing off the walls (<b>total internal reflection</b>). Very fast, long distance, and not affected by electrical interference. <b>Single-mode</b> fibre uses a laser and goes very far; <b>multimode</b> fibre uses an LED and is for shorter distances.</li>
+    <li><strong>Wireless</strong>: radio waves (Wi-Fi, mobile), microwaves (satellite links; need a clear line of sight) and infrared (TV remote; very short range).</li>
+  </ul>
+  <p>Names like <b>100BASE-TX</b> mean: 100 Mbps speed, “BASE” = baseband (the cable carries one signal), TX = twisted pair. 1000BASE-T is Gigabit over twisted pair; names ending in FX, SX or LX are fibre.</p>
+
+  <h3>Which cable connects what?</h3>
+  <p>An Ethernet cable has 8 wires. Computers send on some wires and switches send on others, so the cable has to “cross” the wires when two devices of the same type are connected.</p>
+  <ul>
+    <li><b>Straight-through</b> cable: for <b>different</b> types of device, e.g. PC ↔ switch, switch ↔ router.</li>
+    <li><b>Crossover</b> cable: for the <b>same</b> type of device, e.g. switch ↔ switch, PC ↔ PC, router ↔ router. Also PC ↔ router (both are “computer-like”).</li>
+    <li><b>Rollover (console)</b> cable: from your laptop to a router’s or switch’s <b>console port</b>, to set it up for the first time.</li>
+  </ul>
   <div class="widget" data-widget="cableDemo"></div>
-  <ul>
-    <li><b>Straight-through</b> (same standard, T568B, both ends): <b>unlike</b> devices: PC–switch, switch–router.</li>
-    <li><b>Crossover</b> (T568A one end, T568B the other): <b>like</b> devices: switch–switch, PC–PC, router–router, and <b>PC–router</b>.</li>
-    <li><b>Rollover / console</b>: PC to a router or switch console port. Modern ports with <b>Auto-MDIX</b> fix the wrong cable automatically.</li>
-  </ul>
-  <h3>Media</h3>
+  <div class="callout paper"><div class="ct">🎯 Exam tip</div><p>Modern devices have <b>Auto-MDIX</b>, which fixes the wrong cable automatically, but exam questions still expect the classic rule: <b>unlike devices → straight, like devices → crossover</b>.</p></div>
+
+  <h3>Signal facts, explained simply</h3>
+  <p>These come up occasionally. You only need the idea and the formula:</p>
   <div class="table-wrap"><table class="data">
-    <tr><th>Medium</th><th>Key facts</th></tr>
-    <tr><td><b>UTP / STP</b></td><td>RJ-45; twisting cancels noise and crosstalk; max <b>100 m</b>. Cat5e = 1 Gbps, Cat6a = 10 Gbps.</td></tr>
-    <tr><td><b>Coaxial</b></td><td>BNC connector; cable TV.</td></tr>
-    <tr><td><b>Fibre</b></td><td>Light by <b>total internal reflection</b>; immune to EMI. <b>Single-mode</b>: laser, small core, long distance. <b>Multimode</b>: LED, short distance.</td></tr>
-    <tr><td>Wireless</td><td>Radio (omnidirectional), microwave (line-of-sight: satellite, cellular), infrared (short range, remotes).</td></tr>
+    <tr><th>Term</th><th>What it means</th></tr>
+    <tr><td><b>Frequency</b></td><td>How many times a wave repeats per second (hertz, Hz). \(f = 1/T\), where \(T\) is the time for one repeat. A 1 ms repeat → 1000 Hz.</td></tr>
+    <tr><td><b>Bandwidth</b></td><td>The range of frequencies a channel can carry (highest − lowest). More bandwidth = more data per second.</td></tr>
+    <tr><td><b>Nyquist formula</b></td><td>Maximum bit rate on a perfect, noise-free channel: \(2 \times B \times \log_2 L\), where \(B\) is bandwidth and \(L\) the number of signal levels. 3000 Hz with 2 levels → 6000 bits per second.</td></tr>
+    <tr><td><b>Shannon formula</b></td><td>Maximum on a real, noisy channel: \(B \times \log_2(1 + \text{SNR})\). SNR = signal-to-noise ratio (how much stronger the signal is than the noise). 1 MHz with SNR 63 → 6 Mbps.</td></tr>
+    <tr><td><b>Attenuation</b></td><td>The signal getting weaker over distance. Measured in decibels; losing half the power = −3 dB.</td></tr>
+    <tr><td><b>Line coding</b></td><td>How 0s and 1s are drawn as voltages. Learn one: <b>Manchester</b> always changes voltage in the <b>middle of every bit</b> (used by old 10 Mbps Ethernet).</td></tr>
+    <tr><td><b>Multiplexing</b></td><td>Many signals sharing one cable: by frequency (FDM), by light colour in fibre (WDM), or by taking turns in time (TDM).</td></tr>
   </table></div>
-  <p>Names: <b>10BASE-T</b> = 10 Mbps, baseband, twisted pair. 100BASE-TX (UTP), 100BASE-FX (fibre), 1000BASE-T, 1000BASE-SX/LX (fibre).</p>
-  <h3>Physical-layer quick facts</h3>
-  <div class="table-wrap"><table class="data">
-    <tr><th>Topic</th><th>One-liner</th></tr>
-    <tr><td>Frequency</td><td>\(f = 1/T\); bandwidth = highest − lowest frequency.</td></tr>
-    <tr><td>Nyquist (noiseless)</td><td>Bit rate = \(2B\log_2 L\). 3000 Hz, 2 levels → 6000 bps.</td></tr>
-    <tr><td>Shannon (noisy)</td><td>Capacity = \(B\log_2(1+\text{SNR})\). 1 MHz, SNR 63 → 6 Mbps. SNR<sub>dB</sub> = \(10\log_{10}\)SNR.</td></tr>
-    <tr><td>Decibel</td><td>\(10\log_{10}(P_2/P_1)\); half the power = −3 dB.</td></tr>
-    <tr><td>Delay</td><td>Propagation = distance ÷ speed; transmission = size ÷ bandwidth.</td></tr>
-    <tr><td>Line coding</td><td>Unipolar (one side of zero), NRZ-L (level = bit), NRZ-I (invert on 1), <b>Manchester</b> (transition in the middle of every bit; 10 Mbps Ethernet), AMI (1s alternate +/−).</td></tr>
-    <tr><td>PCM</td><td>Sample at ≥ 2 × highest frequency: voice 4 kHz → 8000 samples/s × 8 bits = 64 kbps.</td></tr>
-    <tr><td>Modulation</td><td>ASK (amplitude), FSK (frequency), PSK (phase), QAM (amplitude + phase).</td></tr>
-    <tr><td>Multiplexing</td><td>FDM (frequency), WDM (light wavelengths, fibre), TDM (time slots). T-1 = 1.544 Mbps.</td></tr>
-  </table></div>
-  <div class="callout recap"><div class="ct">✔ Must remember</div><p>Straight = unlike devices; crossover = like devices (and PC–router); rollover = console. UTP 100 m. Fibre: total internal reflection; single-mode long, multimode short. Nyquist \(2B\log_2L\), Shannon \(B\log_2(1+\text{SNR})\). Manchester = mid-bit transition.</p></div>
+  <div class="callout recap"><div class="ct">✔ Must remember</div><p>UTP + RJ-45, max 100 m. Fibre = light, total internal reflection, no interference; single-mode = laser, long; multimode = LED, short. Straight = different devices; crossover = same devices (and PC–router); rollover = console. Nyquist \(2B\log_2L\) (no noise); Shannon \(B\log_2(1+\text{SNR})\) (with noise). Manchester = change in the middle of each bit.</p></div>
   <div class="quiz"><script type="application/json">[
-    {"q":"Which cable connects a PC directly to a switch?","o":["Crossover","Straight-through","Rollover","Coaxial"],"a":1,"e":"Unlike devices → straight-through.","h":"Unlike devices."},
-    {"q":"Which cable connects two switches (without Auto-MDIX)?","o":["Straight-through","Crossover","Rollover","Console"],"a":1,"e":"Like devices need a crossover.","h":"Like devices."},
-    {"q":"A cable from a PC to a router’s console port is a …","o":["Rollover cable","Crossover cable","Straight-through","Fibre patch"],"a":0,"e":"The console (rollover) cable reverses all 8 pins.","h":"Console."},
-    {"q":"Maximum segment length for UTP Ethernet?","o":["185 m","500 m","100 m","2 km"],"a":2,"e":"Twisted-pair Ethernet segments are limited to 100 m.","h":"Same for 10/100/1000BASE-T."},
-    {"q":"Which fibre type uses a laser and suits long distances?","o":["Multimode step-index","Multimode graded-index","Single-mode","Plastic"],"a":2,"e":"Single-mode has a tiny core and no modal dispersion.","h":"One mode."},
-    {"q":"Which medium is immune to electromagnetic interference?","o":["UTP","STP","Coaxial","Optical fibre"],"a":3,"e":"Fibre carries light, not electricity.","h":"Light."},
-    {"q":"Maximum bit rate of a noiseless 3000 Hz channel with 4 levels (Nyquist)?","o":["6 kbps","12 kbps","24 kbps","3 kbps"],"a":1,"e":"\\(2\\times3000\\times\\log_2 4 = 12000\\) bps.","h":"\\(2B\\log_2L\\)."},
-    {"q":"Shannon capacity of a 2 MHz channel with SNR = 255?","o":["8 Mbps","16 Mbps","4 Mbps","510 Mbps"],"a":1,"e":"\\(2\\times10^6\\times\\log_2 256 = 16\\) Mbps.","h":"\\(\\log_2 256 = 8\\)."},
-    {"q":"Which line coding has a transition in the middle of every bit?","o":["NRZ-L","AMI","Manchester","Unipolar NRZ"],"a":2,"e":"Manchester always transitions mid-bit, which provides synchronization.","h":"10 Mbps Ethernet."}
+    {"q":"Which cable connects a PC to a switch?","o":["Crossover","Straight-through","Rollover","Coaxial"],"a":1,"e":"PC and switch are different kinds of device → straight-through.","h":"Different devices."},
+    {"q":"Which cable connects two switches (old rule, no Auto-MDIX)?","o":["Straight-through","Crossover","Rollover","Console"],"a":1,"e":"Same kind of device → crossover.","h":"Same devices."},
+    {"q":"You want to configure a brand-new router from your laptop’s console port. Which cable?","o":["Rollover (console)","Crossover","Straight-through","Fibre"],"a":0,"e":"The rollover (console) cable is used for first-time setup through the console port.","h":"Console."},
+    {"q":"What is the maximum length of a UTP Ethernet cable run?","o":["185 m","500 m","100 m","2 km"],"a":2,"e":"Twisted-pair Ethernet is limited to 100 metres.","h":"A round number."},
+    {"q":"Which cable is not affected by electrical interference?","o":["UTP","STP","Coaxial","Optical fibre"],"a":3,"e":"Fibre carries light, not electricity.","h":"It uses light."},
+    {"q":"Which fibre uses a laser and suits long distances?","o":["Multimode","Single-mode","Coaxial","UTP"],"a":1,"e":"Single-mode fibre has a very thin core and a laser, so light travels many kilometres.","h":"Only one path (mode) for the light."},
+    {"q":"Nyquist: maximum bit rate of a noise-free 3000 Hz channel with 4 levels?","o":["6 kbps","12 kbps","24 kbps","3 kbps"],"a":1,"e":"\\(2\\times3000\\times\\log_2 4 = 2\\times3000\\times2 = 12000\\) bits per second.","h":"\\(\\log_2 4 = 2\\)."},
+    {"q":"Shannon: capacity of a 2 MHz channel with SNR = 255?","o":["8 Mbps","16 Mbps","4 Mbps","510 Mbps"],"a":1,"e":"\\(2\\text{ MHz}\\times\\log_2(256) = 2\\times8 = 16\\) Mbps.","h":"\\(\\log_2 256 = 8\\)."},
+    {"q":"Which line coding changes voltage in the middle of every bit?","o":["NRZ","AMI","Manchester","Unipolar"],"a":2,"e":"Manchester always has a mid-bit change, which helps the receiver keep time.","h":"Used by 10 Mbps Ethernet."}
   ]</script></div>
 </section>
 
-<section class="chapter" id="ch-ethernet" data-title="Ethernet, switching and VLANs" data-part="Part I · Fundamentals">
+<section class="chapter" id="ch-ethernet" data-title="Ethernet and switches" data-part="Part I · Fundamentals">
   <header>
     <div class="kicker">Fundamentals</div>
-    <h2 class="title">Ethernet, switching and VLANs</h2>
-    <p class="lede">How a switch forwards frames, how VLANs split a LAN, what STP is for, plus the data-link one-liners.</p>
+    <h2 class="title">Ethernet and switches</h2>
+    <p class="lede">How a switch learns where everyone is, how VLANs split one switch into separate groups, and why loops must be stopped.</p>
   </header>
-  <h3>The Ethernet frame</h3>
-  <div class="table-wrap"><table class="data">
-    <tr><th>Preamble + SFD</th><th>Dest MAC</th><th>Source MAC</th><th>Type</th><th>Data</th><th>FCS</th></tr>
-    <tr><td>8 bytes</td><td>6</td><td>6</td><td>2</td><td>46–1500</td><td>4 (CRC-32)</td></tr>
-  </table></div>
-  <p>Frame size <b>64–1518 bytes</b>; payload limit (<b>MTU</b>) 1500 bytes. Broadcast MAC = <code>FF:FF:FF:FF:FF:FF</code>.</p>
-  <h3>How a switch works</h3>
-  <div class="widget" data-widget="switchDemo"></div>
+  <h3>Ethernet and the frame</h3>
+  <p><strong>Ethernet</strong> is the standard way wired networks work. Data is sent in <strong>frames</strong>. A frame is like an envelope: it has the <b>destination MAC</b> (who it’s for), the <b>source MAC</b> (who sent it), the data inside (up to <b>1500 bytes</b>, called the <b>MTU</b>), and at the end an <b>FCS</b>, a check value that lets the receiver detect damage. A whole frame is between <b>64 and 1518 bytes</b>. The special MAC <code>FF:FF:FF:FF:FF:FF</code> means “everyone” (a broadcast).</p>
+
+  <h3>How a switch learns</h3>
+  <div class="callout intuition"><div class="ct">💡 In plain words</div><p>A new receptionist doesn’t know where anyone sits. Each time someone hands in a note, she writes down “this person sits at desk 3”. If a note is for someone she doesn’t know yet, she announces it to all desks. Soon she knows everyone and delivers notes directly. A switch does exactly this with MAC addresses.</p></div>
   <ol>
-    <li><b>Learn</b> the <i>source</i> MAC → incoming port (MAC/CAM table).</li>
-    <li><b>Forward</b> by the <i>destination</i> MAC if it is in the table.</li>
-    <li><b>Flood</b> unknown unicast and broadcast out of every port except the incoming one.</li>
+    <li><b>Learn</b>: look at the <b>source</b> MAC of each frame and remember which port it came from (in the <b>MAC address table</b>).</li>
+    <li><b>Forward</b>: if the <b>destination</b> MAC is in the table, send the frame out of that one port only.</li>
+    <li><b>Flood</b>: if the destination is unknown, or it’s a broadcast, send it out of every port except the one it came in on.</li>
   </ol>
-  <p>Methods: <b>store-and-forward</b> (checks the FCS), <b>cut-through</b> (fastest), fragment-free (first 64 bytes).</p>
-  <h3>VLANs and STP</h3>
+  <p>Try sending frames and watch the table fill up:</p>
+  <div class="widget" data-widget="switchDemo"></div>
+
+  <h3>VLANs: several networks on one switch</h3>
+  <p>A <strong>VLAN</strong> (virtual LAN) divides one physical switch into separate groups, as if they were different switches. For example, the Sales PCs in VLAN 10 and the Accounts PCs in VLAN 20 cannot see each other’s broadcasts. <b>Each VLAN is its own broadcast domain</b> and its own IP network.</p>
   <ul>
-    <li>A <b>VLAN</b> is a logical LAN: <b>each VLAN is its own broadcast domain and subnet</b>. Access port = one VLAN; <b>trunk</b> = many VLANs, tagged with <b>IEEE 802.1Q</b>; the <b>native VLAN</b> (default 1) is untagged. Different VLANs talk only through a router or Layer-3 switch (<b>inter-VLAN routing</b>, e.g. router-on-a-stick).</li>
-    <li><b>STP (802.1D)</b> blocks redundant switch links to prevent <b>Layer-2 loops and broadcast storms</b>. Root bridge = <b>lowest bridge ID</b> (priority, default <b>32768</b>, then MAC). Port states: blocking → listening → learning → forwarding. <b>RSTP</b> = 802.1w (faster).</li>
-    <li><b>EtherChannel</b> bundles links: <b>LACP</b> (IEEE) or PAgP (Cisco).</li>
+    <li>An <b>access port</b> belongs to one VLAN (where a PC plugs in).</li>
+    <li>A <b>trunk port</b> carries many VLANs between switches. It marks each frame with its VLAN number using a small tag; the standard for this tag is <b>IEEE 802.1Q</b>. Frames of the <b>native VLAN</b> (VLAN 1 by default) travel without a tag.</li>
+    <li>For VLAN 10 and VLAN 20 to talk to each other you need a <b>router</b> (or a “Layer-3 switch”). This is called <b>inter-VLAN routing</b>.</li>
   </ul>
-  <h3>Data-link quick facts</h3>
+
+  <h3>Spanning Tree Protocol (STP): stopping loops</h3>
+  <div class="callout intuition"><div class="ct">💡 In plain words</div><p>Companies connect switches with extra cables so that one broken cable doesn’t cut the network. But extra paths create circles, and a broadcast can then run around the circle forever, multiplying until the network collapses (a <b>broadcast storm</b>). STP is like closing some roads with a barrier: it switches off the extra paths and opens them again only if the main path breaks.</p></div>
+  <p>STP (standard <b>IEEE 802.1D</b>) first chooses a <b>root bridge</b>, the switch with the <b>lowest bridge ID</b> (a priority number, default <b>32768</b>, then the MAC address). Ports then go through the states <b>blocking → listening → learning → forwarding</b>. A faster version is <b>RSTP</b> (802.1w).</p>
+
+  <h3>Data link quick facts</h3>
   <div class="table-wrap"><table class="data">
-    <tr><th>Topic</th><th>One-liner</th></tr>
-    <tr><td>Parity</td><td>A single parity bit detects any <b>odd</b> number of bit errors.</td></tr>
-    <tr><td>CRC</td><td>Modulo-2 (XOR) division; append \(r\) zeros; remainder = CRC; receiver remainder 0 = OK. Data 1001, generator 1011 → CRC 110.</td></tr>
-    <tr><td>Checksum</td><td>One’s-complement sum, then complement; used by IP, TCP, UDP.</td></tr>
-    <tr><td>Hamming</td><td>Detect \(s\) errors: \(d_{\min} = s+1\); correct \(t\): \(d_{\min} = 2t+1\).</td></tr>
-    <tr><td>Access</td><td><b>CSMA/CD</b> = wired Ethernet (detects collisions); <b>CSMA/CA</b> = Wi-Fi (avoids them; RTS/CTS for hidden stations).</td></tr>
-    <tr><td>ALOHA</td><td>Pure max 18.4% (G = 0.5); slotted max 36.8% (G = 1).</td></tr>
+    <tr><th>Term</th><th>What it means</th></tr>
+    <tr><td><b>Parity bit</b></td><td>One extra bit added so the number of 1s is even. It can detect an <b>odd</b> number of flipped bits (1, 3, …) but not 2.</td></tr>
+    <tr><td><b>CRC</b></td><td>A stronger check: the sender divides the data by an agreed number (using simple XOR) and sends the remainder along. The receiver repeats the division; remainder 0 = no error found. Ethernet’s FCS is a CRC.</td></tr>
+    <tr><td><b>Checksum</b></td><td>Add up the data and send the total (in a special form); used by IP, TCP and UDP.</td></tr>
+    <tr><td><b>CSMA/CD</b></td><td>Old wired Ethernet rule: listen before talking; if two talk at once (a collision), stop, wait a random time, try again.</td></tr>
+    <tr><td><b>CSMA/CA</b></td><td>Wi-Fi rule: wireless devices can’t hear collisions, so they try to <b>avoid</b> them, waiting and asking permission (RTS/CTS).</td></tr>
   </table></div>
-  <div class="callout recap"><div class="ct">✔ Must remember</div><p>Frame 64–1518 B, MTU 1500, FCS = CRC-32. Switch learns source MAC, forwards on destination, floods unknown/broadcast. VLAN = broadcast domain; 802.1Q trunk; native VLAN untagged. STP stops loops, lowest bridge ID wins, priority 32768. CSMA/CD wired, CSMA/CA wireless.</p></div>
+  <div class="callout recap"><div class="ct">✔ Must remember</div><p>Frame 64–1518 bytes, MTU 1500. Switch: learn the <b>source</b> MAC, forward by the <b>destination</b> MAC, flood unknown and broadcast frames. VLAN = separate broadcast domain; trunk tag = 802.1Q; VLANs talk through a router. STP stops loops; lowest bridge ID = root; default priority 32768. CSMA/CD = wired, CSMA/CA = Wi-Fi.</p></div>
   <div class="quiz"><script type="application/json">[
-    {"q":"A switch receives a frame for an unknown destination MAC. It …","o":["drops it","floods it out of all ports except the incoming one","sends it to the router","sends it back"],"a":1,"e":"Unknown unicast is flooded; the reply teaches the switch where that MAC lives.","h":"It still tries to deliver."},
-    {"q":"Which field does a switch use to <b>build</b> its MAC table?","o":["Destination MAC","Source MAC","Destination IP","Type"],"a":1,"e":"The source MAC shows which port that host is on.","h":"Who sent it?"},
-    {"q":"Minimum and maximum Ethernet frame sizes are …","o":["46 and 1500 bytes","64 and 1518 bytes","64 and 1500 bytes","72 and 1526 bytes"],"a":1,"e":"Header 14 + data 46–1500 + FCS 4.","h":"Add header and FCS."},
-    {"q":"Which standard tags frames on a VLAN trunk?","o":["802.1D","802.1Q","802.3ad","802.11"],"a":1,"e":"802.1Q adds a 4-byte tag with a 12-bit VLAN ID.","h":"Q."},
-    {"q":"What problem does STP prevent?","o":["IP conflicts","Layer-2 loops and broadcast storms","Collisions on hubs","Routing loops"],"a":1,"e":"Redundant switch links would loop frames forever.","h":"Loops in switched networks."},
-    {"q":"How does STP choose the root bridge?","o":["Highest MAC","Lowest bridge ID","Most ports","Fastest links"],"a":1,"e":"Lowest priority, then lowest MAC.","h":"Lowest wins."},
-    {"q":"Hosts in VLAN 10 and VLAN 20 must communicate. You need …","o":["a hub","a router or Layer-3 switch","VLAN 1","a crossover cable"],"a":1,"e":"Different VLANs are different subnets.","h":"Different broadcast domains."},
-    {"q":"Which access method does Wi-Fi use?","o":["CSMA/CD","CSMA/CA","Token passing","Pure ALOHA"],"a":1,"e":"Wireless stations cannot reliably detect collisions, so they avoid them.","h":"Avoidance."},
-    {"q":"A single even-parity bit can detect …","o":["all errors","any odd number of bit errors","any even number of bit errors","only burst errors"],"a":1,"e":"Two flipped bits leave the parity unchanged.","h":"Two flips cancel."},
-    {"q":"Data 1001, generator 1011. The CRC is …","o":["110","011","101","000"],"a":0,"e":"Divide 1001000 by 1011 with XOR → remainder 110.","h":"Append 3 zeros, XOR-divide."}
+    {"q":"A switch gets a frame for a MAC address it has never seen. What does it do?","o":["Drops it","Sends it out of all ports except the one it came in on","Sends it to the router","Sends it back"],"a":1,"e":"It floods the frame. When the device replies, the switch learns where it is.","h":"Like the receptionist announcing to all desks."},
+    {"q":"Which address does a switch look at to <b>learn</b> where a device is?","o":["Destination MAC","Source MAC","Destination IP","Port number"],"a":1,"e":"The source MAC tells the switch which port that sender is on.","h":"Who sent the frame?"},
+    {"q":"What are the smallest and largest Ethernet frame sizes?","o":["46 and 1500 bytes","64 and 1518 bytes","64 and 1500 bytes","72 and 1526 bytes"],"a":1,"e":"64 to 1518 bytes; the data part inside is at most 1500 bytes (the MTU).","h":"The data limit is 1500; the whole frame is a bit bigger."},
+    {"q":"Which standard adds VLAN tags on a trunk link?","o":["802.1D","802.1Q","802.3","802.11"],"a":1,"e":"802.1Q is the VLAN tagging standard (802.1D is STP, 802.3 is Ethernet, 802.11 is Wi-Fi).","h":"Q for tag."},
+    {"q":"What problem does STP solve?","o":["IP address conflicts","Loops between switches (broadcast storms)","Slow Wi-Fi","Virus attacks"],"a":1,"e":"STP blocks extra paths so frames can’t circle forever.","h":"Spanning tree = no circles."},
+    {"q":"STP picks as root bridge the switch with …","o":["the highest MAC","the lowest bridge ID","the most ports","the fastest links"],"a":1,"e":"Lowest priority wins; if equal, the lowest MAC wins.","h":"Lowest wins."},
+    {"q":"PCs in VLAN 10 need to talk to PCs in VLAN 20. What is needed?","o":["A hub","A router or Layer-3 switch","A longer cable","Nothing"],"a":1,"e":"Different VLANs are different networks, so traffic must be routed.","h":"Different networks need a router."},
+    {"q":"Wi-Fi uses which access rule?","o":["CSMA/CD","CSMA/CA","Token passing","None"],"a":1,"e":"Wireless devices avoid collisions (CA) because they cannot detect them (CD).","h":"Avoid."},
+    {"q":"A single even-parity bit can detect …","o":["every error","an odd number of flipped bits","an even number of flipped bits","only 2-bit errors"],"a":1,"e":"If two bits flip, the count of 1s stays even, so the error is missed.","h":"Two flips cancel out."}
   ]</script></div>
 </section>
 
 <!-- ============================================================ PART II -->
-<section class="chapter" id="ch-ipv4" data-title="IPv4 addresses" data-part="Part II · IP addressing and routing">
+<section class="chapter" id="ch-ipv4" data-title="IP addresses and binary" data-part="Part II · IP addressing and routing">
   <header>
     <div class="kicker">IP addressing and routing</div>
-    <h2 class="title">IPv4 addresses</h2>
-    <p class="lede">32 bits in four octets: classes, private and special ranges, and fast binary.</p>
+    <h2 class="title">IP addresses and binary</h2>
+    <p class="lede">What an IP address really is, how to read it in binary, and which addresses are special.</p>
   </header>
+  <h3>Binary in five minutes</h3>
+  <p>Computers count with only two digits, 0 and 1 (<strong>binary</strong>). Each 0 or 1 is a <strong>bit</strong>; 8 bits make a <strong>byte</strong> (also called an <b>octet</b>). In a group of 8 bits, each position has a fixed value, doubling from right to left:</p>
   <div class="table-wrap"><table class="data">
-    <tr><th>Bit value</th><td>128</td><td>64</td><td>32</td><td>16</td><td>8</td><td>4</td><td>2</td><td>1</td></tr>
-    <tr><th>Mask octet</th><td>128</td><td>192</td><td>224</td><td>240</td><td>248</td><td>252</td><td>254</td><td>255</td></tr>
+    <tr><th>Position value</th><td>128</td><td>64</td><td>32</td><td>16</td><td>8</td><td>4</td><td>2</td><td>1</td></tr>
+    <tr><th>Example: 172</th><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
   </table></div>
-  <p>Example: 172 = 128 + 32 + 8 + 4 = <code>10101100</code>.</p>
+  <p>To read binary, add the values where there is a 1: 128 + 32 + 8 + 4 = <b>172</b>. To write a number in binary, go from left to right: does 128 fit into 172? Yes → 1, 44 left. 64 fits into 44? No → 0. 32? Yes → 1, 12 left. 16? No → 0. 8? Yes → 1, 4 left. 4? Yes → 1, 0 left. Then 0, 0. Result: <code>10101100</code>. Click the bits below to practise:</p>
   <div class="widget" data-widget="binaryConv"></div>
-  <div class="table-wrap"><table class="data">
-    <tr><th>Class</th><th>First octet</th><th>Default mask</th><th>Hosts per network</th></tr>
-    <tr><td><b>A</b></td><td>1–126</td><td>/8 (255.0.0.0)</td><td>16,777,214</td></tr>
-    <tr><td><b>B</b></td><td>128–191</td><td>/16 (255.255.0.0)</td><td>65,534</td></tr>
-    <tr><td><b>C</b></td><td>192–223</td><td>/24 (255.255.255.0)</td><td>254</td></tr>
-    <tr><td><b>D</b></td><td>224–239</td><td colspan="2">Multicast</td></tr>
-    <tr><td><b>E</b></td><td>240–255</td><td colspan="2">Reserved</td></tr>
-  </table></div>
-  <div class="table-wrap"><table class="data">
-    <tr><th>Range</th><th>Meaning</th></tr>
-    <tr><td><b>10.0.0.0/8, 172.16.0.0/12 (172.16–172.31), 192.168.0.0/16</b></td><td><b>Private</b>; not routed on the Internet, needs NAT</td></tr>
-    <tr><td>127.0.0.0/8 (127.0.0.1)</td><td>Loopback: tests your own TCP/IP stack</td></tr>
-    <tr><td>169.254.0.0/16</td><td>APIPA: self-assigned when DHCP fails</td></tr>
-    <tr><td>255.255.255.255</td><td>Limited broadcast</td></tr>
-    <tr><td>0.0.0.0/0</td><td>Default route</td></tr>
-  </table></div>
-  <p><b>Network address</b> = IP AND mask. <b>CIDR</b> writes the mask as a prefix (/26). <b>Wildcard mask</b> (ACLs, OSPF) = 255.255.255.255 − mask. IPv4 header: 20–60 bytes; <b>TTL</b> drops looping packets; protocol 1 = ICMP, 6 = TCP, 17 = UDP.</p>
-  <div class="callout warn"><div class="ct">⚠ Trap</div><p>172.32.0.1 is <b>not</b> private (the block ends at 172.31.255.255), and 127.x is loopback, not a usable class A network.</p></div>
-  <div class="callout recap"><div class="ct">✔ Must remember</div><p>A 1–126, B 128–191, C 192–223, D multicast, E reserved. Private 10/8, 172.16/12, 192.168/16. Loopback 127/8, APIPA 169.254/16. Mask row 128 192 224 240 248 252 254 255.</p></div>
-  <div class="quiz"><script type="application/json">[
-    {"q":"To which class does 191.12.10.1 belong?","o":["A","B","C","D"],"a":1,"e":"First octet 128–191 → class B.","h":"First octet."},
-    {"q":"Which is a private IP address?","o":["172.32.1.1","192.169.1.1","10.255.0.1","11.0.0.1"],"a":2,"e":"10.0.0.0/8 is private.","h":"RFC 1918."},
-    {"q":"A PC shows 169.254.17.5. What most likely happened?","o":["Static IP set","It could not reach a DHCP server","Loopback test","It is on the Internet"],"a":1,"e":"169.254.0.0/16 is APIPA.","h":"APIPA."},
-    {"q":"11000000.10101000.00000001.00001010 is …","o":["192.168.1.10","192.160.1.10","196.168.1.10","192.168.1.5"],"a":0,"e":"192.168.1.10.","h":"128 + 64 = 192."},
-    {"q":"/27 as a dotted mask is …","o":["255.255.255.224","255.255.255.240","255.255.255.192","255.255.224.0"],"a":0,"e":"Three 1-bits in the last octet = 224.","h":"27 = 24 + 3."},
-    {"q":"Wildcard mask for 255.255.255.240?","o":["0.0.0.15","0.0.0.16","0.0.0.240","255.255.255.15"],"a":0,"e":"255 − 240 = 15.","h":"255 minus each octet."},
-    {"q":"Which IPv4 header field stops packets looping forever?","o":["Protocol","Checksum","TTL","Identification"],"a":2,"e":"Each router decrements TTL; at 0 the packet is dropped.","h":"Time to live."},
-    {"q":"Which address tests the local TCP/IP stack?","o":["0.0.0.0","127.0.0.1","255.255.255.255","169.254.0.1"],"a":1,"e":"Loopback never leaves the host.","h":"Loopback."}
-  ]</script></div>
-</section>
 
-<section class="chapter" id="ch-subnet" data-title="Subnetting and VLSM" data-part="Part II · IP addressing and routing">
-  <header>
-    <div class="kicker">IP addressing and routing</div>
-    <h2 class="title">Subnetting and VLSM</h2>
-    <p class="lede">One block-size trick answers almost every subnetting question in under a minute.</p>
-  </header>
-  <div class="callout math"><div class="ct">∑ Formulas</div>
-    \[ \text{subnets} = 2^{s} \qquad \text{usable hosts} = 2^{h} - 2 \qquad \text{block size} = 256 - \text{mask octet} \]
-    <p>\(s\) = borrowed bits, \(h\) = host bits (32 − prefix). The mask octet is the one that is neither 255 nor 0.</p>
-  </div>
-  <h3>The four-step method</h3>
-  <ol>
-    <li>Block size: /26 → mask 192 → block 64.</li>
-    <li><b>Network</b>: largest multiple of the block ≤ the address’s value in that octet.</li>
-    <li><b>Broadcast</b>: next network − 1.</li>
-    <li><b>Hosts</b>: network + 1 to broadcast − 1.</li>
-  </ol>
-  <div class="callout math"><div class="ct">∑ Worked examples</div>
-    <p><b>192.168.10.77/26</b>: block 64 → network .64, broadcast .127, hosts .65–.126 (62).</p>
-    <p><b>172.16.45.14/20</b>: third-octet mask 240 → block 16 → network 172.16.32.0, broadcast 172.16.47.255 (4094 hosts).</p>
-    <p><b>200.10.20.130/27</b>: block 32 → network .128, broadcast .159, hosts .129–.158 (30).</p>
-  </div>
-  <div class="widget" data-widget="subnetCalc"></div>
-  <div class="table-wrap"><table class="data">
-    <tr><th>Prefix</th><th>Mask</th><th>Block</th><th>Usable hosts</th></tr>
-    <tr><td>/24</td><td>.0</td><td>256</td><td>254</td></tr>
-    <tr><td>/25</td><td>.128</td><td>128</td><td>126</td></tr>
-    <tr><td>/26</td><td>.192</td><td>64</td><td>62</td></tr>
-    <tr><td>/27</td><td>.224</td><td>32</td><td>30</td></tr>
-    <tr><td>/28</td><td>.240</td><td>16</td><td>14</td></tr>
-    <tr><td>/29</td><td>.248</td><td>8</td><td>6</td></tr>
-    <tr><td>/30</td><td>.252</td><td>4</td><td>2 (router links)</td></tr>
-  </table></div>
+  <h3>What an IPv4 address is</h3>
+  <p>An <strong>IPv4 address</strong> is 32 bits, written as 4 numbers from 0 to 255 separated by dots, e.g. <code>192.168.1.10</code>. It has two parts:</p>
   <ul>
-    <li><b>Need N subnets</b>: smallest \(s\) with \(2^s \ge N\). 10.0.0.0/8 needing 500 → \(2^9\) → /17.</li>
-    <li><b>Need H hosts</b>: smallest \(h\) with \(2^h - 2 \ge H\). 50 hosts → /26.</li>
+    <li>the <b>network part</b>, which says which network the device is on (like the street name), and</li>
+    <li>the <b>host part</b>, which says which device on that network (like the house number).</li>
   </ul>
-  <div class="widget" data-widget="subnetDrill"></div>
-  <h3>VLSM and summarisation</h3>
-  <p><b>VLSM</b>: give each subnet exactly the size it needs. Sort needs <b>largest first</b>; each block starts on a multiple of its own size. Example, 172.16.0.0/16 with 400, 180, 12 and 8 hosts → 172.16.0.0/23, 172.16.2.0/24, 172.16.3.0/28, 172.16.3.16/28.</p>
-  <div class="widget" data-widget="vlsmPlanner"></div>
-  <p><b>Summarisation</b>: merge contiguous networks by keeping the common leading bits. 192.168.0.0–192.168.3.0 /24 (4 networks) → <b>192.168.0.0/22</b>; 172.16.8.0–172.16.15.0 (8) → <b>172.16.8.0/21</b>.</p>
-  <div class="callout warn"><div class="ct">⚠ Trap</div><p>With masks shorter than /24, .0 and .255 can be normal hosts: in 192.168.0.0/23, 192.168.0.255 and 192.168.1.0 are valid hosts.</p></div>
-  <div class="callout recap"><div class="ct">✔ Must remember</div><p>Block = 256 − mask octet; network = multiple of block; broadcast = next network − 1; hosts \(2^h-2\); subnets \(2^s\). VLSM largest first. Summary: 4 networks → prefix − 2, 8 → − 3.</p></div>
+  <p>The <strong>subnet mask</strong> tells you where the split is. Its 1s cover the network part. <code>255.255.255.0</code> = 24 ones followed by 8 zeros, so the first three numbers are the network and the last is the host. A shorter way to write it is <b>/24</b> (the count of 1s); this is called <b>CIDR</b> or prefix notation.</p>
+  <div class="callout paper"><div class="ct">🎯 Exam tip · the mask numbers</div><p>A mask octet can only be one of these: <b>0, 128, 192, 224, 240, 248, 252, 254, 255</b> (1 to 8 ones from the left). Memorise this row; you will use it in every subnetting question.</p></div>
+
+  <h3>Address classes</h3>
+  <p>Old “classful” addressing groups addresses by their <b>first number</b>. Exams still ask about it:</p>
+  <div class="table-wrap"><table class="data">
+    <tr><th>Class</th><th>First number</th><th>Default mask</th><th>Devices per network</th></tr>
+    <tr><td><b>A</b></td><td>1–126</td><td>/8 = 255.0.0.0</td><td>about 16.7 million</td></tr>
+    <tr><td><b>B</b></td><td>128–191</td><td>/16 = 255.255.0.0</td><td>65,534</td></tr>
+    <tr><td><b>C</b></td><td>192–223</td><td>/24 = 255.255.255.0</td><td>254</td></tr>
+    <tr><td><b>D</b></td><td>224–239</td><td colspan="2">Multicast (one sender to a group)</td></tr>
+    <tr><td><b>E</b></td><td>240–255</td><td colspan="2">Reserved for experiments</td></tr>
+  </table></div>
+
+  <h3>Special addresses</h3>
+  <div class="table-wrap"><table class="data">
+    <tr><th>Address</th><th>What it is</th></tr>
+    <tr><td><b>10.x.x.x</b>, <b>172.16.x.x – 172.31.x.x</b>, <b>192.168.x.x</b></td><td><b>Private</b> addresses: free to use inside homes and offices, but not used on the Internet itself. Your home Wi-Fi almost certainly uses 192.168.x.x.</td></tr>
+    <tr><td>127.0.0.1</td><td><b>Loopback</b>: “myself”. Used to test your own computer’s network software.</td></tr>
+    <tr><td>169.254.x.x</td><td><b>APIPA</b>: an address a Windows PC gives itself when it can’t get one automatically (DHCP failed).</td></tr>
+    <tr><td>255.255.255.255</td><td>Broadcast to everyone on the local network.</td></tr>
+  </table></div>
+  <div class="callout warn"><div class="ct">⚠ Common mistake</div><p>172.32.0.1 is <b>not</b> private. The private range stops at 172.31.255.255. And 127.x.x.x is loopback, not a normal class A network.</p></div>
+  <div class="callout recap"><div class="ct">✔ Must remember</div><p>Bit values 128 64 32 16 8 4 2 1. IPv4 = 32 bits = network part + host part; the mask (e.g. /24 = 255.255.255.0) shows the split. Classes: A 1–126, B 128–191, C 192–223, D 224–239, E 240–255. Private: 10, 172.16–31, 192.168. Loopback 127.0.0.1. APIPA 169.254.</p></div>
   <div class="quiz"><script type="application/json">[
-    {"q":"Network address of 192.168.10.77/26?","o":["192.168.10.0","192.168.10.64","192.168.10.72","192.168.10.128"],"a":1,"e":"Block 64: 77 is in 64–127.","h":"256 − 192."},
-    {"q":"Broadcast address of 172.16.45.14/20?","o":["172.16.45.255","172.16.47.255","172.16.63.255","172.16.32.255"],"a":1,"e":"Block 16 in the third octet: 32–47.","h":"Third octet."},
-    {"q":"Usable hosts in a /27?","o":["32","30","62","14"],"a":1,"e":"\\(2^5 - 2 = 30\\).","h":"5 host bits."},
-    {"q":"Which mask gives at least 50 hosts with least waste?","o":["255.255.255.128","255.255.255.192","255.255.255.224","255.255.255.240"],"a":1,"e":"/26 gives 62; /27 only 30.","h":"\\(2^h-2 \\ge 50\\)."},
-    {"q":"A class C network with /28: how many subnets and hosts each?","o":["16 and 14","14 and 16","8 and 30","16 and 16"],"a":0,"e":"4 borrowed bits → 16 subnets; 4 host bits → 14 hosts.","h":"\\(2^4\\) and \\(2^4-2\\)."},
-    {"q":"Last usable host of 200.10.20.130/27?","o":["200.10.20.158","200.10.20.159","200.10.20.190","200.10.20.254"],"a":0,"e":"Network .128, broadcast .159.","h":"Broadcast − 1."},
-    {"q":"Which is a valid host in 192.168.0.0/23?","o":["192.168.0.0","192.168.1.255","192.168.1.0","192.168.2.1"],"a":2,"e":"The /23 spans 192.168.0.0–192.168.1.255.","h":"First and last addresses of the /23."},
-    {"q":"10.0.0.0/8 must give at least 500 subnets. New prefix?","o":["/16","/17","/18","/9"],"a":1,"e":"\\(2^9 = 512\\) → /17.","h":"\\(2^s \\ge 500\\)."},
-    {"q":"Are 172.30.100.33/28 and 172.30.100.50/28 in the same subnet?","o":["Yes","No","Only with /24","Cannot tell"],"a":1,"e":".33 is in .32–.47; .50 is in .48–.63.","h":"Block 16."},
-    {"q":"Summarise 192.168.0.0/24 to 192.168.3.0/24.","o":["192.168.0.0/22","192.168.0.0/23","192.168.0.0/21","192.168.0.0/16"],"a":0,"e":"Four networks → 24 − 2 = /22.","h":"4 = \\(2^2\\)."},
-    {"q":"A department needs 400 hosts. Best prefix?","o":["/22","/23","/24","/25"],"a":1,"e":"/23 gives 510; /24 only 254.","h":"\\(2^h-2 \\ge 400\\)."},
-    {"q":"Which prefix is classically used on a point-to-point router link?","o":["/24","/29","/30","/28"],"a":2,"e":"/30 gives exactly 2 usable hosts.","h":"2 hosts."}
+    {"q":"What is <code>11000000</code> in decimal?","o":["128","192","224","160"],"a":1,"e":"128 + 64 = 192.","h":"Add the values of the two 1s."},
+    {"q":"Which class does 191.12.10.1 belong to?","o":["A","B","C","D"],"a":1,"e":"The first number 191 is in 128–191 → class B.","h":"Look at the first number."},
+    {"q":"Which of these is a private address?","o":["172.32.1.1","192.169.1.1","10.255.0.1","11.0.0.1"],"a":2,"e":"Anything starting with 10 is private.","h":"Private: 10, 172.16–31, 192.168."},
+    {"q":"A PC shows the address 169.254.17.5. What happened?","o":["It has a manual address","It could not get an address from a DHCP server","It is testing itself","It is on the Internet"],"a":1,"e":"169.254.x.x is APIPA: the PC gave itself an address because DHCP failed.","h":"APIPA."},
+    {"q":"/24 written as a mask is …","o":["255.0.0.0","255.255.0.0","255.255.255.0","255.255.255.255"],"a":2,"e":"24 ones = three full octets of 255.","h":"24 = 8 + 8 + 8."},
+    {"q":"/27 written as a mask is …","o":["255.255.255.224","255.255.255.240","255.255.255.192","255.255.224.0"],"a":0,"e":"24 ones fill three octets; 3 more ones in the last octet = 128 + 64 + 32 = 224.","h":"27 = 24 + 3."},
+    {"q":"Which address do you use to test your own computer’s network software?","o":["0.0.0.0","127.0.0.1","255.255.255.255","169.254.0.1"],"a":1,"e":"127.0.0.1 is the loopback address (“myself”).","h":"Loopback."},
+    {"q":"How many bits are in an IPv4 address?","o":["8","16","32","128"],"a":2,"e":"4 octets × 8 bits = 32 bits.","h":"Four groups of 8."}
   ]</script></div>
 </section>
 
-<section class="chapter" id="ch-routing" data-title="Routing and IPv6 essentials" data-part="Part II · IP addressing and routing">
+<section class="chapter" id="ch-subnet" data-title="Subnetting, step by step" data-part="Part II · IP addressing and routing">
   <header>
     <div class="kicker">IP addressing and routing</div>
-    <h2 class="title">Routing and IPv6 essentials</h2>
-    <p class="lede">How a router chooses a route, the protocols you must recognise, and the IPv6 facts that are asked.</p>
+    <h2 class="title">Subnetting, step by step</h2>
+    <p class="lede">Splitting one network into smaller ones. It looks hard, but one simple method solves almost every question.</p>
   </header>
-  <h3>How a router decides</h3>
+  <div class="callout intuition"><div class="ct">💡 In plain words</div><p>Imagine a large plot of land with 256 house numbers. Subnetting divides it into smaller blocks (for example four blocks of 64), so that each department gets its own block. In every block, the <b>first</b> number is the block’s name (the <b>network address</b>) and the <b>last</b> number is its loudspeaker (the <b>broadcast address</b>). Neither can be given to a device; everything in between can.</p></div>
+
+  <h3>The key words</h3>
+  <ul>
+    <li><b>Network address</b>: the first address of a block. Names the subnet.</li>
+    <li><b>Broadcast address</b>: the last address of a block. Sends to everyone in it.</li>
+    <li><b>Usable hosts</b>: the addresses in between, for devices. Count = block size − 2.</li>
+    <li><b>Block size</b>: how many addresses each subnet has.</li>
+  </ul>
+
+  <h3>The method (block size)</h3>
   <ol>
-    <li><b>Longest prefix match</b>: the most specific matching route wins.</li>
-    <li>Same prefix from two sources → lower <b>administrative distance (AD)</b> wins.</li>
-    <li>Same protocol → lower <b>metric</b> wins.</li>
-    <li>No match → <b>default route 0.0.0.0/0</b>, else drop.</li>
+    <li>Find the mask number that is <b>not</b> 255 or 0. Example: /26 → 255.255.255.<b>192</b>.</li>
+    <li>Block size = <b>256 − that number</b>. 256 − 192 = <b>64</b>. So the blocks start at 0, 64, 128, 192.</li>
+    <li>Find which block your address falls in. That block’s start is the <b>network address</b>.</li>
+    <li>The <b>broadcast</b> is one less than the next block’s start. Usable hosts are everything in between.</li>
+  </ol>
+  <div class="callout math"><div class="ct">∑ Worked example 1 · 192.168.10.77/26</div>
+    <p>Mask /26 = 255.255.255.192 → block size 256 − 192 = 64 → blocks: .0, .64, .128, .192.</p>
+    <p>77 falls in the block that starts at 64 (64 to 127). So: <b>network 192.168.10.64</b>, <b>broadcast 192.168.10.127</b>, usable hosts <b>.65 to .126</b> (62 hosts).</p>
+  </div>
+  <div class="callout math"><div class="ct">∑ Worked example 2 · 200.10.20.130/27</div>
+    <p>/27 = .224 → block 32 → blocks .0, .32, .64, .96, .128, .160 … 130 falls in .128–.159. <b>Network .128, broadcast .159</b>, hosts .129–.158 (30 hosts).</p>
+  </div>
+  <div class="callout math"><div class="ct">∑ Worked example 3 · 172.16.45.14/20 (the 3rd number changes)</div>
+    <p>/20 = 255.255.<b>240</b>.0. Now the interesting number is the <b>third</b> one. Block = 256 − 240 = 16 → blocks 0, 16, 32, 48 … in the third number. 45 falls in 32–47. So <b>network 172.16.32.0</b>, <b>broadcast 172.16.47.255</b>.</p>
+  </div>
+  <p>Type any address below; the calculator shows the same steps:</p>
+  <div class="widget" data-widget="subnetCalc"></div>
+
+  <h3>Two formulas for counting</h3>
+  <div class="callout math"><div class="ct">∑ Formulas</div>
+    <p><b>Usable hosts</b> = \(2^h - 2\), where \(h\) is the number of host bits (32 minus the prefix). /26 → \(h = 6\) → \(64 - 2 = 62\). (Minus 2 for the network and broadcast addresses.)</p>
+    <p><b>Number of subnets</b> = \(2^s\), where \(s\) is how many bits you added to the mask. Splitting a /24 into /26 adds 2 bits → \(2^2 = 4\) subnets.</p>
+  </div>
+  <div class="table-wrap"><table class="data">
+    <tr><th>Prefix</th><th>Mask (last number)</th><th>Block size</th><th>Usable hosts</th></tr>
+    <tr><td>/24</td><td>0</td><td>256</td><td>254</td></tr>
+    <tr><td>/25</td><td>128</td><td>128</td><td>126</td></tr>
+    <tr><td>/26</td><td>192</td><td>64</td><td>62</td></tr>
+    <tr><td>/27</td><td>224</td><td>32</td><td>30</td></tr>
+    <tr><td>/28</td><td>240</td><td>16</td><td>14</td></tr>
+    <tr><td>/29</td><td>248</td><td>8</td><td>6</td></tr>
+    <tr><td>/30</td><td>252</td><td>4</td><td>2 (used for a link between two routers)</td></tr>
+  </table></div>
+  <p><b>Choosing a mask for a number of devices</b>: find the smallest block that fits. Need 50 devices? /27 gives 30 (too few), /26 gives 62 → choose <b>/26</b>.</p>
+  <p>Now practise. Speed comes with repetition:</p>
+  <div class="widget" data-widget="subnetDrill"></div>
+
+  <h3>VLSM and summarisation (the idea only)</h3>
+  <p><strong>VLSM</strong> means giving each department a block of exactly the size it needs, instead of equal blocks. Rule: <b>give out the biggest blocks first</b>. Example, from 172.16.0.0/16 for 400, 180, 12 and 8 devices:</p>
+  <div class="widget" data-widget="vlsmPlanner"></div>
+  <p><strong>Summarisation</strong> is the opposite: combining several neighbouring networks into one bigger one so a router needs fewer entries. Four networks 192.168.0.0, .1.0, .2.0, .3.0 (each /24) become one <b>192.168.0.0/22</b> (4 = \(2^2\), so the prefix gets 2 shorter).</p>
+  <div class="callout warn"><div class="ct">⚠ Common mistake</div><p>With masks shorter than /24, addresses ending in .0 or .255 can be normal device addresses. In 192.168.0.0/23 (which runs from 192.168.0.0 to 192.168.1.255), both 192.168.0.255 and 192.168.1.0 are ordinary hosts.</p></div>
+  <div class="callout recap"><div class="ct">✔ Must remember</div><p>Block size = 256 − mask number. Network = start of the block your address is in; broadcast = next block start − 1; hosts = in between. Hosts \(2^h - 2\); subnets \(2^s\). /30 = 2 hosts. VLSM: biggest first. Mask row: 128 192 224 240 248 252 254 255.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q":"What is the network address of 192.168.10.77/26?","o":["192.168.10.0","192.168.10.64","192.168.10.72","192.168.10.128"],"a":1,"e":"Block size 64 → blocks 0, 64, 128 … 77 is in the 64–127 block.","h":"256 − 192 = ?"},
+    {"q":"What is the broadcast address of 192.168.10.77/26?","o":["192.168.10.255","192.168.10.127","192.168.10.128","192.168.10.63"],"a":1,"e":"The block is 64–127, so the last address .127 is the broadcast.","h":"Next block start minus 1."},
+    {"q":"How many usable hosts does a /27 subnet have?","o":["32","30","62","14"],"a":1,"e":"32 − 27 = 5 host bits → \\(2^5 - 2 = 30\\).","h":"\\(2^h - 2\\)."},
+    {"q":"A department has 50 computers. Which mask fits with the least waste?","o":["255.255.255.128","255.255.255.192","255.255.255.224","255.255.255.240"],"a":1,"e":"/26 (.192) gives 62 hosts; /27 (.224) gives only 30.","h":"Smallest block with at least 50 usable."},
+    {"q":"What is the last usable host of 200.10.20.130/27?","o":["200.10.20.158","200.10.20.159","200.10.20.190","200.10.20.254"],"a":0,"e":"Block 128–159: broadcast .159, so the last usable host is .158.","h":"Broadcast minus 1."},
+    {"q":"What is the broadcast address of 172.16.45.14/20?","o":["172.16.45.255","172.16.47.255","172.16.63.255","172.16.32.255"],"a":1,"e":"Block 16 in the third number: 32–47 → broadcast 172.16.47.255.","h":"Here the third number is the interesting one."},
+    {"q":"A /24 network is split into /28 subnets. How many subnets, and how many hosts in each?","o":["16 subnets, 14 hosts","14 subnets, 16 hosts","8 subnets, 30 hosts","16 subnets, 16 hosts"],"a":0,"e":"4 extra bits → \\(2^4 = 16\\) subnets; 4 host bits → \\(2^4 - 2 = 14\\) hosts.","h":"24 → 28 adds 4 bits."},
+    {"q":"Are 172.30.100.33/28 and 172.30.100.50/28 in the same subnet?","o":["Yes","No","Only on a /24","Cannot tell"],"a":1,"e":"Block size 16: .33 is in .32–.47 and .50 is in .48–.63, so they are in different subnets.","h":"Find each address’s block."},
+    {"q":"Which prefix is normally used for a link between two routers (2 devices)?","o":["/24","/29","/30","/28"],"a":2,"e":"/30 has exactly 2 usable addresses.","h":"Exactly 2 hosts."},
+    {"q":"In VLSM, which subnet should you allocate first?","o":["The smallest","The biggest","The router links","Any order"],"a":1,"e":"Biggest first keeps the blocks neatly aligned and avoids overlaps.","h":"Big things first."},
+    {"q":"192.168.0.0/24, 192.168.1.0/24, 192.168.2.0/24 and 192.168.3.0/24 summarise to …","o":["192.168.0.0/22","192.168.0.0/23","192.168.0.0/21","192.168.0.0/16"],"a":0,"e":"4 networks = \\(2^2\\), so the prefix shrinks by 2: /24 → /22.","h":"4 = \\(2^2\\)."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-routing" data-title="Routing and IPv6 basics" data-part="Part II · IP addressing and routing">
+  <header>
+    <div class="kicker">IP addressing and routing</div>
+    <h2 class="title">Routing and IPv6 basics</h2>
+    <p class="lede">How a router decides where to send data, the routing protocols you should recognise, and the newer IPv6 addresses.</p>
+  </header>
+  <h3>The routing table</h3>
+  <div class="callout intuition"><div class="ct">💡 In plain words</div><p>A router has a list of signposts called a <b>routing table</b>: “for network X, go that way”. When data arrives, the router reads the destination IP address and follows the best matching signpost. If no signpost matches, it uses the “all other places” sign, called the <b>default route</b> (written 0.0.0.0/0).</p></div>
+  <p>How the router picks when several entries match:</p>
+  <ol>
+    <li><b>Longest prefix match</b>: the most specific entry wins. A /24 entry beats a /16, which beats a /8, just as “Dhaka, Mirpur, Road 10” is more precise than “Dhaka”.</li>
+    <li>If two sources offer the very same network, the one with the lower <b>administrative distance (AD)</b> wins. AD is a trust score: <b>lower is more trusted</b>.</li>
   </ol>
   <div class="widget" data-widget="routeLookup"></div>
   <div class="table-wrap"><table class="data">
-    <tr><th>Source</th><th>AD</th><th>Source</th><th>AD</th></tr>
-    <tr><td>Connected</td><td>0</td><td>OSPF</td><td>110</td></tr>
-    <tr><td>Static</td><td>1</td><td>RIP</td><td>120</td></tr>
-    <tr><td>EIGRP</td><td>90</td><td>External BGP / internal BGP</td><td>20 / 200</td></tr>
+    <tr><th>Where the route came from</th><th>AD</th></tr>
+    <tr><td>Directly connected network</td><td>0</td></tr>
+    <tr><td>Static route (typed in by an admin)</td><td>1</td></tr>
+    <tr><td>EIGRP</td><td>90</td></tr>
+    <tr><td>OSPF</td><td>110</td></tr>
+    <tr><td>RIP</td><td>120</td></tr>
   </table></div>
+
+  <h3>Static and dynamic routing</h3>
+  <p>A <strong>static route</strong> is typed in by hand, e.g. <code>ip route 192.168.20.0 255.255.255.0 10.0.0.2</code> (“to reach 192.168.20.0/24, send to 10.0.0.2”). <strong>Dynamic routing protocols</strong> let routers share their routes and update the tables automatically:</p>
   <div class="table-wrap"><table class="data">
-    <tr><th>Protocol</th><th>Type</th><th>Key facts</th></tr>
-    <tr><td><b>RIP</b></td><td>Distance vector</td><td>Metric = hop count, max <b>15</b> (16 = unreachable); updates every 30 s</td></tr>
-    <tr><td><b>OSPF</b></td><td>Link state, open</td><td>Metric = cost (bandwidth); <b>Dijkstra/SPF</b>; backbone <b>area 0</b></td></tr>
-    <tr><td><b>EIGRP</b></td><td>Advanced distance vector (Cisco)</td><td>Bandwidth + delay; <b>DUAL</b></td></tr>
-    <tr><td><b>BGP</b></td><td>Path vector, <b>EGP</b></td><td>Between autonomous systems (the Internet); TCP 179</td></tr>
+    <tr><th>Protocol</th><th>In one line</th></tr>
+    <tr><td><b>RIP</b></td><td>Oldest and simplest. Chooses the path with the fewest routers (<b>hop count</b>); maximum 15 hops (16 means unreachable).</td></tr>
+    <tr><td><b>OSPF</b></td><td>Open standard; every router learns the full map and calculates the best path with <b>Dijkstra’s algorithm</b>; the main area is <b>area 0</b>.</td></tr>
+    <tr><td><b>EIGRP</b></td><td>Cisco’s protocol; uses bandwidth and delay; fast to recover.</td></tr>
+    <tr><td><b>BGP</b></td><td>The protocol that connects the big networks of the Internet (between internet providers).</td></tr>
   </table></div>
-  <p><b>Static route</b>: <code>ip route 192.168.20.0 255.255.255.0 10.0.0.2</code>; default: <code>ip route 0.0.0.0 0.0.0.0 &lt;next hop&gt;</code>. A <b>floating static</b> route has a higher AD and acts as a backup. Distance-vector loops are prevented by <b>split horizon</b>, route poisoning and hold-down timers. Route codes: C connected, S static, R RIP, O OSPF, D EIGRP, B BGP.</p>
-  <h3>IPv6 essentials</h3>
+
+  <h3>IPv6 in a nutshell</h3>
+  <p>IPv4 has only about 4.3 billion addresses, which is not enough, so <strong>IPv6</strong> was created. Its addresses are <b>128 bits</b>, written as 8 groups of 4 hexadecimal digits (0–9 and A–F), e.g. <code>2001:0DB8:0000:0000:0000:FF00:0042:8329</code>.</p>
+  <p>Two rules make them shorter: (1) drop leading zeros in a group (<code>0DB8</code> → <code>DB8</code>); (2) replace <b>one</b> run of all-zero groups with <code>::</code>, but only once per address. Result: <code>2001:DB8::FF00:42:8329</code>.</p>
   <ul>
-    <li><b>128 bits</b>, 8 groups of 4 hex digits. Shorten: drop leading zeros; replace <b>one</b> run of zero groups with <code>::</code> (only once). <code>2001:0DB8:0000:0000:0000:FF00:0042:8329</code> → <code>2001:DB8::FF00:42:8329</code>.</li>
-    <li>Types: global unicast <b>2000::/3</b>, link-local <b>FE80::/10</b>, unique local FC00::/7, multicast <b>FF00::/8</b>, loopback <b>::1</b>. <b>No broadcast</b> (unicast, multicast, anycast).</li>
-    <li>Fixed <b>40-byte</b> header; <b>hop limit</b> replaces TTL; <b>NDP</b> (ICMPv6) replaces ARP; SLAAC / <b>EUI-64</b> (insert FFFE, flip bit 7); transition by dual stack, tunnelling, NAT64.</li>
+    <li>Addresses starting with <b>FE80</b> are <b>link-local</b> (only valid on the local link); <b>2000::/3</b> are normal Internet addresses; <b>FF</b> = multicast; <b>::1</b> = loopback.</li>
+    <li>IPv6 has <b>no broadcast</b>; it uses multicast instead.</li>
   </ul>
-  <div class="callout recap"><div class="ct">✔ Must remember</div><p>Longest prefix → AD → metric. AD: 0, 1, 90, 110, 120. RIP hops (max 15), OSPF Dijkstra area 0, EIGRP DUAL, BGP between ASes. IPv6 128 bits, :: once, FE80 link-local, no broadcast, hop limit, NDP.</p></div>
+  <div class="callout recap"><div class="ct">✔ Must remember</div><p>Router picks the <b>longest (most specific) match</b>; if equal, the <b>lowest AD</b>. AD: connected 0, static 1, EIGRP 90, OSPF 110, RIP 120. Default route 0.0.0.0/0. RIP = hop count (max 15); OSPF = Dijkstra, area 0; BGP = between Internet providers. IPv6 = 128 bits, :: only once, FE80 = link-local, no broadcast.</p></div>
   <div class="quiz"><script type="application/json">[
-    {"q":"Routes 10.0.0.0/8, 10.1.0.0/16, 10.1.1.0/24 exist. A packet to 10.1.1.5 uses …","o":["10.0.0.0/8","10.1.0.0/16","10.1.1.0/24","the default route"],"a":2,"e":"Longest prefix (/24) wins.","h":"Most specific."},
-    {"q":"OSPF and RIP both offer the same network. Which is used?","o":["RIP (120)","OSPF (110)","Both","Fewer hops"],"a":1,"e":"Lower AD wins.","h":"Compare AD."},
-    {"q":"Default AD of a static route?","o":["0","1","90","110"],"a":1,"e":"Connected 0, static 1.","h":"Just above connected."},
-    {"q":"RIP’s maximum hop count is …","o":["15","16","255","100"],"a":0,"e":"16 means unreachable.","h":"16 = infinity."},
-    {"q":"OSPF computes paths with …","o":["Bellman-Ford","Dijkstra (SPF)","DUAL","Path vector"],"a":1,"e":"Link-state protocols use SPF.","h":"Shortest path first."},
-    {"q":"Which protocol routes between autonomous systems?","o":["OSPF","RIP","EIGRP","BGP"],"a":3,"e":"BGP is the exterior gateway protocol.","h":"Border."},
-    {"q":"The IPv4 default route is …","o":["255.255.255.255/32","0.0.0.0/0","127.0.0.0/8","0.0.0.0/32"],"a":1,"e":"It matches every destination.","h":"Matches everything."},
-    {"q":"How many bits in an IPv6 address?","o":["32","64","128","256"],"a":2,"e":"8 × 16 bits.","h":"Four times IPv4."},
-    {"q":"Correct compression of 2001:0DB8:0000:0000:0001:0000:0000:0001?","o":["2001:DB8::1::1","2001:DB8::1:0:0:1","2001:DB8:1:1","2001:DB8:0:0:1::1:1"],"a":1,"e":"“::” only once, for the first run of zero groups.","h":"‘::’ once."},
-    {"q":"Which prefix is IPv6 link-local?","o":["FF00::/8","FE80::/10","2000::/3","FC00::/7"],"a":1,"e":"Link-local starts with FE80.","h":"FE80."},
-    {"q":"Which address type does IPv6 NOT have?","o":["Anycast","Multicast","Broadcast","Unicast"],"a":2,"e":"Multicast replaces broadcast.","h":"Replaced."}
+    {"q":"A router knows 10.0.0.0/8, 10.1.0.0/16 and 10.1.1.0/24. Where does data for 10.1.1.5 go?","o":["10.0.0.0/8","10.1.0.0/16","10.1.1.0/24","The default route"],"a":2,"e":"All three match, but /24 is the most specific (longest prefix).","h":"The most precise address wins."},
+    {"q":"OSPF and RIP both offer a route to the same network. Which one is used?","o":["RIP (AD 120)","OSPF (AD 110)","Both","Neither"],"a":1,"e":"Lower administrative distance is more trusted: 110 beats 120.","h":"Lower AD wins."},
+    {"q":"What is the administrative distance of a static route?","o":["0","1","90","110"],"a":1,"e":"Directly connected = 0, static = 1.","h":"Just above connected."},
+    {"q":"Which is the default route?","o":["255.255.255.255/32","0.0.0.0/0","127.0.0.0/8","192.168.0.0/16"],"a":1,"e":"0.0.0.0/0 matches every destination, so it is used when nothing more specific exists.","h":"Matches everything."},
+    {"q":"RIP chooses the path with …","o":["the most bandwidth","the fewest hops (routers)","the lowest delay","the lowest cost"],"a":1,"e":"RIP counts hops; the maximum is 15.","h":"Counting routers."},
+    {"q":"Which routing protocol uses Dijkstra’s algorithm and has an ‘area 0’?","o":["RIP","OSPF","BGP","EIGRP"],"a":1,"e":"OSPF builds a full map and runs Dijkstra (shortest path first).","h":"Open Shortest Path First."},
+    {"q":"Which protocol connects the big networks of the Internet to each other?","o":["OSPF","RIP","EIGRP","BGP"],"a":3,"e":"BGP (Border Gateway Protocol) runs between Internet providers.","h":"Border."},
+    {"q":"How long is an IPv6 address?","o":["32 bits","64 bits","128 bits","256 bits"],"a":2,"e":"128 bits = 8 groups of 16 bits.","h":"Four times IPv4."},
+    {"q":"Which is a correctly shortened form of 2001:0DB8:0000:0000:0001:0000:0000:0001?","o":["2001:DB8::1::1","2001:DB8::1:0:0:1","2001:DB8:1:1","2001:DB8:0:0:1::1:1"],"a":1,"e":"‘::’ may be used only once; it replaces the first run of zeros.","h":"Only one ‘::’."},
+    {"q":"Which address type does IPv6 NOT have?","o":["Unicast","Multicast","Broadcast","Anycast"],"a":2,"e":"IPv6 replaced broadcast with multicast.","h":"Replaced by multicast."}
   ]</script></div>
 </section>
 
 <!-- ============================================================ PART III -->
-<section class="chapter" id="ch-transport" data-title="TCP, UDP and ports" data-part="Part III · Transport, services and security">
+<section class="chapter" id="ch-transport" data-title="TCP, UDP and port numbers" data-part="Part III · Services and security">
   <header>
-    <div class="kicker">Transport, services and security</div>
-    <h2 class="title">TCP, UDP and ports</h2>
-    <p class="lede">TCP is reliable and connection-oriented; UDP is fast and connectionless; ports pick the application.</p>
+    <div class="kicker">Services and security</div>
+    <h2 class="title">TCP, UDP and port numbers</h2>
+    <p class="lede">Two ways to deliver data (careful or fast), and the port numbers that say which program it is for.</p>
   </header>
+  <div class="callout intuition"><div class="ct">💡 In plain words</div><p><b>TCP</b> is like registered post: you get a confirmation for everything, lost items are sent again, and things arrive in order. <b>UDP</b> is like dropping leaflets: very fast and simple, but nothing is checked. Web pages and e-mail need TCP; live video calls and quick lookups prefer UDP, because waiting for a resend would be worse than a small glitch.</p></div>
   <div class="table-wrap"><table class="data">
     <tr><th></th><th>TCP</th><th>UDP</th></tr>
-    <tr><td>Connection</td><td>Connection-oriented: <b>SYN → SYN-ACK → ACK</b></td><td>Connectionless</td></tr>
-    <tr><td>Reliability</td><td>ACKs, retransmission, ordering, <b>flow control (sliding window)</b>, congestion control</td><td>Best effort</td></tr>
-    <tr><td>Header</td><td>20–60 bytes</td><td><b>8 bytes</b></td></tr>
-    <tr><td>Used by</td><td>HTTP(S), FTP, SMTP, SSH, Telnet, POP3, IMAP</td><td>DNS queries, DHCP, TFTP, SNMP, NTP, VoIP/streaming</td></tr>
+    <tr><td>Setup</td><td>Makes a connection first (“handshake”)</td><td>No setup; just sends</td></tr>
+    <tr><td>Reliable?</td><td>Yes: confirmations (ACKs), resends, correct order, speed control</td><td>No guarantees (“best effort”)</td></tr>
+    <tr><td>Header size</td><td>20 bytes or more</td><td><b>8 bytes</b></td></tr>
+    <tr><td>Used by</td><td>Web (HTTP/HTTPS), e-mail, file transfer, SSH</td><td>DNS lookups, DHCP, video/voice calls, online games</td></tr>
   </table></div>
-  <p>TCP closes with FIN/ACK in both directions; <b>RST</b> aborts. The ACK number is the <b>next byte expected</b>. Ports: <b>well-known 0–1023</b>, registered 1024–49151, dynamic 49152–65535. A <b>socket</b> = IP + port.</p>
+  <h3>The three-way handshake</h3>
+  <p>Before sending data, TCP opens a connection in three steps: <b>SYN</b> (“can we talk?”) → <b>SYN-ACK</b> (“yes, can we?”) → <b>ACK</b> (“yes”). Closing uses <b>FIN</b> messages; <b>RST</b> ends a connection abruptly. TCP’s speed control is called <b>flow control</b> and uses a <b>window</b> (how much the receiver can accept at once).</p>
+  <h3>Port numbers</h3>
+  <p>One computer runs many programs at once, so data also carries a <strong>port number</strong> saying which program it is for. Ports go from 0 to 65535; <b>0–1023 are the “well-known” ports</b> of standard services. IP address + port is called a <b>socket</b>.</p>
   <div class="table-wrap"><table class="data">
-    <tr><th>Port</th><th>Service</th><th>Port</th><th>Service</th></tr>
-    <tr><td>20 / 21</td><td>FTP data / control</td><td>110</td><td>POP3</td></tr>
-    <tr><td>22</td><td>SSH</td><td>123</td><td>NTP</td></tr>
-    <tr><td>23</td><td>Telnet</td><td>143</td><td>IMAP</td></tr>
-    <tr><td>25</td><td>SMTP</td><td>161 / 162</td><td>SNMP / trap</td></tr>
-    <tr><td>53</td><td>DNS</td><td>179</td><td>BGP</td></tr>
-    <tr><td>67 / 68</td><td>DHCP server / client</td><td>443</td><td>HTTPS</td></tr>
-    <tr><td>69</td><td>TFTP</td><td>514</td><td>Syslog</td></tr>
-    <tr><td>80</td><td>HTTP</td><td>3389</td><td>RDP</td></tr>
+    <tr><th>Port</th><th>Service (what it’s for)</th><th>Port</th><th>Service</th></tr>
+    <tr><td>20 / 21</td><td>FTP (file transfer)</td><td>110</td><td>POP3 (download e-mail)</td></tr>
+    <tr><td>22</td><td>SSH (secure remote login)</td><td>123</td><td>NTP (clock time)</td></tr>
+    <tr><td>23</td><td>Telnet (insecure remote login)</td><td>143</td><td>IMAP (read e-mail on server)</td></tr>
+    <tr><td>25</td><td>SMTP (send e-mail)</td><td>161</td><td>SNMP (monitoring)</td></tr>
+    <tr><td>53</td><td>DNS (names → addresses)</td><td>443</td><td>HTTPS (secure web)</td></tr>
+    <tr><td>67 / 68</td><td>DHCP (automatic addresses)</td><td>69</td><td>TFTP (simple file transfer)</td></tr>
+    <tr><td>80</td><td>HTTP (web)</td><td>3389</td><td>RDP (Windows remote desktop)</td></tr>
   </table></div>
+  <p>Learn them with flashcards:</p>
   <div class="widget" data-widget="portDrill"></div>
-  <div class="callout recap"><div class="ct">✔ Must remember</div><p>SYN, SYN-ACK, ACK. UDP header 8 bytes. Well-known 0–1023. FTP 20/21, SSH 22, Telnet 23, SMTP 25, DNS 53, DHCP 67/68, TFTP 69, HTTP 80, POP3 110, NTP 123, IMAP 143, SNMP 161, HTTPS 443.</p></div>
+  <div class="callout recap"><div class="ct">✔ Must remember</div><p>TCP = reliable, connection first (SYN → SYN-ACK → ACK). UDP = fast, no guarantees, 8-byte header. Well-known ports 0–1023. FTP 20/21, SSH 22, Telnet 23, SMTP 25, DNS 53, DHCP 67/68, TFTP 69, HTTP 80, POP3 110, NTP 123, IMAP 143, SNMP 161, HTTPS 443.</p></div>
   <div class="quiz"><script type="application/json">[
-    {"q":"The TCP three-way handshake is …","o":["SYN, ACK, SYN-ACK","SYN, SYN-ACK, ACK","ACK, SYN, FIN","SYN, FIN, ACK"],"a":1,"e":"Client SYN, server SYN-ACK, client ACK.","h":"Request, agree, confirm."},
-    {"q":"Size of the UDP header?","o":["8 bytes","20 bytes","16 bytes","40 bytes"],"a":0,"e":"Source port, destination port, length, checksum: 2 bytes each.","h":"Very small."},
-    {"q":"Which protocol uses UDP port 69?","o":["FTP","TFTP","SNMP","DHCP"],"a":1,"e":"TFTP, often used to copy IOS images.","h":"Trivial."},
-    {"q":"HTTPS uses port …","o":["80","8080","443","22"],"a":2,"e":"HTTP over TLS on TCP 443.","h":"Secure web."},
-    {"q":"Which application normally uses UDP?","o":["SMTP","SSH","DNS query","HTTP"],"a":2,"e":"DNS queries use UDP 53.","h":"Name lookups."},
-    {"q":"TCP flow control uses …","o":["Checksum","Sliding window","TTL","Port numbers"],"a":1,"e":"The receiver advertises how much it can accept.","h":"Window size."},
-    {"q":"A segment carries bytes 1001–2000. The receiver’s ACK number is …","o":["1000","2000","2001","1001"],"a":2,"e":"ACK = next byte expected.","h":"Next byte."},
-    {"q":"A secure replacement for Telnet is …","o":["FTP","SSH","SNMP","HTTP"],"a":1,"e":"SSH (22) encrypts; Telnet (23) is plain text.","h":"Secure shell."}
+    {"q":"What is the correct order of the TCP three-way handshake?","o":["SYN, ACK, SYN-ACK","SYN, SYN-ACK, ACK","ACK, SYN, FIN","SYN, FIN, ACK"],"a":1,"e":"Ask (SYN), answer and ask back (SYN-ACK), confirm (ACK).","h":"Request, reply, confirm."},
+    {"q":"Which is true about UDP?","o":["It resends lost data","It sets up a connection first","It is fast but gives no delivery guarantee","It always keeps data in order"],"a":2,"e":"UDP just sends; reliability is TCP’s job.","h":"Leaflets, not registered post."},
+    {"q":"How big is the UDP header?","o":["8 bytes","20 bytes","16 bytes","40 bytes"],"a":0,"e":"Only 4 small fields of 2 bytes each.","h":"Very small."},
+    {"q":"Which port does HTTPS (secure websites) use?","o":["80","8080","443","22"],"a":2,"e":"HTTP is 80; HTTPS is 443.","h":"Secure web."},
+    {"q":"Which service uses port 53?","o":["SMTP","DNS","DHCP","FTP"],"a":1,"e":"DNS (turning names into IP addresses) uses port 53.","h":"Name lookups."},
+    {"q":"Which protocol is a secure replacement for Telnet?","o":["FTP","SSH","SNMP","HTTP"],"a":1,"e":"SSH (port 22) encrypts the session; Telnet (port 23) sends everything, even passwords, as plain text.","h":"Secure Shell."},
+    {"q":"Which service usually uses UDP?","o":["Sending e-mail","Downloading a web page","A DNS lookup","Secure remote login"],"a":2,"e":"DNS lookups are tiny and need speed, so they use UDP.","h":"Quick lookups."},
+    {"q":"SMTP, used to send e-mail, uses port …","o":["25","110","143","21"],"a":0,"e":"SMTP sends (25); POP3 (110) and IMAP (143) are for reading mail.","h":"Sending mail."}
   ]</script></div>
 </section>
 
-<section class="chapter" id="ch-services" data-title="DNS, DHCP, ARP, ICMP and NAT" data-part="Part III · Transport, services and security">
+<section class="chapter" id="ch-services" data-title="Everyday network services" data-part="Part III · Services and security">
   <header>
-    <div class="kicker">Transport, services and security</div>
-    <h2 class="title">DNS, DHCP, ARP, ICMP and NAT</h2>
-    <p class="lede">The services that resolve names, hand out addresses, find MACs, report errors and share public addresses.</p>
+    <div class="kicker">Services and security</div>
+    <h2 class="title">Everyday network services</h2>
+    <p class="lede">The helpers that work behind the scenes every time you open a website: DNS, DHCP, ARP, ICMP and NAT.</p>
   </header>
-  <div class="table-wrap"><table class="data">
-    <tr><th>Service</th><th>What to know</th></tr>
-    <tr><td><b>DNS</b></td><td>Name → IP; distributed hierarchy: root → TLD (.com, .bd) → authoritative. <b>Recursive</b> query: resolver returns the final answer; <b>iterative</b>: servers return referrals. Answers cached for their TTL. UDP 53 for queries, <b>TCP 53 for zone transfers</b>.</td></tr>
-    <tr><td>DNS records</td><td><b>A</b> (IPv4), <b>AAAA</b> (IPv6), <b>CNAME</b> (alias), <b>MX</b> (mail server), <b>NS</b> (name server), <b>PTR</b> (reverse), SOA.</td></tr>
-    <tr><td><b>DHCP</b></td><td>Gives IP, mask, gateway, DNS, lease. <b>DORA</b>: Discover (broadcast), Offer, Request, Acknowledge. UDP 67/68. Server on another subnet → router needs <code>ip helper-address</code> (relay).</td></tr>
-    <tr><td><b>ARP</b></td><td>Known IPv4 → MAC on the local link. <b>Request = broadcast, reply = unicast.</b> For remote hosts a PC ARPs for its default gateway. ARP spoofing is an attack.</td></tr>
-    <tr><td><b>ICMP</b></td><td><b>ping</b> = Echo Request (type 8) / Echo Reply (type 0); Destination Unreachable = 3; Time Exceeded = 11. <b>traceroute</b> raises TTL 1, 2, 3 … to list each router.</td></tr>
-    <tr><td><b>NAT</b></td><td>Private → public at the edge. <b>Static</b> (one-to-one), <b>dynamic</b> (pool), <b>PAT / overload</b> (many hosts share one public IP by port). Inside local = private address; inside global = its public address.</td></tr>
-    <tr><td>Others</td><td>NTP (time, UDP 123), SNMP (monitoring, 161/162), Syslog (514); SMTP sends mail, POP3 downloads, IMAP keeps mail on the server.</td></tr>
-  </table></div>
-  <div class="callout paper"><div class="ct">🎯 Interview favourite · typing a URL</div><p>DNS resolves the name → the PC checks whether the server is local; if not, ARP finds the <b>default gateway</b>’s MAC → TCP three-way handshake to port 443 → TLS → HTTP request and response.</p></div>
-  <div class="callout recap"><div class="ct">✔ Must remember</div><p>A, AAAA, CNAME, MX, NS, PTR. DNS UDP 53 (TCP for zone transfer). DHCP DORA, 67/68, relay = ip helper-address. ARP request broadcast, reply unicast. ping = ICMP 8/0; traceroute uses TTL. PAT = NAT overload.</p></div>
+  <h3>DNS: the Internet’s phone book</h3>
+  <p>People remember names like <code>vu.edu.bd</code>; computers need IP addresses. <strong>DNS</strong> (Domain Name System) translates names into addresses. It is organised like a tree: <b>root</b> servers know where the <b>.com</b>, <b>.bd</b> and other servers are; those know the servers for each domain. Answers are remembered for a while (<b>cached</b>) to save time. DNS normally uses UDP port 53.</p>
+  <p>DNS stores <b>records</b>; the common ones: <b>A</b> (name → IPv4), <b>AAAA</b> (name → IPv6), <b>CNAME</b> (a nickname for another name), <b>MX</b> (the mail server of a domain), <b>NS</b> (the name server of a domain), <b>PTR</b> (IP → name, the reverse).</p>
+  <h3>DHCP: automatic addresses</h3>
+  <p>When you join Wi-Fi, your phone gets an IP address, mask, gateway and DNS server automatically. That is <strong>DHCP</strong>. It takes four messages, remembered as <b>DORA</b>: <b>Discover</b> (“any DHCP server out there?”), <b>Offer</b> (“you can have this address”), <b>Request</b> (“I’ll take it”), <b>Acknowledge</b> (“it’s yours”). If DHCP fails, Windows gives itself a 169.254.x.x address.</p>
+  <h3>ARP: finding the MAC address</h3>
+  <p>To deliver data on the local network, a computer needs the other device’s MAC address. <strong>ARP</strong> finds it: the computer shouts to everyone (a <b>broadcast</b>) “who has IP 192.168.1.1?”, and that device answers directly (<b>unicast</b>) with its MAC. For anything outside the local network, the computer sends to its <b>default gateway</b> (the router), so it ARPs for the gateway.</p>
+  <h3>ICMP: ping and traceroute</h3>
+  <p><strong>ICMP</strong> carries error and test messages. <b>ping</b> sends an “echo request” and waits for an “echo reply” to check whether a device is reachable. <b>traceroute</b> (<code>tracert</code> on Windows) lists every router on the way, using the TTL value (each router lowers TTL by 1 and reports back when it reaches 0).</p>
+  <h3>NAT: sharing one public address</h3>
+  <p>Homes and offices use private addresses (like 192.168.x.x) that cannot travel on the Internet. <strong>NAT</strong> on the router swaps them for the router’s public address on the way out, and back on the way in. The most common type, <b>PAT</b> (also called NAT overload), lets <b>many devices share one public address</b> by keeping track of port numbers. Static NAT maps one private address to one public address permanently (used for servers).</p>
+  <div class="callout paper"><div class="ct">🎯 Interview favourite · what happens when you open a website?</div><p>1) DNS turns the name into an IP address. 2) The PC sees the server is on another network, so it uses ARP to find the MAC of its default gateway. 3) TCP three-way handshake to port 443. 4) Encryption (TLS) is set up. 5) The browser requests the page with HTTP and the server replies.</p></div>
+  <div class="callout recap"><div class="ct">✔ Must remember</div><p>DNS = name → IP (records A, AAAA, CNAME, MX, NS, PTR; port 53). DHCP = automatic address, DORA (ports 67/68). ARP = IP → MAC; request is a broadcast. ping = ICMP echo; traceroute uses TTL. NAT/PAT = many private devices share one public IP.</p></div>
   <div class="quiz"><script type="application/json">[
-    {"q":"Which DNS record maps a name to an IPv6 address?","o":["A","AAAA","PTR","MX"],"a":1,"e":"A = IPv4, AAAA = IPv6.","h":"Quad-A."},
-    {"q":"Which DNS record identifies a domain’s mail server?","o":["CNAME","NS","MX","SOA"],"a":2,"e":"MX = mail exchanger.","h":"Mail."},
-    {"q":"The DHCP message order is …","o":["Request, Offer, Discover, Ack","Discover, Offer, Request, Acknowledge","Offer, Discover, Ack, Request","Discover, Request, Offer, Ack"],"a":1,"e":"DORA.","h":"D-O-R-A."},
-    {"q":"The DHCP server is on another subnet. The router needs …","o":["NAT","ip helper-address","a static route only","proxy ARP"],"a":1,"e":"Routers do not forward broadcasts; the relay forwards the request.","h":"Relay."},
-    {"q":"An ARP request is sent as a …","o":["unicast","broadcast","multicast","anycast"],"a":1,"e":"The target MAC is unknown, so it is broadcast.","h":"Unknown MAC."},
-    {"q":"Ping uses which ICMP messages?","o":["Echo Request and Echo Reply","Time Exceeded","Destination Unreachable","Redirect"],"a":0,"e":"Types 8 and 0.","h":"Echo."},
-    {"q":"Traceroute works by changing which IP field?","o":["Protocol","TTL","Checksum","Flags"],"a":1,"e":"Each router in turn returns Time Exceeded.","h":"Time to live."},
-    {"q":"Many inside hosts share one public IP using port numbers. This is …","o":["Static NAT","Dynamic NAT","PAT (NAT overload)","NAT64"],"a":2,"e":"Port Address Translation.","h":"Overload."},
-    {"q":"Which protocol keeps e-mail on the server and syncs folders?","o":["SMTP","POP3","IMAP","MIME"],"a":2,"e":"IMAP; POP3 usually downloads and deletes.","h":"Not POP3."},
-    {"q":"DNS zone transfers use …","o":["UDP 53","TCP 53","UDP 67","TCP 25"],"a":1,"e":"Large and must be reliable.","h":"Reliable transport."}
+    {"q":"What does DNS do?","o":["Gives out IP addresses","Translates names into IP addresses","Finds MAC addresses","Encrypts web traffic"],"a":1,"e":"DNS is the Internet’s phone book: name in, IP address out.","h":"Phone book."},
+    {"q":"Which DNS record gives the IPv6 address of a name?","o":["A","AAAA","PTR","MX"],"a":1,"e":"A = IPv4, AAAA (“quad-A”) = IPv6.","h":"IPv6 is four times bigger."},
+    {"q":"Which DNS record names the mail server of a domain?","o":["CNAME","NS","MX","A"],"a":2,"e":"MX = Mail eXchanger.","h":"Mail."},
+    {"q":"What is the order of DHCP messages?","o":["Request, Offer, Discover, Acknowledge","Discover, Offer, Request, Acknowledge","Offer, Discover, Acknowledge, Request","Discover, Request, Offer, Acknowledge"],"a":1,"e":"DORA: Discover, Offer, Request, Acknowledge.","h":"D-O-R-A."},
+    {"q":"ARP is used to find …","o":["the IP address of a website","the MAC address that belongs to a known IP address","the fastest route","a free IP address"],"a":1,"e":"ARP: “I know the IP, who has the MAC?”","h":"IP → MAC."},
+    {"q":"How is an ARP request sent?","o":["To one device (unicast)","To everyone (broadcast)","To a group (multicast)","It is not sent"],"a":1,"e":"The sender doesn’t know the MAC yet, so it asks everyone; the answer comes back unicast.","h":"Shouting to the room."},
+    {"q":"Which tool checks whether a device is reachable?","o":["ping","ARP","DHCP","NAT"],"a":0,"e":"ping uses ICMP echo request and echo reply.","h":"Echo."},
+    {"q":"Many home devices share one public IP address using port numbers. This is called …","o":["Static NAT","PAT (NAT overload)","DHCP","DNS"],"a":1,"e":"Port Address Translation keeps the devices apart by port number.","h":"Overload."},
+    {"q":"Which e-mail protocol keeps mail on the server so you can read it on several devices?","o":["SMTP","POP3","IMAP","DNS"],"a":2,"e":"IMAP keeps mail on the server; POP3 usually downloads and removes it.","h":"Not POP3."}
   ]</script></div>
 </section>
 
-<section class="chapter" id="ch-security" data-title="Security essentials" data-part="Part III · Transport, services and security">
+<section class="chapter" id="ch-security" data-title="Security basics" data-part="Part III · Services and security">
   <header>
-    <div class="kicker">Transport, services and security</div>
-    <h2 class="title">Security essentials</h2>
-    <p class="lede">The CIA triad, attacks, which key does what, and the defences a network admin uses.</p>
+    <div class="kicker">Services and security</div>
+    <h2 class="title">Security basics</h2>
+    <p class="lede">What we protect, common attacks, how encryption keys work, and the tools that keep a network safe.</p>
   </header>
+  <h3>The three goals: CIA</h3>
+  <ul>
+    <li><b>Confidentiality</b>: only the right people can read the data (protected by encryption).</li>
+    <li><b>Integrity</b>: nobody changes the data without permission (checked with hashes).</li>
+    <li><b>Availability</b>: the system works when people need it. A <b>DoS</b> (denial of service) attack, which floods a server so it can’t respond, attacks availability.</li>
+  </ul>
+  <h3>Common attacks</h3>
+  <ul>
+    <li><b>Passive</b> attacks only watch: eavesdropping, traffic analysis. <b>Active</b> attacks change things: pretending to be someone (spoofing), replaying old messages, modifying data, DoS.</li>
+    <li><b>Phishing</b>: fake e-mails or websites that trick people into giving passwords. <b>Man-in-the-middle</b>: an attacker secretly sits between two parties.</li>
+    <li>Malware: a <b>virus</b> attaches to files and needs you to run them; a <b>worm</b> spreads across the network on its own; a <b>Trojan</b> pretends to be a useful program; <b>ransomware</b> locks your files and demands money.</li>
+  </ul>
+  <h3>Encryption and keys</h3>
+  <div class="callout intuition"><div class="ct">💡 In plain words</div><p><b>Symmetric</b> encryption uses one shared key, like one house key copied for both people. <b>Asymmetric</b> encryption gives each person a pair: a <b>public key</b> that anyone may have (like an open padlock you hand out) and a <b>private key</b> kept secret (the only key that opens that padlock).</p></div>
+  <ul>
+    <li>Symmetric examples: <b>AES</b> (modern standard), DES, 3DES. Asymmetric examples: <b>RSA</b>, Diffie-Hellman, ECC.</li>
+    <li>To send Bob a secret: lock it with <b>Bob’s public key</b>; only Bob’s private key opens it.</li>
+    <li>To sign a document (prove it’s from you): use <b>your own private key</b>; anyone can check it with your public key. This is a <b>digital signature</b>.</li>
+    <li>A <b>hash</b> (MD5, SHA-256) is a fingerprint of data. Any change gives a different fingerprint, so hashes protect <b>integrity</b>. You cannot turn a hash back into the data.</li>
+  </ul>
+  <h3>Defences</h3>
+  <ul>
+    <li><b>Firewall</b>: lets allowed traffic through and blocks the rest, based on rules.</li>
+    <li><b>IDS</b> (intrusion detection system) spots attacks and raises an alarm; <b>IPS</b> (prevention system) also blocks them.</li>
+    <li><b>VPN</b>: an encrypted “tunnel” across the Internet, e.g. to reach the office network from home.</li>
+    <li>On Cisco devices: use <b>SSH instead of Telnet</b>, set an <code>enable secret</code> password, and switch off unused ports. <b>Port security</b> limits which devices can plug into a switch port.</li>
+    <li>Wi-Fi security, oldest to newest: WEP (broken) → WPA → <b>WPA2</b> (uses AES) → <b>WPA3</b> (newest).</li>
+  </ul>
+  <h3>Access control lists (ACLs)</h3>
+  <p>An <strong>ACL</strong> is a list of “permit” and “deny” rules on a router. The router checks the rules <b>from top to bottom</b> and uses the <b>first one that matches</b>. At the end of every list is an invisible “<b>deny everything else</b>” (the <b>implicit deny</b>).</p>
   <div class="table-wrap"><table class="data">
-    <tr><th>Topic</th><th>What to know</th></tr>
-    <tr><td><b>CIA triad</b></td><td><b>Confidentiality</b> (only authorised readers), <b>Integrity</b> (no unauthorised change), <b>Availability</b> (works when needed). DoS attacks availability.</td></tr>
-    <tr><td>Attacks</td><td><b>Passive</b>: eavesdropping, traffic analysis. <b>Active</b>: masquerade (spoofing), replay, modification, DoS/DDoS. Also man-in-the-middle, phishing, MAC flooding, ARP spoofing.</td></tr>
-    <tr><td>Malware</td><td>Virus (needs a host file), <b>worm</b> (spreads by itself), Trojan (disguised), ransomware.</td></tr>
-    <tr><td>Cryptography</td><td><b>Symmetric</b> (one shared key): DES, 3DES, <b>AES</b>. <b>Asymmetric</b> (public/private pair): <b>RSA</b>, ECC, Diffie-Hellman. <b>Hash</b> (integrity, one-way): MD5, SHA-256.</td></tr>
-    <tr><td>Which key?</td><td>Confidential message to Bob → encrypt with <b>Bob’s public key</b>. Digital signature → sign with <b>your own private key</b>.</td></tr>
-    <tr><td>Defences</td><td><b>Firewall</b> (filters; stateful tracks connections), <b>IDS</b> (detects/alerts) vs <b>IPS</b> (blocks inline), <b>VPN</b> (IPsec: ESP encrypts; SSL/TLS), DMZ for public servers.</td></tr>
-    <tr><td>AAA</td><td>Authentication, authorization, accounting. <b>RADIUS</b> (open, UDP) vs <b>TACACS+</b> (Cisco, TCP 49, encrypts the whole body). 802.1X port authentication.</td></tr>
-    <tr><td>Switch security</td><td>Port security, DHCP snooping, Dynamic ARP Inspection, shut unused ports.</td></tr>
-    <tr><td>Device access</td><td><code>enable secret</code> (hashed), <code>service password-encryption</code>, SSH instead of Telnet (<code>transport input ssh</code>).</td></tr>
-    <tr><td>Wi-Fi</td><td>WEP broken → WPA → <b>WPA2 (AES)</b> → <b>WPA3 (SAE)</b>. 2.4 GHz non-overlapping channels <b>1, 6, 11</b>.</td></tr>
+    <tr><th>Type</th><th>Numbers</th><th>Can check</th><th>Put it near</th></tr>
+    <tr><td><b>Standard</b></td><td>1–99</td><td>Only the sender’s IP address</td><td>The <b>destination</b></td></tr>
+    <tr><td><b>Extended</b></td><td>100–199</td><td>Sender, receiver, protocol and port</td><td>The <b>source</b></td></tr>
   </table></div>
-  <h3>ACLs</h3>
-  <div class="table-wrap"><table class="data">
-    <tr><th>Type</th><th>Numbers</th><th>Matches</th><th>Place</th></tr>
-    <tr><td><b>Standard</b></td><td>1–99</td><td>Source IP only</td><td>Near the <b>destination</b></td></tr>
-    <tr><td><b>Extended</b></td><td>100–199</td><td>Source, destination, protocol, port</td><td>Near the <b>source</b></td></tr>
-  </table></div>
-  <p>Processed top-down, first match wins, and every ACL ends with an invisible <b>implicit deny any</b>.</p>
-  <div class="callout recap"><div class="ct">✔ Must remember</div><p>CIA. Passive vs active attacks. AES symmetric, RSA asymmetric, SHA hash. Encrypt with receiver’s public key; sign with own private key. IDS detects, IPS blocks. Standard ACL 1–99 near destination; extended 100–199 near source; implicit deny. WPA2 AES, WPA3 SAE.</p></div>
+  <div class="callout recap"><div class="ct">✔ Must remember</div><p>CIA: confidentiality, integrity, availability (DoS hits availability). Symmetric = one key (AES); asymmetric = public + private key (RSA). Secret to Bob → Bob’s public key; signature → your private key. Hash = fingerprint (integrity). IDS detects, IPS blocks. ACLs: top to bottom, first match, implicit deny; standard 1–99 near destination, extended 100–199 near source.</p></div>
   <div class="quiz"><script type="application/json">[
-    {"q":"A DoS attack violates …","o":["Confidentiality","Integrity","Availability","Non-repudiation"],"a":2,"e":"The service becomes unavailable.","h":"The service stops."},
-    {"q":"Traffic analysis is …","o":["an active attack","a passive attack","a replay attack","a DoS attack"],"a":1,"e":"The attacker only observes.","h":"Observing only."},
-    {"q":"Alice sends Bob a message only Bob can read. She encrypts with …","o":["Alice’s private key","Alice’s public key","Bob’s public key","Bob’s private key"],"a":2,"e":"Only Bob’s private key can decrypt it.","h":"Bob decrypts."},
-    {"q":"A digital signature is created with the sender’s …","o":["public key","private key","session key","receiver’s public key"],"a":1,"e":"Verified with the sender’s public key.","h":"Only the sender can sign."},
-    {"q":"Which is symmetric?","o":["RSA","AES","Diffie-Hellman","ECC"],"a":1,"e":"AES uses one shared key.","h":"One key."},
-    {"q":"A standard ACL filters on …","o":["source IP only","destination IP only","ports","protocol"],"a":0,"e":"Standard ACLs check only the source.","h":"Simplest."},
-    {"q":"Where should an extended ACL go?","o":["Near the destination","Near the source","Every interface","The switch"],"a":1,"e":"Drop unwanted traffic early.","h":"Stop it early."},
-    {"q":"What is at the end of every ACL?","o":["permit any","implicit deny any","log","nothing"],"a":1,"e":"Unmatched traffic is denied.","h":"Implicit."},
-    {"q":"A device that sits inline and blocks attacks is …","o":["IDS","IPS","Proxy","Honeypot"],"a":1,"e":"IPS prevents; IDS only alerts.","h":"P = prevention."},
-    {"q":"Self-spreading malware that needs no host file is a …","o":["virus","worm","Trojan","rootkit"],"a":1,"e":"Worms replicate over the network by themselves.","h":"No host."},
-    {"q":"Which Wi-Fi security uses SAE?","o":["WEP","WPA","WPA2","WPA3"],"a":3,"e":"WPA3 replaces the PSK handshake with SAE.","h":"Newest."}
+    {"q":"A DoS attack mainly harms …","o":["Confidentiality","Integrity","Availability","Encryption"],"a":2,"e":"It stops the service from being available to real users.","h":"The website stops working."},
+    {"q":"Which is a symmetric encryption algorithm (one shared key)?","o":["RSA","AES","Diffie-Hellman","ECC"],"a":1,"e":"AES uses the same key to lock and unlock.","h":"The modern standard."},
+    {"q":"Alice wants to send Bob a message only Bob can read. Which key does she lock it with?","o":["Her private key","Her public key","Bob’s public key","Bob’s private key"],"a":2,"e":"Anything locked with Bob’s public key can only be opened with Bob’s private key.","h":"Use Bob’s open padlock."},
+    {"q":"A digital signature is made with …","o":["the sender’s public key","the sender’s private key","the receiver’s public key","a shared key"],"a":1,"e":"Only the sender has their private key, so only they could have signed.","h":"Something only the sender has."},
+    {"q":"A hash such as SHA-256 is mainly used to protect …","o":["Availability","Integrity","Speed","Routing"],"a":1,"e":"Any change to the data changes the hash, revealing tampering.","h":"Fingerprint."},
+    {"q":"Which device detects attacks and also blocks them?","o":["IDS","IPS","Hub","Switch"],"a":1,"e":"IPS = prevention (blocks); IDS = detection (alarm only).","h":"P = prevention."},
+    {"q":"Which malware spreads across a network by itself?","o":["Virus","Worm","Trojan","Phishing"],"a":1,"e":"A worm copies itself to other computers without needing a user to open a file.","h":"No help needed."},
+    {"q":"What happens to traffic that matches no line of an ACL?","o":["It is allowed","It is denied","It is logged only","It goes to the default route"],"a":1,"e":"Every ACL ends with an invisible ‘deny everything else’.","h":"Implicit …"},
+    {"q":"A standard ACL can filter traffic by …","o":["the sender’s IP address only","the receiver’s IP only","port numbers","protocol"],"a":0,"e":"Standard ACLs (1–99) look only at the source address; extended ACLs can check more.","h":"The simplest kind."},
+    {"q":"Which is the newest Wi-Fi security standard?","o":["WEP","WPA","WPA2","WPA3"],"a":3,"e":"WPA3 is the latest; WEP is old and broken.","h":"Highest number."}
   ]</script></div>
 </section>
 
@@ -524,16 +624,16 @@
   <header>
     <div class="kicker">Practice</div>
     <h2 class="title">Timed mock test</h2>
-    <p class="lede">A random paper from every chapter, one minute per question, with a per-topic score.</p>
+    <p class="lede">A random test made from all the chapters, one minute per question, with your score for each topic.</p>
   </header>
-  <p>Aim for <b>80% or more</b>. After each attempt, re-read the “Must remember” boxes of your weakest chapters.</p>
-  <div class="callout paper"><div class="ct">🎯 Exam-day strategy</div>
+  <p>Take a mock test when you finish the book, and again a day or two before the exam. Aim for <b>80% or more</b>. Afterwards, re-read the green “Must remember” boxes of the chapters where you scored lowest.</p>
+  <div class="callout paper"><div class="ct">🎯 Tips for the exam day</div>
     <ul>
-      <li>Check for <b>negative marking</b>; if it exists, skip questions where you cannot rule out at least two options.</li>
-      <li>First pass: everything you know instantly. Second pass: subnetting and formula questions.</li>
-      <li>Write the mask row <code>128 192 224 240 248 252 254 255</code> on your rough sheet first.</li>
-      <li>Watch for NOT / EXCEPT in the question.</li>
-      <li>Interview: be ready to explain the OSI model, subnet a /24, describe what happens when you open a website, and say why you want CCNA and can commit to 4 months plus Japanese classes.</li>
+      <li>Check whether wrong answers lose marks (<b>negative marking</b>). If they do, skip questions where you can’t rule out at least two options.</li>
+      <li>First answer everything you know at once; come back to calculations (like subnetting) afterwards.</li>
+      <li>Before starting, write the mask row <code>128 192 224 240 248 252 254 255</code> on your rough paper.</li>
+      <li>Read carefully: words like NOT or EXCEPT flip the question.</li>
+      <li>For the interview, be ready to explain the OSI layers, do a simple subnetting example, describe what happens when you open a website, and say why you want to learn networking and can attend the 4-month course with Japanese classes.</li>
     </ul>
   </div>
   <div class="widget" data-widget="mockExam"></div>
@@ -544,41 +644,83 @@
   <header>
     <div class="kicker">Back matter</div>
     <h2 class="title">Cheat sheet: the night before</h2>
+    <p class="lede">The whole book on one page.</p>
   </header>
   <div class="table-wrap"><table class="data">
     <tr><th>Topic</th><th>Remember</th></tr>
-    <tr><td>Devices</td><td>Hub L1 (one collision domain), switch L2 (per-port collision domains), router L3 (splits broadcast domains)</td></tr>
-    <tr><td>OSI</td><td>Application, Presentation, Session, Transport (segment), Network (packet), Data link (frame), Physical (bits)</td></tr>
-    <tr><td>Address sizes</td><td>MAC 48, IPv4 32, IPv6 128, port 16 bits</td></tr>
-    <tr><td>Cables</td><td>Straight = unlike devices; crossover = like devices (and PC–router); rollover = console; UTP 100 m</td></tr>
-    <tr><td>Formulas</td><td>Mesh \(n(n-1)/2\); Nyquist \(2B\log_2L\); Shannon \(B\log_2(1+\text{SNR})\); Hamming detect \(s+1\), correct \(2t+1\)</td></tr>
-    <tr><td>Ethernet</td><td>Frame 64–1518 B, MTU 1500, FCS CRC-32; CSMA/CD wired, CSMA/CA wireless</td></tr>
-    <tr><td>Switching</td><td>Learn source MAC, forward on destination, flood unknown/broadcast; VLAN = broadcast domain; 802.1Q; STP prevents loops, priority 32768</td></tr>
-    <tr><td>Classes</td><td>A 1–126 /8; B 128–191 /16; C 192–223 /24; D 224–239 multicast; E 240–255</td></tr>
-    <tr><td>Special</td><td>Private 10/8, 172.16/12, 192.168/16; loopback 127/8; APIPA 169.254/16</td></tr>
-    <tr><td>Subnetting</td><td>Mask row 128 192 224 240 248 252 254 255; block = 256 − mask; hosts \(2^h-2\); subnets \(2^s\); /30 = 2 hosts</td></tr>
-    <tr><td>Routing</td><td>Longest prefix → AD → metric; AD connected 0, static 1, EIGRP 90, OSPF 110, RIP 120; RIP max 15 hops; OSPF area 0; BGP between ASes</td></tr>
-    <tr><td>IPv6</td><td>:: once; link-local FE80::/10; global 2000::/3; multicast FF00::/8; ::1 loopback; no broadcast</td></tr>
-    <tr><td>Ports</td><td>FTP 20/21, SSH 22, Telnet 23, SMTP 25, DNS 53, DHCP 67/68, TFTP 69, HTTP 80, POP3 110, NTP 123, IMAP 143, SNMP 161, BGP 179, HTTPS 443</td></tr>
-    <tr><td>Services</td><td>DNS A/AAAA/CNAME/MX/NS/PTR; DHCP DORA; ARP request broadcast; ping ICMP 8/0; traceroute uses TTL; PAT = NAT overload</td></tr>
-    <tr><td>Security</td><td>CIA; AES symmetric, RSA asymmetric, SHA hash; encrypt with receiver’s public key, sign with own private key; standard ACL 1–99 near destination, extended 100–199 near source, implicit deny; WPA2 AES, WPA3 SAE</td></tr>
+    <tr><td>Devices</td><td>Hub = repeats to everyone (layer 1). Switch = delivers inside a network by MAC (layer 2). Router = connects networks by IP (layer 3).</td></tr>
+    <tr><td>Domains</td><td>Switch splits collision domains; router splits broadcast domains.</td></tr>
+    <tr><td>OSI layers</td><td>7 Application, 6 Presentation, 5 Session, 4 Transport (segment), 3 Network (packet), 2 Data link (frame), 1 Physical (bits).</td></tr>
+    <tr><td>Addresses</td><td>MAC 48 bits (layer 2), IPv4 32 bits, IPv6 128 bits (layer 3), port 16 bits (layer 4).</td></tr>
+    <tr><td>Cables</td><td>Straight = different devices; crossover = same devices (and PC–router); rollover = console. UTP max 100 m. Fibre = light, no interference.</td></tr>
+    <tr><td>Formulas</td><td>Mesh cables \(n(n-1)/2\). Nyquist \(2B\log_2L\) (no noise). Shannon \(B\log_2(1+\text{SNR})\) (with noise).</td></tr>
+    <tr><td>Ethernet</td><td>Frame 64–1518 bytes; MTU 1500. Switch learns source MAC, forwards by destination MAC, floods unknown. CSMA/CD wired, CSMA/CA Wi-Fi.</td></tr>
+    <tr><td>VLAN / STP</td><td>VLAN = separate broadcast domain; trunk tag 802.1Q; VLANs talk via a router. STP stops loops; root = lowest bridge ID; priority 32768.</td></tr>
+    <tr><td>IP classes</td><td>A 1–126 (/8), B 128–191 (/16), C 192–223 (/24), D 224–239 multicast, E 240–255.</td></tr>
+    <tr><td>Special IPs</td><td>Private 10.x, 172.16–31.x, 192.168.x. Loopback 127.0.0.1. APIPA 169.254.x (DHCP failed).</td></tr>
+    <tr><td>Subnetting</td><td>Mask row 128 192 224 240 248 252 254 255. Block = 256 − mask number. Hosts \(2^h - 2\). Subnets \(2^s\). /30 = 2 hosts.</td></tr>
+    <tr><td>Routing</td><td>Longest match wins, then lowest AD. AD: connected 0, static 1, EIGRP 90, OSPF 110, RIP 120. Default route 0.0.0.0/0.</td></tr>
+    <tr><td>IPv6</td><td>128 bits; :: only once; FE80 = link-local; ::1 = loopback; no broadcast.</td></tr>
+    <tr><td>TCP / UDP</td><td>TCP reliable, SYN → SYN-ACK → ACK. UDP fast, 8-byte header.</td></tr>
+    <tr><td>Ports</td><td>FTP 20/21, SSH 22, Telnet 23, SMTP 25, DNS 53, DHCP 67/68, TFTP 69, HTTP 80, POP3 110, NTP 123, IMAP 143, SNMP 161, HTTPS 443.</td></tr>
+    <tr><td>Services</td><td>DNS name → IP (A, AAAA, CNAME, MX). DHCP = DORA. ARP IP → MAC (broadcast). ping = ICMP. PAT = many devices share one public IP.</td></tr>
+    <tr><td>Security</td><td>CIA. AES = one key; RSA = public/private. Secret to Bob → Bob’s public key; signature → own private key. Hash = integrity. IDS alerts, IPS blocks. ACL: first match, implicit deny; standard 1–99, extended 100–199.</td></tr>
   </table></div>
+</section>
+
+<section class="chapter" id="ch-glossary" data-title="Word list" data-part="Back matter" data-nonum>
+  <header>
+    <div class="kicker">Back matter</div>
+    <h2 class="title">Word list</h2>
+    <p class="lede">Every important term in one sentence.</p>
+  </header>
+  <dl class="glossary">
+    <dt>Bandwidth</dt><dd>How much data a link can carry per second (or the range of frequencies it can carry).</dd>
+    <dt>Bit / byte</dt><dd>A bit is a single 0 or 1; a byte is 8 bits.</dd>
+    <dt>Broadcast</dt><dd>A message sent to every device on the local network.</dd>
+    <dt>Broadcast domain</dt><dd>The group of devices that receive each other’s broadcasts; routers separate them.</dd>
+    <dt>Collision domain</dt><dd>The group of devices whose signals can collide; each switch port is its own.</dd>
+    <dt>Default gateway</dt><dd>The router a computer sends data to when the destination is outside its own network.</dd>
+    <dt>DHCP</dt><dd>A service that gives devices their IP settings automatically.</dd>
+    <dt>DNS</dt><dd>The “phone book” that turns names like vu.edu.bd into IP addresses.</dd>
+    <dt>Encapsulation</dt><dd>Each layer wrapping the data with its own header before passing it down.</dd>
+    <dt>Ethernet</dt><dd>The standard technology for wired local networks.</dd>
+    <dt>Firewall</dt><dd>A device or program that allows or blocks traffic based on rules.</dd>
+    <dt>Frame</dt><dd>The unit of data at the data link layer (layer 2).</dd>
+    <dt>Host</dt><dd>Any device with an IP address, such as a PC, phone or printer.</dd>
+    <dt>IP address</dt><dd>The address of a device on a network (IPv4: 32 bits; IPv6: 128 bits).</dd>
+    <dt>LAN / WAN</dt><dd>A local network (home, office) / a wide network covering a large area.</dd>
+    <dt>MAC address</dt><dd>The fixed 48-bit hardware ID of a network card.</dd>
+    <dt>NAT</dt><dd>Swapping private addresses for a public one at the router.</dd>
+    <dt>Packet</dt><dd>The unit of data at the network layer (layer 3).</dd>
+    <dt>Port number</dt><dd>A number that says which program on a device the data is for.</dd>
+    <dt>Protocol</dt><dd>An agreed set of rules for communicating.</dd>
+    <dt>Router</dt><dd>A device that connects networks and chooses the path between them.</dd>
+    <dt>Routing table</dt><dd>A router’s list of known networks and where to send data for each.</dd>
+    <dt>Segment</dt><dd>The unit of data at the transport layer (layer 4).</dd>
+    <dt>Subnet / subnet mask</dt><dd>A smaller network made by splitting a bigger one / the number that shows which part of an IP address is the network.</dd>
+    <dt>Switch</dt><dd>A device that connects devices within one network and delivers frames by MAC address.</dd>
+    <dt>TCP / UDP</dt><dd>Reliable, connection-based delivery / fast delivery without guarantees.</dd>
+    <dt>Topology</dt><dd>The shape in which devices are connected (star, mesh, bus, ring).</dd>
+    <dt>TTL</dt><dd>A counter in each packet that drops by 1 at every router; at 0 the packet is thrown away.</dd>
+    <dt>VLAN</dt><dd>A separate group (network) created inside one switch.</dd>
+  </dl>
 </section>
 
 <section class="chapter" id="ch-refs" data-title="Sources" data-part="Back matter" data-nonum>
   <header>
     <div class="kicker">Back matter</div>
-    <h2 class="title">Sources</h2>
+    <h2 class="title">Sources and next steps</h2>
   </header>
   <ul>
-    <li><b>Programme facts</b>: <a href="https://courses.vu.edu.bd/">VU SICIP</a>, <a href="https://courses.vu.edu.bd/notices/1">admission announcement</a>, <a href="https://courses.vu.edu.bd/courses/network-administration">Network Administration course page</a> (retrieved 29 November 2026).</li>
-    <li><b>Topic basis</b>: Cisco CCNA 200-301 exam topics; B. A. Forouzan, <i>Data Communications and Networking</i>.</li>
-    <li><b>Free practice</b>: Cisco Networking Academy “Introduction to Networks” and Cisco Packet Tracer.</li>
+    <li><b>About the programme</b>: <a href="https://courses.vu.edu.bd/">VU SICIP</a>, the <a href="https://courses.vu.edu.bd/notices/1">admission announcement</a> and the <a href="https://courses.vu.edu.bd/courses/network-administration">Network Administration course page</a> (read on 29 November 2026).</li>
+    <li><b>Topics based on</b>: the Cisco CCNA 200-301 exam topics and B. A. Forouzan, <i>Data Communications and Networking</i>.</li>
+    <li><b>Want more practice for free?</b> Cisco Networking Academy’s “Introduction to Networks” course and the free Cisco Packet Tracer simulator.</li>
   </ul>
-  <p class="small">All questions were written for this book; no real VU-SICIP paper has been published. The topic focus is an informed estimate.</p>
+  <p class="small">All questions were written for this book; no real VU-SICIP question paper has been published. The choice of topics is a careful estimate.</p>
 </section>
 
-<footer class="book-foot">VU-SICIP Admission Test Prep Interactive Web Book — an independent study aid, not an official publication of Varendra University or SICIP. All widgets run locally in your browser. <a href="../">Browse all lessons →</a></footer>
+<footer class="book-foot">VU-SICIP Admission Test Prep Interactive Web Book — an independent study aid, not an official publication of Varendra University or SICIP. <a href="VU-SICIP-Admission-Prep.pdf" download>Download the PDF version</a> · <a href="../">Browse all lessons →</a></footer>
 
 </main>
 </div>
