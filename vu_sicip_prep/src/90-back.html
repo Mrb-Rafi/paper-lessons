@@ -1,0 +1,130 @@
+
+<!-- ============================================================ BACK MATTER -->
+<section class="chapter" id="ch-cheatsheet" data-title="Cheat sheet" data-part="Back matter" data-nonum>
+  <header>
+    <div class="kicker">Back matter</div>
+    <h2 class="title">Cheat sheet: the night before</h2>
+    <p class="lede">Every formula, number and table the MCQs like to test, on one page.</p>
+  </header>
+  <h3>Formulas</h3>
+  <div class="table-wrap"><table class="data">
+    <tr><th>What</th><th>Formula</th><th>Chapter</th></tr>
+    <tr><td>Mesh links / ports</td><td>\(n(n-1)/2\) links, \(n-1\) ports each</td><td><a href="#ch-intro">1</a></td></tr>
+    <tr><td>Frequency, wavelength</td><td>\(f = 1/T\), \(\lambda = c/f\)</td><td><a href="#ch-signals">3</a></td></tr>
+    <tr><td>Decibel</td><td>\(10\log_{10}(P_2/P_1)\); half power = −3 dB</td><td><a href="#ch-signals">3</a></td></tr>
+    <tr><td>Nyquist (noiseless)</td><td>\(2B\log_2 L\)</td><td><a href="#ch-signals">3</a></td></tr>
+    <tr><td>Shannon (noisy)</td><td>\(B\log_2(1+\text{SNR})\), \(\text{SNR}_{dB} = 10\log_{10}\text{SNR}\)</td><td><a href="#ch-signals">3</a></td></tr>
+    <tr><td>Delays</td><td>prop = distance/speed; trans = size/bandwidth</td><td><a href="#ch-signals">3</a></td></tr>
+    <tr><td>Baud</td><td>\(S = c\,N/r\)</td><td><a href="#ch-coding">4</a></td></tr>
+    <tr><td>PCM sampling</td><td>\(\ge 2 f_{\max}\); voice 8000 × 8 = 64 kbps</td><td><a href="#ch-coding">4</a></td></tr>
+    <tr><td>Hamming distance</td><td>detect \(s\): \(d_{\min}=s+1\); correct \(t\): \(2t+1\); \(2^r \ge m+r+1\)</td><td><a href="#ch-error">6</a></td></tr>
+    <tr><td>ALOHA</td><td>pure \(Ge^{-2G}\) max 18.4% at G = ½; slotted \(Ge^{-G}\) max 36.8% at G = 1</td><td><a href="#ch-mac">7</a></td></tr>
+    <tr><td>CSMA/CD</td><td>\(T_{fr} \ge 2T_p\) → 64-byte minimum frame</td><td><a href="#ch-mac">7</a></td></tr>
+    <tr><td>Subnetting</td><td>subnets \(2^s\); hosts \(2^h-2\); block = 256 − mask octet</td><td><a href="#ch-subnet">10</a></td></tr>
+    <tr><td>Go-Back-N / Selective Repeat</td><td>window ≤ \(2^m-1\) / ≤ \(2^{m-1}\)</td><td><a href="#ch-transport">14</a></td></tr>
+  </table></div>
+  <h3>Numbers to memorise</h3>
+  <div class="table-wrap"><table class="data">
+    <tr><th>Topic</th><th>Values</th></tr>
+    <tr><td>OSI (top → bottom)</td><td>Application, Presentation, Session, Transport (segment), Network (packet), Data link (frame), Physical (bits)</td></tr>
+    <tr><td>Address sizes</td><td>MAC 48, IPv4 32, IPv6 128, port 16 bits</td></tr>
+    <tr><td>Classes</td><td>A 1–126 /8; B 128–191 /16; C 192–223 /24; D 224–239; E 240–255</td></tr>
+    <tr><td>Private / special</td><td>10/8, 172.16/12, 192.168/16; loopback 127/8; APIPA 169.254/16</td></tr>
+    <tr><td>Mask row</td><td>128 192 224 240 248 252 254 255</td></tr>
+    <tr><td>IPv6</td><td>global 2000::/3, link-local FE80::/10, ULA FC00::/7, multicast FF00::/8, loopback ::1; no broadcast</td></tr>
+    <tr><td>Ethernet</td><td>frame 64–1518 B, MTU 1500, FCS CRC-32, UTP 100 m</td></tr>
+    <tr><td>AD</td><td>connected 0, static 1, eBGP 20, EIGRP 90, OSPF 110, IS-IS 115, RIP 120, ext. EIGRP 170, iBGP 200</td></tr>
+    <tr><td>RIP / OSPF</td><td>RIP max 15 hops, 30 s updates; OSPF cost, Dijkstra, area 0, 224.0.0.5/6</td></tr>
+    <tr><td>STP</td><td>priority 32768; blocking → listening → learning → forwarding; 802.1D / RSTP 802.1w</td></tr>
+    <tr><td>Ports</td><td>FTP 20/21, SSH 22, Telnet 23, SMTP 25, DNS 53, DHCP 67/68, TFTP 69, HTTP 80, POP3 110, NTP 123, IMAP 143, SNMP 161/162, BGP 179, HTTPS 443, Syslog 514, RDP 3389</td></tr>
+    <tr><td>Protocol numbers</td><td>ICMP 1, TCP 6, UDP 17, OSPF 89</td></tr>
+    <tr><td>ICMP</td><td>echo request 8, echo reply 0, unreachable 3, time exceeded 11</td></tr>
+    <tr><td>ACLs</td><td>standard 1–99 (near destination), extended 100–199 (near source), implicit deny</td></tr>
+    <tr><td>Wi-Fi</td><td>2.4 GHz channels 1, 6, 11; WPA2 AES; WPA3 SAE; CSMA/CA</td></tr>
+    <tr><td>Standards</td><td>802.3 Ethernet, 802.11 Wi-Fi, 802.1Q VLAN tag, 802.1D STP, 802.1w RSTP, 802.3ad LACP, 802.1X port auth, 802.15 Bluetooth</td></tr>
+    <tr><td>Lines</td><td>T-1 1.544 Mbps (24 ch), E-1 2.048 Mbps (32 ch)</td></tr>
+  </table></div>
+</section>
+
+<section class="chapter" id="ch-glossary" data-title="Glossary" data-part="Back matter" data-nonum>
+  <header>
+    <div class="kicker">Back matter</div>
+    <h2 class="title">Glossary</h2>
+  </header>
+  <dl class="glossary">
+    <dt>Administrative distance</dt><dd>Trust rating of a route source; lower wins when two sources offer the same prefix.</dd>
+    <dt>ALOHA</dt><dd>Random-access protocol: send at will, retry after a random back-off; slotted ALOHA sends only at slot starts.</dd>
+    <dt>APIPA</dt><dd>Self-assigned 169.254.x.x address used when DHCP fails.</dd>
+    <dt>ARP</dt><dd>Finds the MAC address for a local IPv4 address (request broadcast, reply unicast).</dd>
+    <dt>Autonomous system</dt><dd>A network under one administration and routing policy; BGP routes between them.</dd>
+    <dt>Bandwidth</dt><dd>Range of frequencies a channel passes (Hz), or its data capacity (bps).</dd>
+    <dt>Baud</dt><dd>Signal elements per second.</dd>
+    <dt>Broadcast domain</dt><dd>Set of devices that receive each other’s broadcasts; bounded by routers (and VLANs).</dd>
+    <dt>Burst error</dt><dd>Two or more corrupted bits in a data unit.</dd>
+    <dt>CIA triad</dt><dd>Confidentiality, integrity, availability.</dd>
+    <dt>CIDR</dt><dd>Classless addressing written as address/prefix length.</dd>
+    <dt>Collision domain</dt><dd>Segment where simultaneous transmissions collide; each switch port is its own.</dd>
+    <dt>CRC</dt><dd>Cyclic redundancy check: modulo-2 division remainder used to detect errors.</dd>
+    <dt>CSMA/CA, CSMA/CD</dt><dd>Carrier sense with collision avoidance (wireless) or detection (classic Ethernet).</dd>
+    <dt>DHCP</dt><dd>Assigns IP settings automatically (Discover, Offer, Request, Acknowledge).</dd>
+    <dt>DNS</dt><dd>Distributed hierarchical system mapping names to addresses.</dd>
+    <dt>Encapsulation</dt><dd>Each layer adding its header (and trailer) to the data from the layer above.</dd>
+    <dt>Firewall</dt><dd>Device or software that filters traffic according to rules.</dd>
+    <dt>Hamming distance</dt><dd>Number of bit positions in which two words differ.</dd>
+    <dt>ICMP</dt><dd>Error-reporting and diagnostic protocol of IP (ping, traceroute).</dd>
+    <dt>IDS / IPS</dt><dd>Intrusion detection (alerts) / prevention (blocks inline) system.</dd>
+    <dt>Line coding</dt><dd>Converting bits into a digital signal (NRZ, Manchester, AMI…).</dd>
+    <dt>Link-state protocol</dt><dd>Routing protocol in which routers flood link information and run SPF (OSPF, IS-IS).</dd>
+    <dt>Longest prefix match</dt><dd>Rule that the most specific matching route is used.</dd>
+    <dt>MAC address</dt><dd>48-bit hardware address of a network interface.</dd>
+    <dt>MTU</dt><dd>Largest payload a link can carry in one frame (1500 bytes for Ethernet).</dd>
+    <dt>Multiplexing</dt><dd>Sharing one link among several signals (FDM, WDM, TDM).</dd>
+    <dt>NAT / PAT</dt><dd>Translating private to public addresses; PAT shares one public address using ports.</dd>
+    <dt>Nyquist / Shannon</dt><dd>Maximum bit rate of a noiseless channel / capacity of a noisy channel.</dd>
+    <dt>OSI model</dt><dd>ISO’s seven-layer reference model of network communication.</dd>
+    <dt>Port number</dt><dd>16-bit identifier of a process/application at the transport layer.</dd>
+    <dt>Protocol</dt><dd>Agreed rules (syntax, semantics, timing) for communication.</dd>
+    <dt>Router</dt><dd>Layer-3 device that forwards packets between networks.</dd>
+    <dt>SDN</dt><dd>Software-defined networking: control plane centralised in a controller.</dd>
+    <dt>Socket</dt><dd>IP address plus port number.</dd>
+    <dt>STP</dt><dd>Spanning Tree Protocol: blocks redundant switch links to prevent loops.</dd>
+    <dt>Subnet mask</dt><dd>32-bit value with 1s over the network part of an address.</dd>
+    <dt>Switch</dt><dd>Layer-2 device that forwards frames by MAC address.</dd>
+    <dt>TCP / UDP</dt><dd>Reliable connection-oriented / fast connectionless transport protocols.</dd>
+    <dt>Three-way handshake</dt><dd>SYN, SYN-ACK, ACK: how TCP opens a connection.</dd>
+    <dt>Topology</dt><dd>Layout of a network’s links (mesh, star, bus, ring, hybrid).</dd>
+    <dt>TTL</dt><dd>IPv4 hop counter; packet discarded when it reaches 0.</dd>
+    <dt>VLAN</dt><dd>Logical LAN on a switch; a separate broadcast domain.</dd>
+    <dt>VLSM</dt><dd>Using different subnet mask lengths within one network.</dd>
+    <dt>VPN</dt><dd>Encrypted tunnel across a public network (IPsec, SSL/TLS).</dd>
+    <dt>Wildcard mask</dt><dd>Inverse mask used by ACLs and OSPF (0 = match, 1 = ignore).</dd>
+  </dl>
+</section>
+
+<section class="chapter" id="ch-refs" data-title="Sources and further reading" data-part="Back matter" data-nonum>
+  <header>
+    <div class="kicker">Back matter</div>
+    <h2 class="title">Sources and further reading</h2>
+  </header>
+  <ul>
+    <li><b>Programme facts</b>: <a href="https://courses.vu.edu.bd/">VU SICIP – Future Skills Training</a>; <a href="https://courses.vu.edu.bd/notices/1">VU-SICIP Admission Announcement 2026</a>; <a href="https://courses.vu.edu.bd/courses/network-administration">Network Administration course page</a>; <a href="https://www.sicip.gov.bd/">SICIP</a>. Retrieved 29 November 2026.</li>
+    <li><b>Comparable test pattern</b>: <a href="https://iict.buet.ac.bd/?page_id=169">BUET IICT Postgraduate Diploma admission</a> (60 MCQs: computer fundamentals, IQ, English).</li>
+    <li><b>Exam blueprint</b>: Cisco, <i>CCNA 200-301 Exam Topics</i> (network fundamentals, network access, IP connectivity, IP services, security fundamentals, automation and programmability), <a href="https://learningnetwork.cisco.com/s/ccna-exam-topics">learningnetwork.cisco.com</a>.</li>
+    <li><b>Textbook</b>: Behrouz A. Forouzan, <i>Data Communications and Networking</i> (McGraw-Hill), chapters on network models, signals, digital transmission, media, error detection, multiple access, network layer, transport layer and application layer.</li>
+    <li><b>Further practice</b>: Cisco Networking Academy (NetAcad) “Introduction to Networks”, Cisco Packet Tracer (free) for the IOS commands, and the RFCs: 791 (IPv4), 1918 (private addresses), 8200 (IPv6), 9293 (TCP), 768 (UDP), 1034/1035 (DNS), 2131 (DHCP).</li>
+  </ul>
+  <p class="small">All questions in this book were written for it; none are taken from a real VU-SICIP paper (none has been published). The weighting in “About the test” is an estimate. Numbers and defaults follow the standard textbook and Cisco IOS behaviour; where sources disagree (e.g. Manchester polarity), the book says so.</p>
+</section>
+
+<footer class="book-foot">VU-SICIP Admission Test Prep Interactive Web Book — an independent study aid, not an official publication of Varendra University or SICIP. All widgets run locally in your browser. <a href="../">Browse all lessons →</a></footer>
+
+</main>
+</div>
+
+<script src="assets/js/core.js"></script>
+<script src="assets/js/widgets-net.js"></script>
+<script src="assets/js/widgets-ip.js"></script>
+<script src="assets/js/widgets-practice.js"></script>
+<script src="assets/js/print.js"></script>
+</body>
+</html>

@@ -4,3 +4,4 @@ __pycache__/
 _src/
 _work/
 __shot_*.html
+!vu_sicip_prep/VU-SICIP-Admission-Prep.pdf

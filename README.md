@@ -4,6 +4,7 @@ Interactive web books that teach research papers from zero: short chapters, a wi
 
 | Lesson | Folder | Paper |
 |---|---|---|
+| VU-SICIP Admission Test Prep | [`vu_sicip_prep/`](vu_sicip_prep/) | Exam preparation (not a paper): Network Administration / CCNA-track MCQ admission test of the VU-SICIP training; book and PDF built from one source with `build.py` |
 | AlphaFold | [`alphafold_lessons/`](alphafold_lessons/) | Jumper et al., *Highly accurate protein structure prediction with AlphaFold*, Nature 2021 |
 | Next-Concept Modeling | [`ncm_lessons/`](ncm_lessons/) | Kumbong, Khare et al., *Next-Concept Modeling*, arXiv:2610.14162, 2026 |
 | **Modern AI in 49 Papers** (collection) | [`ai49_collection/`](ai49_collection/) | 49 landmark papers, 2013–2026, ordered from easiest to hardest, one web book each; built lesson by lesson (see [`ai49_collection/STANDARD.md`](ai49_collection/STANDARD.md)) |

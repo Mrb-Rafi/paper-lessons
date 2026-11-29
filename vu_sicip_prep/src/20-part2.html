@@ -1,0 +1,173 @@
+
+<!-- ============================================================ PART II -->
+<section class="chapter" id="ch-error" data-title="Error detection and correction" data-part="Part II · Data link and LANs">
+  <header>
+    <div class="kicker">Data link and LANs</div>
+    <h2 class="title">Error detection and correction</h2>
+    <p class="lede">Add a few redundant bits so the receiver can tell (or even fix) when bits were flipped in transit.</p>
+  </header>
+  <h3>Types of error</h3>
+  <p>A <strong>single-bit error</strong> changes one bit of a data unit. A <strong>burst error</strong> changes two or more bits; its <b>length</b> is measured from the first corrupted bit to the last (bits in between may be fine). Burst errors are more common, because noise usually lasts longer than one bit time. Example: a 1/100 s noise burst on a 1 kbps link corrupts 10 bits; on 1 Mbps, 10,000 bits.</p>
+  <p>All schemes add <strong>redundancy</strong>. <strong>Detection</strong> only asks “is there an error?” (then retransmit: <b>backward error correction, ARQ</b>). <strong>Correction</strong> must find the exact bits (<b>forward error correction, FEC</b>).</p>
+  <h3>Block coding and Hamming distance</h3>
+  <p>A <strong>dataword</strong> of \(k\) bits becomes a <strong>codeword</strong> of \(n = k + r\) bits. The <strong>Hamming distance</strong> \(d(x,y)\) between two words is the number of differing bits (count the 1s in \(x \oplus y\)). The <strong>minimum Hamming distance</strong> \(d_{\min}\) is the smallest distance between any two valid codewords.</p>
+  <div class="callout math"><div class="ct">∑ Formulas · Hamming distance</div>
+    \[ \text{detect up to } s \text{ errors: } d_{\min} = s + 1 \qquad \text{correct up to } t \text{ errors: } d_{\min} = 2t + 1 \]
+    <p>Example: \(d(10101, 11110)\): \(10101 \oplus 11110 = 01011\) → 3. A code with \(d_{\min}=4\) detects up to 3 errors and corrects 1 (\(2t+1 \le 4 → t=1\)).</p>
+    <p><b>Hamming code</b> redundant bits \(r\) for \(m\) data bits must satisfy \(2^r \ge m + r + 1\). For \(m = 4\): \(r = 3\) (Hamming(7,4), \(d_{\min}=3\), corrects 1 bit). For \(m = 7\): \(r = 4\). Parity bits sit at positions 1, 2, 4, 8, …</p>
+  </div>
+  <div class="widget" data-widget="hammingDemo"></div>
+  <h3>Parity check</h3>
+  <p>A <strong>simple parity check</strong> adds one bit to make the number of 1s even (<b>even parity</b>) or odd. It is a code with \(d_{\min} = 2\): it detects <b>any odd number</b> of errors but misses an even number. <strong>Two-dimensional parity</strong> arranges data in a table with a parity bit per row and per column; it detects all 1-, 2- and 3-bit errors and can correct a single-bit error, but some 4-bit patterns slip through.</p>
+  <h3>Cyclic redundancy check (CRC)</h3>
+  <p>CRC treats bits as a polynomial and divides using modulo-2 arithmetic (XOR, no carries). With a generator (divisor) of \(r+1\) bits: append \(r\) zeros to the data, divide, and the <b>remainder</b> (\(r\) bits) is the CRC appended to the data. The receiver divides the whole codeword; <b>remainder 0 = no error detected</b>. Ethernet uses CRC-32 in its FCS field.</p>
+  <div class="widget" data-widget="crcDemo"></div>
+  <div class="callout paper"><div class="ct">🎯 Exam tip · CRC properties</div><p>A generator with at least two terms detects all single-bit errors; one with a factor \((x+1)\) detects all odd numbers of errors; an \(r\)-bit CRC detects <b>all burst errors of length ≤ r</b>. Polynomial ↔ bits: \(x^3 + x + 1\) = <code>1011</code>. The degree of the generator = number of CRC bits.</p></div>
+  <h3>Checksum</h3>
+  <p>The <strong>Internet checksum</strong> (IP, TCP, UDP headers) adds the data as 16-bit words in <b>one’s complement arithmetic</b> (wrap any carry back into the sum), then takes the complement. The receiver adds everything including the checksum: result all 1s (complement = 0) → accept.</p>
+  <div class="callout math"><div class="ct">∑ Worked example (4-bit words)</div><p>Send 7, 11, 12, 0, 6. Sum = 36 = <code>10 0100</code>. Wrap the carry: <code>0100</code> + <code>10</code> = 6. Checksum = complement of 6 in 4 bits = 15 − 6 = <b>9</b>. Receiver: 7+11+12+0+6+9 = 45 → wrapped = 15 = <code>1111</code> → complement 0 → OK.</p></div>
+  <div class="callout recap"><div class="ct">✔ Must remember</div><p>Burst errors are common. Detect \(s\): \(d_{\min}=s+1\); correct \(t\): \(d_{\min}=2t+1\). Hamming: \(2^r \ge m+r+1\). Simple parity detects odd numbers of errors. CRC: modulo-2 division, append \(r\) zeros, remainder 0 = OK; detects bursts ≤ \(r\). Checksum: one’s complement sum, then complement.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q":"Hamming distance between 10101 and 11110?","o":["1","2","3","4"],"a":2,"e":"XOR = 01011 → three 1s.","h":"XOR, then count 1s."},
+    {"q":"To <b>correct</b> up to 2 errors, the minimum Hamming distance must be …","o":["3","4","5","6"],"a":2,"e":"\\(d_{\\min} = 2t+1 = 5\\).","h":"\\(2t+1\\)."},
+    {"q":"To <b>detect</b> up to 3 errors, the minimum Hamming distance must be …","o":["3","4","6","7"],"a":1,"e":"\\(d_{\\min} = s+1 = 4\\).","h":"\\(s+1\\)."},
+    {"q":"A simple even-parity check can detect …","o":["all errors","any odd number of bit errors","any even number of bit errors","only burst errors"],"a":1,"e":"Flipping an even number of bits keeps the parity unchanged, so only odd numbers are detected.","h":"Two flips cancel."},
+    {"q":"Data 1001, generator 1011. The CRC remainder is …","o":["110","011","101","000"],"a":0,"e":"Divide 1001000 by 1011 with XOR → remainder 110; codeword 1001110.","h":"Append 3 zeros, then XOR-divide."},
+    {"q":"How many redundancy bits does a Hamming code need for 7 data bits?","o":["3","4","5","7"],"a":1,"e":"\\(2^r \\ge m+r+1\\): \\(r=4\\) → 16 ≥ 12 ✓ (r=3 → 8 ≥ 11 ✗).","h":"Try r = 3 and r = 4."},
+    {"q":"The generator polynomial \\(x^4 + x + 1\\) as bits is …","o":["10011","1011","11001","10101"],"a":0,"e":"Coefficients of \\(x^4..x^0\\): 1,0,0,1,1.","h":"Write a 1 for each power present, from \\(x^4\\) down."},
+    {"q":"At the receiver, a CRC remainder of zero means …","o":["an error is certain","no error detected","the frame must be discarded","a burst error occurred"],"a":1,"e":"Zero syndrome → accept (very rare undetected errors are possible).","h":"Syndrome."},
+    {"q":"Which error detection method do IP, TCP and UDP headers use?","o":["CRC-32","Checksum","Hamming code","2-D parity"],"a":1,"e":"The 16-bit Internet checksum (one’s complement). Ethernet’s FCS uses CRC-32.","h":"One’s complement."},
+    {"q":"Which statement about burst errors is true?","o":["They affect exactly one bit","They are rarer than single-bit errors","Their length counts from the first to the last corrupted bit","They cannot be detected by CRC"],"a":2,"e":"Burst length spans first to last corrupted bit, even if some bits between are correct.","h":"Definition of length."},
+    {"q":"Retransmitting a frame after an error is detected is called …","o":["Forward error correction","Automatic repeat request (ARQ)","Hamming correction","Scrambling"],"a":1,"e":"Detection + retransmission = ARQ (backward error correction).","h":"Repeat."},
+    {"q":"With an 8-bit CRC, which errors are always detected?","o":["All burst errors of length ≤ 8","All errors of any length","Only single-bit errors","Only even numbers of errors"],"a":0,"e":"An r-bit CRC catches every burst of length ≤ r.","h":"Relates to r."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-mac" data-title="Multiple access protocols" data-part="Part II · Data link and LANs">
+  <header>
+    <div class="kicker">Data link and LANs</div>
+    <h2 class="title">Multiple access protocols</h2>
+    <p class="lede">When many stations share one medium, a protocol decides who may send and what happens when two send at once.</p>
+  </header>
+  <p>The data link layer has two sublayers: <strong>LLC</strong> (logical link control: flow and error control) and <strong>MAC</strong> (media access control). Multiple-access protocols fall into three families:</p>
+  <div class="table-wrap"><table class="data">
+    <tr><th>Family</th><th>Protocols</th><th>Idea</th></tr>
+    <tr><td><b>Random access</b> (contention)</td><td>ALOHA, CSMA, CSMA/CD, CSMA/CA</td><td>No station controls another; collisions are possible</td></tr>
+    <tr><td><b>Controlled access</b></td><td>Reservation, polling, token passing</td><td>Stations take turns by permission</td></tr>
+    <tr><td><b>Channelization</b></td><td>FDMA, TDMA, CDMA</td><td>Split the bandwidth by frequency, time or code</td></tr>
+  </table></div>
+  <h3>ALOHA</h3>
+  <p><strong>Pure ALOHA</strong> (University of Hawaii, 1970): send whenever you have a frame; if no ACK arrives, wait a random back-off time and retry. <strong>Slotted ALOHA</strong> divides time into slots of one frame time \(T_{fr}\) and allows sending only at the start of a slot, halving the vulnerable time.</p>
+  <div class="callout math"><div class="ct">∑ Formulas · ALOHA</div>
+    <p>\(G\) = average number of frames generated per frame time; \(S\) = throughput (successful frames per frame time).</p>
+    \[ \text{Pure: } S = G e^{-2G},\ \ S_{\max} = \tfrac{1}{2e} \approx 0.184 \text{ at } G = \tfrac12, \ \ \text{vulnerable time} = 2T_{fr} \]
+    \[ \text{Slotted: } S = G e^{-G},\ \ S_{\max} = \tfrac{1}{e} \approx 0.368 \text{ at } G = 1, \ \ \text{vulnerable time} = T_{fr} \]
+    <p>Example: 200-bit frames on a 200 kbps channel → \(T_{fr}\) = 1 ms; pure ALOHA vulnerable time = 2 ms. If the system produces 1000 frames/s, \(G = 1\): pure \(S = e^{-2} \approx 0.135\) (≈ 135 frames/s survive); slotted \(S = e^{-1} \approx 0.368\) (≈ 368 frames/s).</p>
+  </div>
+  <div class="widget" data-widget="alohaDemo"></div>
+  <h3>CSMA and its variants</h3>
+  <p><strong>CSMA</strong> (carrier sense multiple access): “listen before talk”. Collisions still happen because of propagation delay; the vulnerable time is the propagation time \(T_p\). Persistence methods when the line is busy:</p>
+  <ul>
+    <li><b>1-persistent</b>: keep sensing; send immediately (probability 1) when idle. Highest collision chance (used by Ethernet).</li>
+    <li><b>Non-persistent</b>: if busy, wait a random time, then sense again. Fewer collisions, lower efficiency.</li>
+    <li><b>p-persistent</b>: for slotted channels; when idle, send with probability \(p\), otherwise wait a slot.</li>
+  </ul>
+  <p><strong>CSMA/CD</strong> (collision detection, classic wired Ethernet): keep monitoring while sending; on a collision, stop, send a <b>jam signal</b>, and back off using <b>binary exponential back-off</b> (after the \(k\)-th collision pick \(R\) in \(0 \ldots 2^k-1\) and wait \(R \times\) slot time; give up after 15 retries).</p>
+  <div class="callout math"><div class="ct">∑ Formula · minimum frame size</div>
+    <p>To detect a collision, a station must still be sending when the collision news comes back: \(T_{fr} \ge 2T_p\).</p>
+    <p>Example (classic 10 Mbps Ethernet): maximum \(T_p\) = 25.6 µs → \(T_{fr} = 51.2\) µs → \(51.2\times10^{-6}\times10^7 = 512\) bits = <b>64 bytes</b>, the minimum Ethernet frame.</p>
+  </div>
+  <p><strong>CSMA/CA</strong> (collision avoidance, wireless LANs 802.11): a wireless station cannot hear collisions, so it avoids them with <b>IFS</b> (inter-frame space), a random <b>contention window</b> and <b>acknowledgements</b>. Optional <b>RTS/CTS</b> handshake solves the <b>hidden station</b> problem. Uses <b>NAV</b> (network allocation vector) for virtual carrier sense.</p>
+  <h3>Controlled access and channelization</h3>
+  <ul>
+    <li><b>Reservation</b>: stations book slots in a reservation frame. <b>Polling</b>: a primary station asks secondaries (poll) or tells them to receive (select). <b>Token passing</b>: only the holder of the token sends (Token Ring, FDDI) — no collisions.</li>
+    <li><b>FDMA</b>: each station gets a frequency band. <b>TDMA</b>: each gets a time slot (GSM). <b>CDMA</b>: all share time and frequency, separated by orthogonal <b>chip codes</b> (Walsh codes); inner product of two different codes = 0.</li>
+  </ul>
+  <div class="callout recap"><div class="ct">✔ Must remember</div><p>Pure ALOHA 18.4% (G = 0.5, vulnerable 2T<sub>fr</sub>); slotted 36.8% (G = 1, vulnerable T<sub>fr</sub>). CSMA/CD = wired Ethernet, collision detection, \(T_{fr} \ge 2T_p\) → 64 bytes. CSMA/CA = wireless, RTS/CTS for hidden stations. Token passing = no collisions. CDMA uses orthogonal codes.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q":"Maximum throughput of pure ALOHA is about …","o":["18.4%","36.8%","50%","100%"],"a":0,"e":"\\(S_{\\max} = 1/(2e) \\approx 0.184\\) at \\(G = 1/2\\).","h":"\\(Ge^{-2G}\\)."},
+    {"q":"Maximum throughput of slotted ALOHA occurs at G = …","o":["0.5","1","2","e"],"a":1,"e":"\\(S = Ge^{-G}\\) peaks at \\(G = 1\\) with \\(S = 1/e \\approx 0.368\\).","h":"Differentiate \\(Ge^{-G}\\)."},
+    {"q":"The vulnerable time of pure ALOHA is …","o":["\\(T_{fr}\\)","\\(2T_{fr}\\)","\\(T_p\\)","\\(2T_p\\)"],"a":1,"e":"A frame collides with any frame started up to one frame time before or after it.","h":"Before and after."},
+    {"q":"Which protocol is used by classic wired Ethernet?","o":["CSMA/CA","CSMA/CD","Token passing","Slotted ALOHA"],"a":1,"e":"Classic (shared, half-duplex) Ethernet uses CSMA/CD.","h":"Collision Detection on wire."},
+    {"q":"Which protocol is used by Wi-Fi (IEEE 802.11)?","o":["CSMA/CD","CSMA/CA","Pure ALOHA","Polling only"],"a":1,"e":"Wireless stations cannot detect collisions reliably, so 802.11 avoids them: CSMA/CA.","h":"Avoidance."},
+    {"q":"RTS/CTS in wireless LANs mainly solves the …","o":["exposed terminal problem","hidden station problem","near–far problem","multipath problem"],"a":1,"e":"Stations that cannot hear each other both hear the AP’s CTS and stay silent.","h":"Stations that cannot hear each other."},
+    {"q":"In CSMA/CD the frame transmission time must be at least …","o":["\\(T_p\\)","\\(2T_p\\)","\\(T_p/2\\)","\\(4T_p\\)"],"a":1,"e":"The sender must still be transmitting when the collision signal returns (round trip).","h":"Round trip."},
+    {"q":"A 10 Mbps CSMA/CD network has a maximum propagation time of 25.6 µs. Minimum frame size?","o":["256 bits","512 bits","1024 bits","64 bits"],"a":1,"e":"\\(T_{fr} = 51.2\\) µs × 10 Mbps = 512 bits = 64 bytes.","h":"\\(2T_p \\times\\) bandwidth."},
+    {"q":"Which persistence method has the highest chance of collision?","o":["1-persistent","Non-persistent","p-persistent","None"],"a":0,"e":"All waiting stations jump in the instant the line goes idle.","h":"Sends with probability 1."},
+    {"q":"Token passing belongs to which family?","o":["Random access","Controlled access","Channelization","Contention"],"a":1,"e":"Only the token holder may send, so access is controlled.","h":"Permission-based."},
+    {"q":"In CDMA, stations are separated by …","o":["frequency bands","time slots","orthogonal codes","tokens"],"a":2,"e":"Each station multiplies its data by its own chip sequence; orthogonality lets the receiver separate them.","h":"Code division."},
+    {"q":"Pure ALOHA, 1000 frames/s, frame time 1 ms (G = 1). Expected successful frames per second?","o":["≈ 135","≈ 184","≈ 368","1000"],"a":0,"e":"\\(S = Ge^{-2G} = e^{-2} \\approx 0.135\\) → about 135 frames/s.","h":"\\(Ge^{-2G}\\) with G = 1."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-ethernet" data-title="Ethernet, switching, VLANs and STP" data-part="Part II · Data link and LANs">
+  <header>
+    <div class="kicker">Data link and LANs</div>
+    <h2 class="title">Ethernet, switching, VLANs and STP</h2>
+    <p class="lede">Ethernet frames carry MAC addresses; switches learn where those addresses live; VLANs and STP keep big switched LANs organised and loop-free.</p>
+  </header>
+  <h3>The Ethernet frame (IEEE 802.3)</h3>
+  <div class="table-wrap"><table class="data">
+    <tr><th>Preamble</th><th>SFD</th><th>Destination MAC</th><th>Source MAC</th><th>Type / Length</th><th>Data + padding</th><th>FCS (CRC-32)</th></tr>
+    <tr><td>7 bytes</td><td>1 byte</td><td>6 bytes</td><td>6 bytes</td><td>2 bytes</td><td>46–1500 bytes</td><td>4 bytes</td></tr>
+  </table></div>
+  <p>Frame size (destination to FCS): <b>minimum 64 bytes, maximum 1518 bytes</b>; the payload limit 1500 bytes is the Ethernet <strong>MTU</strong>. Type 0x0800 = IPv4, 0x86DD = IPv6, 0x0806 = ARP. Frames under 64 bytes are <b>runts</b>; over 1518 (non-jumbo) are <b>giants</b>.</p>
+  <h3>MAC addresses</h3>
+  <p>48 bits; the first 24 bits are the <b>OUI</b> (vendor). If the least significant bit of the <b>first byte</b> is 0 the address is <b>unicast</b>; if 1, <b>multicast</b>. <b>Broadcast</b> = <code>FF:FF:FF:FF:FF:FF</code>. Example: <code>4A:30:10:21:10:1A</code> → 4A = 0100 1010 → last bit 0 → unicast; <code>47:…</code> → 0100 0111 → multicast.</p>
+  <h3>How a switch works</h3>
+  <div class="widget" data-widget="switchDemo"></div>
+  <ol>
+    <li><b>Learn</b>: record the frame’s <i>source</i> MAC against the incoming port in the MAC (CAM) table.</li>
+    <li><b>Forward / filter</b>: look up the <i>destination</i> MAC; send only out of that port (or drop if it is the same port).</li>
+    <li><b>Flood</b>: unknown unicast, broadcast and (by default) multicast go out of every port except the incoming one.</li>
+    <li>Entries <b>age out</b> (Cisco default 300 s).</li>
+  </ol>
+  <p>Forwarding methods: <b>store-and-forward</b> (receive whole frame, check FCS; most common), <b>cut-through</b> (forward after reading the destination MAC; fastest), <b>fragment-free</b> (after the first 64 bytes, avoiding runts).</p>
+  <h3>VLANs</h3>
+  <p>A <strong>VLAN</strong> splits one physical switch into several logical LANs; <b>each VLAN is its own broadcast domain and IP subnet</b>. Benefits: security, smaller broadcast domains, flexible grouping. Range 1–4094 (1–1005 normal, 1006–4094 extended); VLAN 1 is the default.</p>
+  <ul>
+    <li><b>Access port</b>: belongs to one VLAN (connects end devices). <b>Trunk port</b>: carries many VLANs between switches, tagging frames with <b>IEEE 802.1Q</b> (a 4-byte tag holding a 12-bit VLAN ID). The <b>native VLAN</b> (default 1) is sent untagged. Cisco’s old proprietary trunking protocol is ISL; <b>DTP</b> negotiates trunks; <b>VTP</b> shares VLAN databases.</li>
+    <li>Hosts in different VLANs need a router: <b>inter-VLAN routing</b> by <b>router-on-a-stick</b> (sub-interfaces on one trunk link) or a <b>Layer-3 switch</b> with SVIs.</li>
+  </ul>
+  <div class="callout code"><div class="ct">⌨ On a Cisco device</div>
+<pre>Switch(config)# vlan 10
+Switch(config-vlan)# name SALES
+Switch(config)# interface fa0/1
+Switch(config-if)# switchport mode access
+Switch(config-if)# switchport access vlan 10
+Switch(config)# interface gi0/1
+Switch(config-if)# switchport mode trunk
+Switch# show vlan brief
+Switch# show mac address-table</pre></div>
+  <h3>Spanning Tree Protocol (STP)</h3>
+  <p>Redundant switch links create <b>Layer-2 loops</b> → <b>broadcast storms</b>, MAC table instability and duplicate frames (Ethernet frames have no TTL). <strong>STP (IEEE 802.1D)</strong> blocks redundant ports to form a loop-free tree.</p>
+  <ol>
+    <li>Elect the <b>root bridge</b>: lowest <b>Bridge ID</b> = priority (default <b>32768</b>, multiples of 4096) + MAC; tie → lowest MAC.</li>
+    <li>Every non-root switch picks one <b>root port</b> (lowest cost to root). Costs: 10 Mbps = 100, 100 Mbps = 19, 1 Gbps = 4, 10 Gbps = 2.</li>
+    <li>Each segment gets one <b>designated port</b>; all other ports are <b>blocked</b> (alternate).</li>
+  </ol>
+  <p>802.1D port states: <b>blocking → listening (15 s) → learning (15 s) → forwarding</b> (+ disabled); timers hello 2 s, max age 20 s, forward delay 15 s; convergence 30–50 s. <b>RSTP (802.1w)</b> converges in seconds (states discarding, learning, forwarding). Cisco’s per-VLAN versions: PVST+, Rapid PVST+. <b>PortFast</b> skips listening/learning on access ports; <b>BPDU Guard</b> shuts a PortFast port that receives BPDUs. STP messages are <b>BPDUs</b>.</p>
+  <h3>Other Layer-2 features</h3>
+  <ul>
+    <li><b>EtherChannel</b> bundles links into one logical link: <b>LACP</b> (IEEE 802.3ad, open) or <b>PAgP</b> (Cisco).</li>
+    <li><b>CDP</b> (Cisco) and <b>LLDP</b> (IEEE 802.1AB) discover neighbouring devices.</li>
+    <li><b>Port security</b> limits MAC addresses per port; violation modes <b>protect</b>, <b>restrict</b>, <b>shutdown</b> (default, err-disabled).</li>
+    <li><b>PPP</b> and <b>HDLC</b> are WAN data link protocols (HDLC is the Cisco serial default; PPP supports PAP/CHAP authentication).</li>
+  </ul>
+  <div class="callout recap"><div class="ct">✔ Must remember</div><p>Frame 64–1518 bytes, MTU 1500, FCS = CRC-32. Switch learns source MAC, forwards on destination, floods unknown/broadcast. VLAN = broadcast domain; 802.1Q trunks; native VLAN untagged. STP 802.1D: lowest bridge ID root, priority 32768, states blocking-listening-learning-forwarding; RSTP 802.1w. LACP open, PAgP Cisco.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q":"A switch receives a frame whose destination MAC is not in its table. It …","o":["drops the frame","floods it out of all ports except the incoming one","sends it to the router","sends it back"],"a":1,"e":"Unknown unicast is flooded; the reply will teach the switch where that MAC is.","h":"It must still try to deliver."},
+    {"q":"Which field does a switch use to <b>build</b> its MAC address table?","o":["Destination MAC","Source MAC","Destination IP","Type field"],"a":1,"e":"The source MAC tells the switch which port that host is behind.","h":"Who sent it?"},
+    {"q":"Minimum and maximum Ethernet frame sizes (without preamble) are …","o":["46 and 1500 bytes","64 and 1518 bytes","64 and 1500 bytes","72 and 1526 bytes"],"a":1,"e":"Header 14 + data 46–1500 + FCS 4 = 64–1518 bytes.","h":"Add the header and FCS to the payload limits."},
+    {"q":"Which standard tags frames on a VLAN trunk?","o":["802.1D","802.1Q","802.3ad","802.11"],"a":1,"e":"802.1Q inserts a 4-byte tag with a 12-bit VLAN ID.","h":"Q for tagging."},
+    {"q":"Frames on the native VLAN of an 802.1Q trunk are …","o":["tagged with VLAN 1","untagged","encrypted","dropped"],"a":1,"e":"The native VLAN (default VLAN 1) is sent without a tag.","h":"Native = no tag."},
+    {"q":"How does STP choose the root bridge?","o":["Highest MAC address","Lowest bridge ID (priority + MAC)","Most ports","Fastest links"],"a":1,"e":"Lowest priority wins; on a tie, lowest MAC.","h":"Lowest wins."},
+    {"q":"The default STP bridge priority is …","o":["0","4096","32768","65535"],"a":2,"e":"Default 32768; it is set in multiples of 4096.","h":"2<sup>15</sup>."},
+    {"q":"Which is the correct order of 802.1D port states to reach forwarding?","o":["Listening → Blocking → Learning → Forwarding","Blocking → Listening → Learning → Forwarding","Blocking → Learning → Listening → Forwarding","Learning → Listening → Forwarding"],"a":1,"e":"Blocking, listening (15 s), learning (15 s), forwarding.","h":"Listen before you learn."},
+    {"q":"Is the MAC address 47:20:1B:2E:08:EE unicast or multicast?","o":["Unicast","Multicast","Broadcast","Invalid"],"a":1,"e":"First byte 47 = 0100 0111: least significant bit 1 → multicast.","h":"Look at the last bit of the first byte."},
+    {"q":"Which problem does STP prevent?","o":["IP address conflicts","Layer-2 switching loops and broadcast storms","Collisions on hubs","Routing loops"],"a":1,"e":"Redundant switch links loop frames forever; STP blocks the redundant paths.","h":"Loops in switched networks."},
+    {"q":"Which switching method checks the FCS before forwarding?","o":["Cut-through","Fragment-free","Store-and-forward","Flooding"],"a":2,"e":"Store-and-forward receives the entire frame, so it can check the CRC and drop bad frames.","h":"It stores the whole frame first."},
+    {"q":"Hosts in VLAN 10 and VLAN 20 need to communicate. You need …","o":["a hub","a Layer-3 device (router or L3 switch)","a second VLAN 1","a crossover cable"],"a":1,"e":"Different VLANs = different subnets: inter-VLAN routing is required.","h":"Different broadcast domains."},
+    {"q":"Which EtherChannel negotiation protocol is the IEEE open standard?","o":["PAgP","LACP","DTP","VTP"],"a":1,"e":"LACP = IEEE 802.3ad (now 802.1AX); PAgP is Cisco-proprietary.","h":"Link Aggregation Control Protocol."}
+  ]</script></div>
+</section>

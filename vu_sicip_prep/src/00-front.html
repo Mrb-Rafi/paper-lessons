@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VU-SICIP Admission Test Prep: Interactive Web Book</title>
+<meta name="description" content="An interactive web book for the VU-SICIP (Network Administration / CCNA track) MCQ admission test: networking from zero, subnetting drills, hundreds of practice MCQs and a timed mock test.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="assets/css/book.css">
+<link rel="stylesheet" href="assets/css/prep.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+</head>
+<body data-store="sicipbook:">
+
+<div class="topbar">
+  <button class="icon-btn" id="menuBtn" aria-label="Open contents">☰</button>
+  <a class="brand" href="#top"><span class="mark">NA</span><span>Interactive Web Book</span></a>
+  <a class="icon-btn home-link" href="../" title="All lessons">← All lessons</a>
+  <div class="spacer"></div>
+  <div class="progress-wrap" title="Chapters marked as read"><div class="progress-bar" id="progressBar"></div></div>
+  <span class="progress-label" id="progressLabel"></span>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Light / dark">◐</button>
+</div>
+
+<div class="layout">
+<nav class="sidebar" id="toc" aria-label="Contents"></nav>
+<main>
+
+<!-- ============================================================ COVER -->
+<div class="hero" id="top">
+  <div class="eyebrow">An Interactive Web Book · Exam preparation</div>
+  <h1>VU-SICIP admission test,<br><em>prepared from zero.</em></h1>
+  <p class="sub">Everything a Network Administration (Cisco CCNA track) applicant is likely to meet in the MCQ admission test: how networks work layer by layer, signals and line coding, error detection, Ethernet and switching, IP addressing, subnetting and VLSM, routing, TCP/UDP, network services and security. Each chapter ends with exam-style MCQs, and a timed mock test draws from all of them.</p>
+  <p class="meta">Built from the public VU-SICIP admission notice and course page, the Cisco CCNA 200-301 exam topics, and the standard undergraduate data-communication syllabus (Forouzan). This book is an independent study aid, not an official publication of Varendra University or SICIP.</p>
+  <div class="hero-demo"><div data-widget="heroDemo"></div></div>
+  <div class="btn-row">
+    <a class="btn primary" href="#ch-howto">Start reading →</a>
+    <a class="btn" id="resumeBtn" href="#">Resume where you left off</a>
+    <a class="btn" href="#ch-mock">Take the mock test</a>
+    <a class="btn" href="VU-SICIP-Admission-Prep.pdf">PDF version</a>
+  </div>
+</div>
+
+<!-- ============================================================ HOW TO READ -->
+<section class="chapter" id="ch-howto" data-title="About the test and this book" data-part="Front matter" data-nonum>
+  <header>
+    <div class="kicker">Front matter</div>
+    <h2 class="title">About the test and this book</h2>
+    <p class="lede">What is known about the admission test, what is likely to be asked, and how to use these chapters in the days you have.</p>
+  </header>
+
+  <h3>What the official sources say</h3>
+  <div class="table-wrap"><table class="data">
+    <tr><th>Item</th><th>What is published</th></tr>
+    <tr><td>Programme</td><td>4-month free International Certification Training Program under SICIP (Skills for Industry Competitiveness and Innovation Program, Finance Division, Government of Bangladesh, supported by the Asian Development Bank) at Varendra University; Rajshahi and Dhaka centres.</td></tr>
+    <tr><td>Tracks</td><td>Cloud Computing, Data Engineering, AI &amp; Machine Learning (all AWS certification preparation) and <b>Network Administration</b> (Cisco CCNA preparation: networking fundamentals, routing, switching, IP addressing, security, troubleshooting). Japanese language training is mandatory with every track.</td></tr>
+    <tr><td>Eligibility</td><td>Graduates and final-year students of ICT-related disciplines (CSE, EEE, IT, Software Engineering and related).</td></tr>
+    <tr><td>Selection</td><td><b>Admission test (MCQ) and interview.</b></td></tr>
+    <tr><td>Date</td><td>The website lists 30 November 2026, but applicants are told by email that the MCQ test date and time “will be notified later”. Watch your email.</td></tr>
+  </table></div>
+  <p class="small">Sources: <a href="https://courses.vu.edu.bd/">courses.vu.edu.bd</a>, <a href="https://courses.vu.edu.bd/notices/1">VU-SICIP Admission Announcement 2026</a>, <a href="https://courses.vu.edu.bd/courses/network-administration">Network Administration course page</a>, the confirmation email to applicants.</p>
+
+  <h3>What is likely to be asked</h3>
+  <p>No question pattern, mark distribution or past paper has been published. So this book prepares you for the most probable mix, judged from three pieces of evidence:</p>
+  <ol>
+    <li><strong>The track itself</strong>: the official course page says the training covers “networking fundamentals, routing, switching, IP addressing, network security, and troubleshooting” for Cisco CCNA. The CCNA 200-301 topics are network fundamentals, network access (switching, VLANs, wireless), IP connectivity (routing), IP services (DHCP, DNS, NAT…), security fundamentals and automation. A selection test for a CCNA course will most likely check whether you already have these fundamentals, so they are the <b>core</b> of this book.</li>
+    <li><strong>The eligibility rule</strong>: applicants are CSE/EEE/IT/SWE graduates or final-year students, so questions at the level of a standard undergraduate data-communication and networking course (Forouzan’s <i>Data Communications and Networking</i>: OSI, signals, line coding, media, error detection, multiple access) are fair game, and are popular MCQ material.</li>
+    <li><strong>Comparable ICT admission tests in Bangladesh</strong> mix subject MCQs with some computer fundamentals, analytical ability and English (for example, the BUET IICT PG Diploma test: 60 MCQs = 25 computer fundamentals + 25 IQ + 10 English). Part V covers these briefly, just in case.</li>
+  </ol>
+  <div class="callout warn"><div class="ct">⚠ Honest note</div><p>The weightings below are an <b>educated estimate</b>, not an official pattern. If the university publishes a syllabus or pattern before the test, follow that first.</p></div>
+  <div class="table-wrap"><table class="data">
+    <tr><th>Area (this book)</th><th>Estimated share</th><th>Why</th></tr>
+    <tr><td>Part III: IPv4, subnetting, VLSM, IPv6, routing</td><td>≈ 30%</td><td>Core CCNA “IP addressing” and “routing”; the classic calculation questions</td></tr>
+    <tr><td>Part I–II: devices, OSI/TCP-IP, media, Ethernet, switching, VLANs, STP (plus signals, coding, error detection, multiple access)</td><td>≈ 30%</td><td>CCNA fundamentals + switching; standard undergraduate theory</td></tr>
+    <tr><td>Part IV: TCP/UDP, ports, DNS/DHCP/NAT, security, wireless, Cisco IOS</td><td>≈ 25%</td><td>CCNA IP services, security and device basics</td></tr>
+    <tr><td>Part V: computer fundamentals, aptitude, English</td><td>≈ 15%</td><td>Common in Bangladeshi ICT admission tests</td></tr>
+  </table></div>
+
+  <h3>The preparation syllabus</h3>
+  <div class="roadmap">
+    <div class="card"><b>Part I · Network foundations</b><span>Ch. 1–5. Networks, topologies and devices; OSI and TCP/IP; data and signals; line coding and multiplexing; transmission media and cabling.</span></div>
+    <div class="card"><b>Part II · Data link and LANs</b><span>Ch. 6–8. Error detection and correction; multiple access (ALOHA, CSMA/CD, CSMA/CA); Ethernet, switching, VLANs and STP.</span></div>
+    <div class="card"><b>Part III · The network layer</b><span>Ch. 9–13. IPv4 addresses and binary; subnetting; VLSM and summarisation; IPv6; routing and routing protocols.</span></div>
+    <div class="card"><b>Part IV · Transport, services, security</b><span>Ch. 14–17. TCP, UDP and ports; DNS, DHCP, NAT, ARP, ICMP; network security; wireless and Cisco IOS basics.</span></div>
+    <div class="card"><b>Part V · Beyond networking</b><span>Ch. 18–19. Computer fundamentals; aptitude and English quick review.</span></div>
+    <div class="card"><b>Part VI · Practice</b><span>Timed mock test drawn from every chapter, plus a one-page cheat sheet, glossary and sources.</span></div>
+  </div>
+
+  <h3>Study plans</h3>
+  <div class="table-wrap"><table class="data">
+    <tr><th>Time you have</th><th>Plan</th></tr>
+    <tr><td>1 evening</td><td>Read the <a href="#ch-cheatsheet">cheat sheet</a>, then the recaps of Chapters 1, 2, 8, 9, 10, 13, 14 and 15. Do 3 rounds of the <a href="#ch-subnet">subnetting drill</a>. Take one mock test.</td></tr>
+    <tr><td>3 days</td><td>Day 1: Parts I–II. Day 2: Part III (spend half of it on subnetting/VLSM drills). Day 3: Parts IV–V, then two mock tests; re-read every chapter where you scored under 70%.</td></tr>
+    <tr><td>1–2 weeks</td><td>Two chapters a day with every quiz, a mock test every second day, and the subnetting drill daily until you can do a question in under 60 seconds.</td></tr>
+  </table></div>
+
+  <h3>Signposts</h3>
+  <div class="callout intuition"><div class="ct">💡 Intuition</div><p>The plain-language picture. Read these even when skimming.</p></div>
+  <div class="callout math"><div class="ct">∑ Formula</div><p>The formulas MCQs love to test, each with a worked example.</p></div>
+  <div class="callout paper"><div class="ct">🎯 Exam tip</div><p>Facts, numbers and shortcuts that are asked again and again.</p></div>
+  <div class="callout code"><div class="ct">⌨ On a Cisco device</div><p>The matching IOS command or output (CCNA flavour).</p></div>
+  <div class="callout warn"><div class="ct">⚠ Trap</div><p>A common wrong answer and why it is wrong.</p></div>
+  <div class="callout recap"><div class="ct">✔ Must remember</div><p>The chapter in a few lines: revise from these the night before.</p></div>
+  <p>Widgets (calculators, drills, waveform drawers) run in your browser. Progress, chapters marked as read and your best mock score are stored only in your own browser.</p>
+</section>

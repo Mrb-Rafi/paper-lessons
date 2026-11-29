@@ -1,0 +1,267 @@
+
+<!-- ============================================================ PART III -->
+<section class="chapter" id="ch-ipv4" data-title="IPv4 addresses and binary" data-part="Part III · The network layer">
+  <header>
+    <div class="kicker">The network layer</div>
+    <h2 class="title">IPv4 addresses and binary</h2>
+    <p class="lede">An IPv4 address is 32 bits split into a network part and a host part; fast binary conversion is the skill behind every addressing question.</p>
+  </header>
+  <h3>Binary in one table</h3>
+  <p>An address is 4 <strong>octets</strong> of 8 bits written in <b>dotted decimal</b>. Each octet’s bit values are:</p>
+  <div class="table-wrap"><table class="data">
+    <tr><th>Bit</th><td>128</td><td>64</td><td>32</td><td>16</td><td>8</td><td>4</td><td>2</td><td>1</td></tr>
+    <tr><th>Mask octets</th><td>128</td><td>192</td><td>224</td><td>240</td><td>248</td><td>252</td><td>254</td><td>255</td></tr>
+  </table></div>
+  <p>Example: 172 = 128 + 32 + 8 + 4 = <code>10101100</code>. <code>11000000</code> = 192. The address space has \(2^{32} \approx 4.29\) billion addresses.</p>
+  <div class="widget" data-widget="binaryConv"></div>
+  <h3>Classful addressing</h3>
+  <div class="table-wrap"><table class="data">
+    <tr><th>Class</th><th>First bits</th><th>First octet</th><th>Default mask</th><th>Networks</th><th>Hosts per network</th></tr>
+    <tr><td><b>A</b></td><td>0</td><td>1–126 (0 and 127 reserved)</td><td>/8 = 255.0.0.0</td><td>126 (\(2^7-2\))</td><td>16,777,214 (\(2^{24}-2\))</td></tr>
+    <tr><td><b>B</b></td><td>10</td><td>128–191</td><td>/16 = 255.255.0.0</td><td>16,384 (\(2^{14}\))</td><td>65,534</td></tr>
+    <tr><td><b>C</b></td><td>110</td><td>192–223</td><td>/24 = 255.255.255.0</td><td>2,097,152 (\(2^{21}\))</td><td>254</td></tr>
+    <tr><td><b>D</b></td><td>1110</td><td>224–239</td><td>—</td><td colspan="2">Multicast</td></tr>
+    <tr><td><b>E</b></td><td>1111</td><td>240–255</td><td>—</td><td colspan="2">Reserved (experimental)</td></tr>
+  </table></div>
+  <h3>Special and private addresses</h3>
+  <div class="table-wrap"><table class="data">
+    <tr><th>Range</th><th>Meaning</th></tr>
+    <tr><td><b>10.0.0.0/8</b>, <b>172.16.0.0/12</b> (172.16–172.31), <b>192.168.0.0/16</b></td><td><b>Private</b> (RFC 1918): not routed on the Internet; need NAT</td></tr>
+    <tr><td>127.0.0.0/8 (e.g. 127.0.0.1)</td><td><b>Loopback</b>: test the host’s own TCP/IP stack</td></tr>
+    <tr><td>169.254.0.0/16</td><td><b>APIPA / link-local</b>: self-assigned when DHCP fails</td></tr>
+    <tr><td>0.0.0.0</td><td>“This host” / unspecified; 0.0.0.0/0 = default route</td></tr>
+    <tr><td>255.255.255.255</td><td><b>Limited broadcast</b> (never forwarded by routers)</td></tr>
+    <tr><td>Host bits all 0 / all 1</td><td><b>Network address</b> / <b>directed broadcast</b> of that subnet</td></tr>
+    <tr><td>100.64.0.0/10</td><td>Carrier-grade NAT shared space</td></tr>
+  </table></div>
+  <h3>Masks, CIDR and the AND operation</h3>
+  <p>A <strong>subnet mask</strong> has 1s over the network bits. <strong>CIDR</strong> (classless inter-domain routing) writes it as a <b>prefix length</b>: /26 = 26 ones = 255.255.255.192. The <b>network address</b> = IP AND mask. <strong>Wildcard mask</strong> (used in ACLs and OSPF) = 255.255.255.255 − mask, e.g. /26 → 0.0.0.63.</p>
+  <h3>The IPv4 header</h3>
+  <p>Header length 20–60 bytes (the <b>HLEN</b> field counts 4-byte words: 5 = 20 bytes). Key fields: version (4), HLEN, DSCP/ToS, <b>total length</b> (16 bits → max 65,535 bytes), identification, flags (DF = don’t fragment, MF = more fragments), <b>fragment offset</b> (13 bits, in units of 8 bytes), <b>TTL</b> (decremented by each router; 0 → discard and send ICMP Time Exceeded), <b>protocol</b> (1 = ICMP, 6 = TCP, 17 = UDP, 89 = OSPF), header checksum, source and destination address.</p>
+  <div class="callout warn"><div class="ct">⚠ Trap</div><p>127.x is not class A for exam purposes: it is loopback, so class A networks are 1–126. And 172.32.0.1 is <b>not</b> private (the private class B block ends at 172.31.255.255).</p></div>
+  <div class="callout recap"><div class="ct">✔ Must remember</div><p>A 1–126 /8, B 128–191 /16, C 192–223 /24, D multicast 224–239, E 240–255. Private 10/8, 172.16/12, 192.168/16. Loopback 127/8, APIPA 169.254/16. Network = IP AND mask. Wildcard = inverse mask. TTL prevents endless loops; protocol 6 = TCP, 17 = UDP.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q":"To which class does 191.12.10.1 belong?","o":["A","B","C","D"],"a":1,"e":"First octet 128–191 → class B.","h":"Check the first octet range."},
+    {"q":"Which is a private IP address?","o":["172.32.1.1","192.169.1.1","10.255.0.1","11.0.0.1"],"a":2,"e":"10.0.0.0/8 is private. 172.32 is outside 172.16–31; 192.169 is not 192.168.","h":"RFC 1918 ranges."},
+    {"q":"A Windows PC shows the address 169.254.17.5. What most likely happened?","o":["It has a static IP","It could not reach a DHCP server","It is a loopback test","It is on the Internet"],"a":1,"e":"169.254.0.0/16 is APIPA, self-assigned when DHCP fails.","h":"APIPA."},
+    {"q":"The binary 11000000.10101000.00000001.00001010 is …","o":["192.168.1.10","192.160.1.10","196.168.1.10","192.168.1.5"],"a":0,"e":"11000000 = 192, 10101000 = 168, 00000001 = 1, 00001010 = 10.","h":"128+64 = 192."},
+    {"q":"/27 written as a dotted mask is …","o":["255.255.255.224","255.255.255.240","255.255.255.192","255.255.224.0"],"a":0,"e":"27 = 24 + 3 bits → last octet 11100000 = 224.","h":"Three 1-bits in the last octet."},
+    {"q":"The wildcard mask for 255.255.255.240 is …","o":["0.0.0.15","0.0.0.16","0.0.0.240","255.255.255.15"],"a":0,"e":"255 − 240 = 15.","h":"255 minus each octet."},
+    {"q":"How many usable hosts in a default class C network?","o":["256","254","255","252"],"a":1,"e":"\\(2^8 - 2 = 254\\) (network and broadcast are not usable).","h":"\\(2^h-2\\)."},
+    {"q":"Which IPv4 header field prevents packets from looping forever?","o":["Protocol","Checksum","TTL","Identification"],"a":2,"e":"Each router decrements TTL; at 0 the packet is dropped.","h":"Time to live."},
+    {"q":"In the IPv4 header, protocol number 6 means the payload is …","o":["UDP","ICMP","TCP","OSPF"],"a":2,"e":"1 = ICMP, 6 = TCP, 17 = UDP, 89 = OSPF.","h":"TCP is 6."},
+    {"q":"An IPv4 header has HLEN = 5. The header length is …","o":["5 bytes","20 bytes","40 bytes","10 bytes"],"a":1,"e":"HLEN counts 4-byte words: 5 × 4 = 20 bytes.","h":"Multiply by 4."},
+    {"q":"Which address is used to test the local TCP/IP stack?","o":["0.0.0.0","127.0.0.1","255.255.255.255","169.254.0.1"],"a":1,"e":"Loopback 127.0.0.1 never leaves the host.","h":"Loopback."},
+    {"q":"Class D addresses are used for …","o":["Private networks","Multicast","Broadcast","Research only"],"a":1,"e":"224.0.0.0–239.255.255.255 is multicast.","h":"224–239."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-subnet" data-title="Subnetting" data-part="Part III · The network layer">
+  <header>
+    <div class="kicker">The network layer</div>
+    <h2 class="title">Subnetting</h2>
+    <p class="lede">Borrow host bits to make more, smaller networks; one “block size” trick answers almost every subnetting MCQ in seconds.</p>
+  </header>
+  <div class="callout math"><div class="ct">∑ Formulas</div>
+    \[ \text{subnets} = 2^{s} \qquad \text{usable hosts per subnet} = 2^{h} - 2 \qquad \text{block size} = 256 - \text{interesting mask octet} \]
+    <p>\(s\) = bits borrowed, \(h\) = host bits left (32 − prefix). The <b>interesting octet</b> is the one where the mask is neither 255 nor 0. Subnet addresses are multiples of the block size in that octet.</p>
+  </div>
+  <h3>The four-step method</h3>
+  <ol>
+    <li>Find the interesting octet and block size. /26 → mask 192 → block 64.</li>
+    <li><b>Network address</b>: the largest multiple of the block ≤ the address’s value in that octet.</li>
+    <li><b>Broadcast</b>: next network − 1.</li>
+    <li><b>Usable range</b>: network + 1 to broadcast − 1.</li>
+  </ol>
+  <div class="callout math"><div class="ct">∑ Worked examples</div>
+    <p><b>192.168.10.77/26</b>: block 64 → multiples 0, 64, 128 … → network 192.168.10.64, broadcast .127, hosts .65–.126 (62 hosts).</p>
+    <p><b>172.16.45.14/20</b>: /20 → third-octet mask 240 → block 16 → multiples 32, 48 → network 172.16.32.0, broadcast 172.16.47.255, hosts 172.16.32.1–172.16.47.254 (\(2^{12}-2 = 4094\)).</p>
+    <p><b>200.10.20.130/27</b>: block 32 → network .128, broadcast .159, hosts .129–.158 (30 hosts).</p>
+  </div>
+  <div class="widget" data-widget="subnetCalc"></div>
+  <h3>Quick table (last octet)</h3>
+  <div class="table-wrap"><table class="data">
+    <tr><th>Prefix</th><th>Mask</th><th>Block</th><th>Subnets of a /24</th><th>Usable hosts</th></tr>
+    <tr><td>/24</td><td>255.255.255.0</td><td>256</td><td>1</td><td>254</td></tr>
+    <tr><td>/25</td><td>.128</td><td>128</td><td>2</td><td>126</td></tr>
+    <tr><td>/26</td><td>.192</td><td>64</td><td>4</td><td>62</td></tr>
+    <tr><td>/27</td><td>.224</td><td>32</td><td>8</td><td>30</td></tr>
+    <tr><td>/28</td><td>.240</td><td>16</td><td>16</td><td>14</td></tr>
+    <tr><td>/29</td><td>.248</td><td>8</td><td>32</td><td>6</td></tr>
+    <tr><td>/30</td><td>.252</td><td>4</td><td>64</td><td>2 (point-to-point links)</td></tr>
+    <tr><td>/31</td><td>.254</td><td>2</td><td>128</td><td>2 on point-to-point links only (RFC 3021)</td></tr>
+    <tr><td>/32</td><td>.255</td><td>1</td><td>256</td><td>single host route</td></tr>
+  </table></div>
+  <h3>Designing from requirements</h3>
+  <ul>
+    <li><b>Need N subnets</b>: smallest \(s\) with \(2^s \ge N\). 10.0.0.0/8 needing 500 subnets → \(2^9 = 512\) → /17.</li>
+    <li><b>Need H hosts per subnet</b>: smallest \(h\) with \(2^h - 2 \ge H\). 50 hosts → \(h = 6\) (62) → /26 = 255.255.255.192.</li>
+  </ul>
+  <div class="widget" data-widget="subnetDrill"></div>
+  <div class="callout warn"><div class="ct">⚠ Trap</div><p>With a mask shorter than /24, addresses ending in .0 or .255 can be valid hosts. In 192.168.0.0/23, 192.168.0.255 and 192.168.1.0 are ordinary hosts; only 192.168.0.0 and 192.168.1.255 are reserved.</p></div>
+  <div class="callout recap"><div class="ct">✔ Must remember</div><p>Block = 256 − mask octet. Network = multiple of block ≤ address; broadcast = next network − 1. Subnets \(2^s\), hosts \(2^h-2\). /30 = 2 hosts for router links. Memorise the mask row 128 192 224 240 248 252 254 255.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q":"What is the network address of 192.168.10.77/26?","o":["192.168.10.0","192.168.10.64","192.168.10.72","192.168.10.128"],"a":1,"e":"Block 64: 77 lies in 64–127 → network .64.","h":"Block size 256 − 192."},
+    {"q":"What is the broadcast address of 172.16.45.14/20?","o":["172.16.45.255","172.16.47.255","172.16.63.255","172.16.32.255"],"a":1,"e":"Block 16 in the third octet: 32–47 → broadcast 172.16.47.255.","h":"Interesting octet is the third."},
+    {"q":"How many usable hosts are in a /27 subnet?","o":["32","30","62","14"],"a":1,"e":"\\(2^5 - 2 = 30\\).","h":"32 − 27 = 5 host bits."},
+    {"q":"Which mask gives at least 50 usable hosts with the fewest wasted addresses?","o":["255.255.255.128","255.255.255.192","255.255.255.224","255.255.255.240"],"a":1,"e":"/26 gives 62 hosts; /27 only 30.","h":"Smallest \\(2^h-2 \\ge 50\\)."},
+    {"q":"A class C network is subnetted with /28. How many subnets and hosts per subnet?","o":["16 subnets, 14 hosts","14 subnets, 16 hosts","8 subnets, 30 hosts","16 subnets, 16 hosts"],"a":0,"e":"4 borrowed bits → 16 subnets; 4 host bits → 14 hosts.","h":"\\(2^4\\) and \\(2^4-2\\)."},
+    {"q":"Which is a valid host address in 192.168.0.0/23?","o":["192.168.0.0","192.168.1.255","192.168.1.0","192.168.2.1"],"a":2,"e":"The /23 spans 192.168.0.0–192.168.1.255; 192.168.1.0 is in the middle, so it is a normal host.","h":"Find the /23’s first and last address."},
+    {"q":"What is the last usable host of 200.10.20.130/27?","o":["200.10.20.158","200.10.20.159","200.10.20.190","200.10.20.254"],"a":0,"e":"Network .128, broadcast .159, last host .158.","h":"Broadcast − 1."},
+    {"q":"Network 10.0.0.0/8 must be split into at least 500 subnets. New prefix?","o":["/16","/17","/18","/9"],"a":1,"e":"\\(2^9 = 512 \\ge 500\\) → 8 + 9 = /17.","h":"Smallest \\(s\\) with \\(2^s \\ge 500\\)."},
+    {"q":"Which prefix is normally used on a point-to-point router link to waste the fewest addresses (classic answer)?","o":["/24","/29","/30","/28"],"a":2,"e":"/30 gives exactly 2 usable hosts (a /31 also works on modern routers, RFC 3021).","h":"2 usable hosts."},
+    {"q":"Are 172.30.100.33/28 and 172.30.100.50/28 in the same subnet?","o":["Yes","No","Only if the mask is /24","Cannot tell"],"a":1,"e":"Block 16: .33 is in .32–.47, .50 is in .48–.63 → different subnets.","h":"Find each one’s block."},
+    {"q":"How many host bits does 255.255.248.0 leave?","o":["8","11","13","21"],"a":1,"e":"248 = 11111000 → prefix /21 → 32 − 21 = 11 host bits.","h":"Count the 1s."},
+    {"q":"Subnet ID of 10.10.10.10/13?","o":["10.0.0.0","10.8.0.0","10.10.0.0","10.16.0.0"],"a":1,"e":"/13 → second-octet mask 248, block 8: 10 lies in 8–15 → 10.8.0.0.","h":"Interesting octet = second."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-vlsm" data-title="VLSM and route summarisation" data-part="Part III · The network layer">
+  <header>
+    <div class="kicker">The network layer</div>
+    <h2 class="title">VLSM and route summarisation</h2>
+    <p class="lede">Variable-length masks give each subnet exactly the size it needs; summarisation does the opposite, merging many routes into one.</p>
+  </header>
+  <p><strong>VLSM</strong> (variable-length subnet masking) lets one network contain subnets of different sizes. The rule: <b>sort the requirements from largest to smallest</b>, give each the smallest block that fits (\(2^h - 2 \ge\) hosts), and always start a block on a multiple of its own size. Any unused subnet can be subnetted further.</p>
+  <div class="callout math"><div class="ct">∑ Worked example (a classic exercise)</div>
+    <p>Company with network <b>172.16.0.0/16</b> and departments Sales 400, Marketing 180, Admin 12, IT 8 hosts.</p>
+    <div class="table-wrap"><table class="data">
+      <tr><th>Dept</th><th>Hosts</th><th>h</th><th>Prefix</th><th>Mask</th><th>Network</th><th>Host range</th><th>Broadcast</th></tr>
+      <tr><td>Sales</td><td>400</td><td>9 (510)</td><td>/23</td><td>255.255.254.0</td><td>172.16.0.0</td><td>172.16.0.1 – 172.16.1.254</td><td>172.16.1.255</td></tr>
+      <tr><td>Marketing</td><td>180</td><td>8 (254)</td><td>/24</td><td>255.255.255.0</td><td>172.16.2.0</td><td>172.16.2.1 – 172.16.2.254</td><td>172.16.2.255</td></tr>
+      <tr><td>Admin</td><td>12</td><td>4 (14)</td><td>/28</td><td>255.255.255.240</td><td>172.16.3.0</td><td>172.16.3.1 – 172.16.3.14</td><td>172.16.3.15</td></tr>
+      <tr><td>IT</td><td>8</td><td>4 (14)</td><td>/28</td><td>255.255.255.240</td><td>172.16.3.16</td><td>172.16.3.17 – 172.16.3.30</td><td>172.16.3.31</td></tr>
+    </table></div>
+    <p>Host numbers: the \(n\)-th host = network + \(n\). Sales host #250 = 172.16.0.250, #255 = 172.16.0.255 (valid inside a /23!), #256 = 172.16.1.0, #306 = 172.16.1.50, #400 = 172.16.1.144. Marketing host #180 = 172.16.2.180.</p>
+  </div>
+  <div class="widget" data-widget="vlsmPlanner"></div>
+  <h3>Route summarisation (supernetting)</h3>
+  <p>Combine contiguous networks into one shorter prefix: write the networks in binary and keep the <b>common leading bits</b>. The block of networks must be a power of 2 and start on a multiple of that size.</p>
+  <ul>
+    <li>192.168.0.0/24 … 192.168.3.0/24 (4 networks) → <b>192.168.0.0/22</b>.</li>
+    <li>172.16.8.0/24 … 172.16.15.0/24 (8 networks) → <b>172.16.8.0/21</b>.</li>
+    <li>10.1.4.0/24 and 10.1.5.0/24 → 10.1.4.0/23. But 10.1.5.0 and 10.1.6.0 cannot be summarised exactly as one /23.</li>
+  </ul>
+  <div class="callout recap"><div class="ct">✔ Must remember</div><p>VLSM: largest first, each block starts at a multiple of its size. Summary: count common leading bits; number of networks summarised must be \(2^k\) and aligned.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q":"In VLSM design, which subnet do you allocate first?","o":["The smallest","The largest","Point-to-point links","Any order"],"a":1,"e":"Largest first keeps big blocks aligned and avoids overlap.","h":"Big rocks first."},
+    {"q":"A department needs 400 hosts. Which prefix fits with least waste?","o":["/22","/23","/24","/25"],"a":1,"e":"/23 gives 510 hosts; /24 only 254.","h":"\\(2^h-2 \\ge 400\\)."},
+    {"q":"Summarise 192.168.0.0/24, 192.168.1.0/24, 192.168.2.0/24 and 192.168.3.0/24.","o":["192.168.0.0/22","192.168.0.0/23","192.168.0.0/21","192.168.0.0/16"],"a":0,"e":"Four networks = \\(2^2\\) → 24 − 2 = /22.","h":"Four networks → borrow back 2 bits."},
+    {"q":"Summarise 172.16.8.0/24 through 172.16.15.0/24.","o":["172.16.8.0/21","172.16.0.0/20","172.16.8.0/22","172.16.8.0/20"],"a":0,"e":"8 networks starting at 8 (a multiple of 8) → /21.","h":"8 = \\(2^3\\)."},
+    {"q":"Sales uses 172.16.0.0/23. What is the IP of host #256?","o":["172.16.0.256","172.16.1.0","172.16.1.1","172.16.0.255"],"a":1,"e":"Network + 256 = 172.16.0.0 + 256 = 172.16.1.0 (valid in a /23).","h":"Carry into the third octet."},
+    {"q":"After 172.16.3.0/28 is used, the next /28 starts at …","o":["172.16.3.14","172.16.3.15","172.16.3.16","172.16.3.32"],"a":2,"e":"/28 blocks are 16 addresses: 0, 16, 32 …","h":"Block size 16."},
+    {"q":"Which routing protocols support VLSM?","o":["RIPv1 only","Classless protocols: RIPv2, OSPF, EIGRP","None","Only static routing"],"a":1,"e":"Classless protocols send the mask with each route; RIPv1 is classful.","h":"They must carry the mask."},
+    {"q":"A LAN needs 12 hosts. Best prefix?","o":["/27","/28","/29","/30"],"a":1,"e":"/28 gives 14 hosts; /29 gives 6.","h":"\\(2^4-2 = 14\\)."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-ipv6" data-title="IPv6" data-part="Part III · The network layer">
+  <header>
+    <div class="kicker">The network layer</div>
+    <h2 class="title">IPv6</h2>
+    <p class="lede">128-bit addresses written in hexadecimal, a simpler fixed header, and no broadcast.</p>
+  </header>
+  <p>IPv6 addresses are <b>128 bits</b>: eight groups (hextets) of four hex digits separated by colons, e.g. <code>2001:0DB8:0000:0000:0000:FF00:0042:8329</code>. The address space is \(2^{128}\).</p>
+  <h3>Shortening rules</h3>
+  <ol>
+    <li>Drop <b>leading zeros</b> in any group: <code>0DB8</code> → <code>DB8</code>, <code>0042</code> → <code>42</code>.</li>
+    <li>Replace <b>one</b> run of consecutive all-zero groups with <code>::</code> — only once per address (otherwise the length is ambiguous). If two runs are equal, compress the first (leftmost, by convention the longest run).</li>
+  </ol>
+  <p>Result: <code>2001:DB8::FF00:42:8329</code>. Loopback <code>0:0:0:0:0:0:0:1</code> = <code>::1</code>; unspecified = <code>::</code>.</p>
+  <div class="widget" data-widget="ipv6Demo"></div>
+  <h3>Address types</h3>
+  <div class="table-wrap"><table class="data">
+    <tr><th>Type</th><th>Prefix</th><th>Notes</th></tr>
+    <tr><td><b>Global unicast</b></td><td>2000::/3</td><td>Internet-routable (like public IPv4); 2001:DB8::/32 is reserved for documentation</td></tr>
+    <tr><td><b>Link-local</b></td><td>FE80::/10</td><td>Automatic on every IPv6 interface; never routed</td></tr>
+    <tr><td><b>Unique local</b></td><td>FC00::/7 (FD00::/8 in use)</td><td>Like private IPv4</td></tr>
+    <tr><td><b>Multicast</b></td><td>FF00::/8</td><td>FF02::1 all nodes, FF02::2 all routers</td></tr>
+    <tr><td><b>Anycast</b></td><td>(from unicast space)</td><td>Delivered to the nearest of several interfaces</td></tr>
+    <tr><td>Loopback / unspecified</td><td>::1/128 / ::/128</td><td></td></tr>
+  </table></div>
+  <div class="callout warn"><div class="ct">⚠ Trap</div><p>IPv6 has <b>no broadcast</b>. Its address types are unicast, multicast and anycast.</p></div>
+  <h3>Header, configuration and transition</h3>
+  <ul>
+    <li>Base header fixed at <b>40 bytes</b>: version, traffic class, <b>flow label</b>, payload length, <b>next header</b> (replaces protocol), <b>hop limit</b> (replaces TTL), source, destination. No header checksum; routers do not fragment (only the source does, using an extension header).</li>
+    <li><b>ICMPv6 Neighbor Discovery (NDP)</b> replaces ARP (neighbor solicitation/advertisement, router solicitation/advertisement).</li>
+    <li><b>SLAAC</b> (stateless address autoconfiguration): host takes the /64 prefix from a router advertisement and builds its interface ID, e.g. by <b>modified EUI-64</b>: split the 48-bit MAC, insert <code>FFFE</code> in the middle, flip the 7th bit. MAC 00:1A:2B:3C:4D:5E → <code>021A:2BFF:FE3C:4D5E</code>. DHCPv6 is the stateful alternative.</li>
+    <li>Transition: <b>dual stack</b> (run both), <b>tunnelling</b> (IPv6 inside IPv4, e.g. 6to4), <b>translation</b> (NAT64).</li>
+  </ul>
+  <div class="callout recap"><div class="ct">✔ Must remember</div><p>128 bits, 8 × 16-bit hex groups; :: once only. Global 2000::/3, link-local FE80::/10, unique local FC00::/7, multicast FF00::/8, loopback ::1. No broadcast. 40-byte header; hop limit; NDP replaces ARP; EUI-64 inserts FFFE and flips bit 7.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q":"How many bits are in an IPv6 address?","o":["32","64","128","256"],"a":2,"e":"128 bits = 8 groups × 16 bits.","h":"Four times IPv4."},
+    {"q":"Which is a correct compression of 2001:0DB8:0000:0000:0001:0000:0000:0001?","o":["2001:DB8::1::1","2001:DB8::1:0:0:1","2001:DB8:0:0:1::1:1","2001:DB8:1:1"],"a":1,"e":"Use :: once, for the first run of zero groups: 2001:DB8::1:0:0:1.","h":"‘::’ may appear only once."},
+    {"q":"Which prefix identifies an IPv6 link-local address?","o":["FF00::/8","FE80::/10","2000::/3","FC00::/7"],"a":1,"e":"Link-local addresses start with FE80.","h":"FE80."},
+    {"q":"Which address type does IPv6 NOT have?","o":["Anycast","Multicast","Broadcast","Unicast"],"a":2,"e":"IPv6 uses multicast (e.g. FF02::1) instead of broadcast.","h":"Replaced by multicast."},
+    {"q":"The IPv6 loopback address is …","o":["::","::1","FE80::1","127.0.0.1"],"a":1,"e":"::1/128.","h":"All zeros then 1."},
+    {"q":"What is the size of the IPv6 base header?","o":["20 bytes","40 bytes","60 bytes","Variable 20–60"],"a":1,"e":"Fixed 40 bytes; options go in extension headers.","h":"Fixed size."},
+    {"q":"Which protocol replaces ARP in IPv6?","o":["DHCPv6","Neighbor Discovery (ICMPv6)","RARP","IGMP"],"a":1,"e":"NDP uses neighbor solicitation and advertisement messages.","h":"Part of ICMPv6."},
+    {"q":"In modified EUI-64, which value is inserted in the middle of the MAC address?","o":["FFFF","FFFE","FE80","0000"],"a":1,"e":"FFFE is inserted between the OUI and the device part, and the 7th bit is flipped.","h":"F-F-F-E."},
+    {"q":"Which IPv6 field replaces IPv4’s TTL?","o":["Flow label","Next header","Hop limit","Traffic class"],"a":2,"e":"Hop limit is decremented at each router.","h":"Counts hops."},
+    {"q":"Running IPv4 and IPv6 at the same time on the same devices is called …","o":["Tunnelling","Dual stack","NAT64","6to4"],"a":1,"e":"Dual stack = both protocol stacks side by side.","h":"Two stacks."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-routing" data-title="Routing and routing protocols" data-part="Part III · The network layer">
+  <header>
+    <div class="kicker">The network layer</div>
+    <h2 class="title">Routing and routing protocols</h2>
+    <p class="lede">A router forwards each packet by the most specific matching route; routing protocols fill the table automatically, and administrative distance decides between them.</p>
+  </header>
+  <h3>How a router decides</h3>
+  <ol>
+    <li><b>Longest prefix match</b>: among all routes matching the destination, use the one with the longest prefix (most specific).</li>
+    <li>If two sources offer the same prefix, the lower <b>administrative distance (AD)</b> (trustworthiness) wins.</li>
+    <li>Within one protocol, the lower <b>metric</b> wins (RIP: hop count; OSPF: cost; EIGRP: bandwidth + delay).</li>
+    <li>No match → <b>default route</b> (0.0.0.0/0, the “gateway of last resort”), else drop and send ICMP unreachable.</li>
+  </ol>
+  <div class="widget" data-widget="routeLookup"></div>
+  <div class="table-wrap"><table class="data">
+    <tr><th>Route source</th><th>AD</th><th>Route source</th><th>AD</th></tr>
+    <tr><td>Connected</td><td>0</td><td>OSPF</td><td>110</td></tr>
+    <tr><td>Static</td><td>1</td><td>IS-IS</td><td>115</td></tr>
+    <tr><td>EIGRP summary</td><td>5</td><td>RIP</td><td>120</td></tr>
+    <tr><td>External BGP</td><td>20</td><td>External EIGRP</td><td>170</td></tr>
+    <tr><td>Internal EIGRP</td><td>90</td><td>Internal BGP</td><td>200</td></tr>
+    <tr><td colspan="4">255 = unknown / never used</td></tr>
+  </table></div>
+  <h3>Static routing</h3>
+  <div class="callout code"><div class="ct">⌨ On a Cisco device</div>
+<pre>R1(config)# ip route 192.168.20.0 255.255.255.0 10.0.0.2      ! next hop
+R1(config)# ip route 0.0.0.0 0.0.0.0 203.0.113.1               ! default route
+R1(config)# ip route 192.168.20.0 255.255.255.0 10.0.1.2 130   ! floating static (AD 130)
+R1# show ip route
+Codes: C connected, L local, S static, R RIP, O OSPF, D EIGRP, B BGP, * candidate default</pre></div>
+  <p>A <b>floating static route</b> has an AD set higher than the dynamic protocol, so it is used only as a backup.</p>
+  <h3>Dynamic routing protocols</h3>
+  <div class="table-wrap"><table class="data">
+    <tr><th>Protocol</th><th>Type</th><th>Metric / algorithm</th><th>Key facts</th></tr>
+    <tr><td><b>RIP</b> (v1, v2)</td><td>Distance vector, IGP</td><td>Hop count (max <b>15</b>; 16 = unreachable); Bellman-Ford</td><td>Updates every 30 s; v1 classful broadcast, v2 classless multicast 224.0.0.9; UDP 520</td></tr>
+    <tr><td><b>OSPF</b></td><td>Link state, IGP, open standard</td><td>Cost = reference BW (100 Mbps) / interface BW; <b>Dijkstra SPF</b></td><td>Areas, backbone <b>area 0</b>; DR/BDR on multi-access; multicast 224.0.0.5 / .6; hello 10 s, dead 40 s; IP protocol 89</td></tr>
+    <tr><td><b>EIGRP</b></td><td>Advanced distance vector (“hybrid”), originally Cisco</td><td>Bandwidth + delay (composite); <b>DUAL</b></td><td>Successor / feasible successor; multicast 224.0.0.10; AD 90</td></tr>
+    <tr><td><b>BGP</b></td><td>Path vector, <b>EGP</b></td><td>Path attributes (AS-path…)</td><td>Routes between autonomous systems (the Internet); TCP port 179</td></tr>
+    <tr><td>IS-IS</td><td>Link state, IGP</td><td>Dijkstra</td><td>Used by large ISPs</td></tr>
+  </table></div>
+  <ul>
+    <li><b>IGP</b> routes inside one <b>autonomous system (AS)</b>; <b>EGP</b> (BGP) between ASes.</li>
+    <li><b>Distance vector</b>: share the whole table with neighbours periodically (“routing by rumour”); slow convergence and <b>count-to-infinity</b>, fixed by <b>split horizon</b>, <b>route poisoning</b>, <b>poison reverse</b> and <b>hold-down timers</b>.</li>
+    <li><b>Link state</b>: flood link-state advertisements (LSAs) so every router has the full map, then run SPF. Faster convergence, more CPU/memory.</li>
+    <li><b>First-hop redundancy</b> (a backup default gateway): <b>HSRP</b> (Cisco), <b>VRRP</b> (open), <b>GLBP</b> (Cisco, load balancing).</li>
+  </ul>
+  <div class="callout recap"><div class="ct">✔ Must remember</div><p>Longest prefix match first, then AD, then metric. AD: connected 0, static 1, eBGP 20, EIGRP 90, OSPF 110, RIP 120, iBGP 200. RIP hop count max 15; OSPF cost, Dijkstra, area 0; EIGRP DUAL; BGP path vector between ASes, TCP 179. Default route 0.0.0.0/0.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q":"A router has routes 10.0.0.0/8, 10.1.0.0/16 and 10.1.1.0/24. Where does a packet to 10.1.1.5 go?","o":["10.0.0.0/8","10.1.0.0/16","10.1.1.0/24","Default route"],"a":2,"e":"All three match; the longest prefix (/24) wins.","h":"Most specific."},
+    {"q":"The same network is learned by OSPF and RIP. Which is installed?","o":["RIP (AD 120)","OSPF (AD 110)","Both, load balanced","The one with fewer hops"],"a":1,"e":"Lower administrative distance wins: OSPF 110 &lt; RIP 120.","h":"Compare AD."},
+    {"q":"Default administrative distance of a static route?","o":["0","1","90","110"],"a":1,"e":"Connected 0, static 1.","h":"Just above connected."},
+    {"q":"Maximum hop count of RIP is …","o":["15","16","255","100"],"a":0,"e":"15 hops; 16 means unreachable.","h":"16 = infinity."},
+    {"q":"OSPF uses which algorithm?","o":["Bellman-Ford","Dijkstra (SPF)","DUAL","Path vector"],"a":1,"e":"Link-state protocols compute shortest paths with Dijkstra’s SPF.","h":"Shortest path first."},
+    {"q":"Which protocol routes between autonomous systems on the Internet?","o":["OSPF","RIP","EIGRP","BGP"],"a":3,"e":"BGP is the exterior gateway (path-vector) protocol.","h":"Border."},
+    {"q":"The OSPF backbone area is …","o":["Area 1","Area 0","Area 255","Any area"],"a":1,"e":"All areas must connect to area 0.","h":"Zero."},
+    {"q":"Which is the default route in IPv4?","o":["255.255.255.255/32","0.0.0.0/0","127.0.0.0/8","0.0.0.0/32"],"a":1,"e":"0.0.0.0/0 matches every destination (with the shortest possible prefix).","h":"Matches everything."},
+    {"q":"Which technique stops a router advertising a route back out of the interface it learned it on?","o":["Hold-down timer","Split horizon","Route poisoning","Triggered update"],"a":1,"e":"Split horizon prevents simple two-node loops.","h":"Don’t tell it back."},
+    {"q":"EIGRP’s loop-free path algorithm is …","o":["SPF","DUAL","Bellman-Ford only","STP"],"a":1,"e":"Diffusing Update Algorithm with successors and feasible successors.","h":"Diffusing."},
+    {"q":"A static route configured with AD 200 while OSPF also knows the network is called …","o":["Default route","Floating static route","Summary route","Host route"],"a":1,"e":"It ‘floats’ above OSPF and is used only if OSPF loses the route.","h":"Backup."},
+    {"q":"In <code>show ip route</code>, the code <b>D</b> means …","o":["Default","Directly connected","EIGRP","DHCP"],"a":2,"e":"C connected, S static, O OSPF, R RIP, D EIGRP (from DUAL), B BGP.","h":"DUAL."},
+    {"q":"BGP runs over …","o":["UDP 520","TCP 179","IP protocol 89","UDP 179"],"a":1,"e":"BGP sessions are TCP connections on port 179.","h":"Reliable transport."}
+  ]</script></div>
+</section>

@@ -1,0 +1,145 @@
+
+<!-- ============================================================ PART V -->
+<section class="chapter" id="ch-cs" data-title="Computer fundamentals quick review" data-part="Part V · Beyond networking">
+  <header>
+    <div class="kicker">Beyond networking</div>
+    <h2 class="title">Computer fundamentals quick review</h2>
+    <p class="lede">ICT admission MCQs often include number systems, logic, hardware, operating systems, databases and programming basics; this is the compact version.</p>
+  </header>
+  <h3>Number systems</h3>
+  <p>Base 2 (binary), 8 (octal), 10 (decimal), 16 (hexadecimal: 0–9, A=10 … F=15). One hex digit = 4 bits; one octal digit = 3 bits.</p>
+  <ul>
+    <li>Binary → decimal: add place values. \(1011.101_2 = 8+2+1+0.5+0.125 = 11.625\).</li>
+    <li>Decimal → binary: divide by 2, read remainders bottom-up. \(45 = 101101_2\).</li>
+    <li>Binary ↔ hex: group 4 bits. \(1010\,1111_2 = \text{AF}_{16} = 175\). \(2\text{F}_{16} = 47\). \(17_8 = 15\).</li>
+    <li><b>Two’s complement</b> (negative numbers): invert all bits and add 1. −5 in 8 bits: 00000101 → 11111010 → <b>11111011</b>. Range of \(n\)-bit signed: \(-2^{n-1}\) to \(2^{n-1}-1\) (8 bits: −128 … 127).</li>
+    <li>Codes: <b>ASCII</b> 7-bit (128 characters; ‘A’ = 65, ‘a’ = 97, ‘0’ = 48), extended 8-bit; <b>Unicode</b> (UTF-8 variable 1–4 bytes, supports Bangla); <b>BCD</b> (each decimal digit in 4 bits); <b>Gray code</b> (one bit changes between successive values).</li>
+  </ul>
+  <div class="widget" data-widget="baseConv"></div>
+  <h3>Logic gates and Boolean algebra</h3>
+  <div class="table-wrap"><table class="data">
+    <tr><th>A</th><th>B</th><th>AND</th><th>OR</th><th>NAND</th><th>NOR</th><th>XOR</th><th>XNOR</th></tr>
+    <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+    <tr><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+    <tr><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+    <tr><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+  </table></div>
+  <p><b>NAND and NOR are universal gates</b> (any circuit can be built from one of them). <b>De Morgan</b>: \(\overline{A\cdot B} = \bar A + \bar B\), \(\overline{A+B} = \bar A\cdot\bar B\). Identities: \(A + A\cdot B = A\) (absorption), \(A + \bar A = 1\), \(A\cdot\bar A = 0\). A <b>half adder</b> = XOR (sum) + AND (carry); a <b>full adder</b> adds a carry-in. A <b>multiplexer</b> selects one of many inputs; a <b>decoder</b> turns \(n\) inputs into \(2^n\) outputs; <b>flip-flops</b> (SR, JK, D, T) store 1 bit and build registers and counters.</p>
+  <h3>Computer organisation</h3>
+  <ul>
+    <li><b>CPU</b> = ALU + control unit + registers. Program counter (PC) holds the next instruction address; instruction register (IR) the current one; MAR/MDR talk to memory. Fetch → decode → execute cycle. <b>Von Neumann</b> architecture: one memory for data and instructions; Harvard: separate.</li>
+    <li>Memory hierarchy (fast/small → slow/large): <b>registers → cache (L1, L2, L3) → main memory (RAM) → SSD/HDD</b>. RAM is volatile (SRAM for cache, DRAM for main memory); ROM/PROM/EPROM/EEPROM/flash are non-volatile. BIOS/UEFI firmware lives in ROM/flash.</li>
+    <li>Units: 1 byte = 8 bits; nibble = 4 bits; 1 KB = 1024 bytes (in memory sizes); 1 MB = 1024 KB; GB, TB, PB.</li>
+    <li>Buses: data, address (\(n\) address lines → \(2^n\) addressable locations), control. Input/output devices; ports (USB, HDMI).</li>
+    <li>Generations: vacuum tubes → transistors → ICs → microprocessors (VLSI) → AI. ENIAC was an early electronic computer; Charles Babbage designed the Analytical Engine (“father of the computer”).</li>
+  </ul>
+  <h3>Operating systems</h3>
+  <ul>
+    <li>OS roles: process, memory, file, device management; security; user interface. Kernel types: monolithic, microkernel. Examples: Windows, Linux, macOS, Android (Linux kernel), iOS.</li>
+    <li><b>Process</b> (program in execution, own memory) vs <b>thread</b> (lightweight unit inside a process, shares memory). States: new, ready, running, waiting, terminated. Context switch.</li>
+    <li>CPU scheduling: FCFS, <b>SJF</b> (minimum average waiting time), priority, <b>round robin</b> (time quantum, good for time-sharing). Starvation fixed by aging.</li>
+    <li><b>Deadlock</b> needs four conditions together: <b>mutual exclusion, hold and wait, no pre-emption, circular wait</b>. Avoidance: Banker’s algorithm.</li>
+    <li>Memory: paging (fixed-size pages and frames, no external fragmentation), segmentation, <b>virtual memory</b>, page fault, <b>thrashing</b> (too much paging). Page replacement: FIFO, LRU, optimal. Semaphores and mutexes for synchronisation.</li>
+  </ul>
+  <h3>Databases</h3>
+  <ul>
+    <li><b>DBMS</b> / RDBMS (MySQL, PostgreSQL, Oracle, SQL Server). Table = relation, row = tuple, column = attribute.</li>
+    <li>Keys: <b>primary key</b> (unique, not null), candidate, <b>foreign key</b> (refers to another table’s primary key), composite, super key.</li>
+    <li>SQL: <b>DDL</b> (CREATE, ALTER, DROP, TRUNCATE), <b>DML</b> (SELECT, INSERT, UPDATE, DELETE), DCL (GRANT, REVOKE), TCL (COMMIT, ROLLBACK). <code>SELECT name FROM student WHERE cgpa &gt; 3.5 ORDER BY name;</code> GROUP BY with HAVING; JOINs (inner, left, right, full).</li>
+    <li><b>Normalisation</b>: 1NF (atomic values), 2NF (no partial dependency on part of a composite key), 3NF (no transitive dependency), BCNF. Transactions are <b>ACID</b>: atomicity, consistency, isolation, durability.</li>
+    <li>E-R model: entity, attribute, relationship (1:1, 1:N, M:N). NoSQL: document (MongoDB), key-value, column, graph.</li>
+  </ul>
+  <h3>Programming and data structures</h3>
+  <ul>
+    <li><b>Stack</b> = LIFO (push/pop; function calls, undo, expression evaluation). <b>Queue</b> = FIFO (enqueue/dequeue; scheduling, BFS). Linked list, tree, graph, hash table (average O(1) lookup).</li>
+    <li>Binary tree traversals: pre-order (root-left-right), <b>in-order</b> (left-root-right; gives sorted order in a BST), post-order. BFS uses a queue, DFS a stack.</li>
+    <li>Complexity: linear search O(n); <b>binary search O(log n)</b> (needs sorted data); bubble/selection/insertion sort O(n²); <b>merge sort O(n log n)</b> always; <b>quick sort</b> O(n log n) average, O(n²) worst; heap sort O(n log n).</li>
+    <li>OOP pillars: <b>encapsulation, inheritance, polymorphism, abstraction</b>. Overloading (compile time) vs overriding (run time). Compiler (whole program → machine code) vs interpreter (line by line). C, C++, Java (JVM bytecode), Python (interpreted).</li>
+    <li>Software engineering: SDLC (requirements → design → implementation → testing → deployment → maintenance); models waterfall, spiral, agile/Scrum; testing black-box vs white-box; unit, integration, system, acceptance.</li>
+  </ul>
+  <div class="callout recap"><div class="ct">✔ Must remember</div><p>Two’s complement = invert + 1; 8-bit range −128…127. NAND/NOR universal; De Morgan. Registers &gt; cache &gt; RAM &gt; disk. Deadlock’s 4 conditions. Stack LIFO, queue FIFO; binary search O(log n); merge sort O(n log n). Primary vs foreign key; DDL vs DML; ACID; 1NF/2NF/3NF.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q":"\\(101101_2\\) in decimal is …","o":["43","45","47","53"],"a":1,"e":"32 + 8 + 4 + 1 = 45.","h":"Add the place values of the 1s."},
+    {"q":"Hexadecimal 2F equals decimal …","o":["31","47","45","215"],"a":1,"e":"2 × 16 + 15 = 47.","h":"F = 15."},
+    {"q":"The 8-bit two’s complement of −5 is …","o":["10000101","11111010","11111011","00000101"],"a":2,"e":"00000101 → invert 11111010 → +1 = 11111011.","h":"Invert, then add 1."},
+    {"q":"Which gates are universal?","o":["AND and OR","NAND and NOR","XOR and XNOR","NOT only"],"a":1,"e":"Any Boolean function can be built using only NAND (or only NOR) gates.","h":"Negated gates."},
+    {"q":"XOR of 1 and 1 is …","o":["0","1","2","undefined"],"a":0,"e":"XOR is 1 only when the inputs differ.","h":"Exclusive OR."},
+    {"q":"Which memory is the fastest?","o":["Cache","RAM","Registers","SSD"],"a":2,"e":"Registers are inside the CPU and are the fastest storage.","h":"Inside the CPU."},
+    {"q":"Which is NOT one of the four necessary conditions for deadlock?","o":["Mutual exclusion","Hold and wait","Pre-emption","Circular wait"],"a":2,"e":"The condition is NO pre-emption; allowing pre-emption breaks deadlock.","h":"One of these is the opposite."},
+    {"q":"A stack follows which order?","o":["FIFO","LIFO","Priority","Random"],"a":1,"e":"Last in, first out.","h":"A pile of plates."},
+    {"q":"Time complexity of binary search on n sorted items?","o":["O(n)","O(log n)","O(n log n)","O(1)"],"a":1,"e":"Each step halves the search space.","h":"Halving."},
+    {"q":"Which SQL command belongs to DDL?","o":["SELECT","UPDATE","CREATE","INSERT"],"a":2,"e":"DDL defines structure: CREATE, ALTER, DROP, TRUNCATE.","h":"Defines structure."},
+    {"q":"A foreign key …","o":["uniquely identifies rows of its own table","refers to the primary key of another table","must be numeric","cannot be NULL ever"],"a":1,"e":"It links tables by referencing a primary (or candidate) key elsewhere.","h":"Foreign = another table."},
+    {"q":"Which traversal of a binary search tree gives sorted output?","o":["Pre-order","In-order","Post-order","Level-order"],"a":1,"e":"Left, root, right visits keys in ascending order.","h":"Root in the middle."},
+    {"q":"With 16 address lines, how many memory locations can be addressed?","o":["16","256","65,536","1,048,576"],"a":2,"e":"\\(2^{16} = 65{,}536\\).","h":"\\(2^n\\)."},
+    {"q":"Which OOP concept means one interface, many implementations?","o":["Encapsulation","Inheritance","Polymorphism","Abstraction"],"a":2,"e":"Polymorphism: the same call behaves differently depending on the object.","h":"Many forms."},
+    {"q":"ASCII code of ‘A’ is …","o":["65","97","48","64"],"a":0,"e":"‘A’ = 65, ‘a’ = 97, ‘0’ = 48.","h":"Uppercase comes first."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-aptitude" data-title="Aptitude and English quick review" data-part="Part V · Beyond networking">
+  <header>
+    <div class="kicker">Beyond networking</div>
+    <h2 class="title">Aptitude and English quick review</h2>
+    <p class="lede">If the test has a general section, these are the patterns that come up most, each with a fast method.</p>
+  </header>
+  <h3>Quantitative shortcuts</h3>
+  <div class="table-wrap"><table class="data">
+    <tr><th>Topic</th><th>Method</th><th>Example</th></tr>
+    <tr><td>Percent change in a row</td><td>Net = \(a + b + ab/100\)</td><td>+20% then −20% → \(20 - 20 - 4 = -4\%\)</td></tr>
+    <tr><td>Time and work</td><td>Add rates: \(1/a + 1/b\)</td><td>A 10 days, B 15 days → \(1/10+1/15 = 1/6\) → 6 days</td></tr>
+    <tr><td>Speed</td><td>km/h × 5/18 = m/s</td><td>72 km/h = 20 m/s; crosses a pole in 18 s → train 360 m</td></tr>
+    <tr><td>Average</td><td>Sum = average × count</td><td>5 numbers avg 20; remove one → avg of 4 is 18 → removed \(100-72 = 28\)</td></tr>
+    <tr><td>Ratio</td><td>Split total by parts</td><td>64 in 3:5 → 24 and 40</td></tr>
+    <tr><td>Simple interest</td><td>\(I = P r t / 100\)</td><td>5000 at 8% for 3 years → 1200</td></tr>
+    <tr><td>Compound interest</td><td>\(A = P(1 + r/100)^t\)</td><td>1000 at 10% for 2 years → 1210</td></tr>
+    <tr><td>Probability</td><td>favourable / total</td><td>Two coins both heads → 1/4; a die shows a prime → 3/6 = 1/2</td></tr>
+    <tr><td>Clock angle</td><td>\(|30H - 5.5M|\)</td><td>3:30 → \(|90 - 165| = 75°\)</td></tr>
+    <tr><td>Series</td><td>Look at differences, squares, cubes, primes</td><td>2, 6, 12, 20, 30, ? → \(n(n+1)\) → 42</td></tr>
+    <tr><td>Coding</td><td>Letter positions A = 1 … Z = 26</td><td>CAT = 3-1-20; so DOG = 4-15-7</td></tr>
+  </table></div>
+  <h3>English: frequent rules</h3>
+  <ul>
+    <li><b>Subject–verb agreement</b>: <i>each, every, either, neither, one of</i> take a singular verb (“Each of the boys <b>has</b> a book”). Two subjects joined by <i>and</i> → plural; by <i>or/nor</i> → verb agrees with the nearer one.</li>
+    <li><b>Prepositions</b>: good <b>at</b>, interested <b>in</b>, depend <b>on</b>, since <b>2020</b> (point of time) but for <b>three years</b> (duration), <b>on</b> Monday, <b>in</b> July, <b>at</b> 5 pm.</li>
+    <li><b>Articles</b>: <i>an</i> before a vowel <b>sound</b> (an hour, an MBA), <i>a</i> before a consonant sound (a university, a one-way road).</li>
+    <li><b>Tense</b>: present perfect with <i>since/for</i> (“has been working since 2020”); no future tense after <i>if/when</i> in time clauses (“when he <b>comes</b>”).</li>
+    <li>Common vocabulary: abundant = plentiful; candid = frank; obsolete = outdated; diligent = hard-working; transparent ↔ opaque; scarce ↔ plentiful; one-word: polyglot (knows many languages), omnipotent (all-powerful), anonymous (name unknown), bilingual (two languages).</li>
+  </ul>
+  <div class="callout warn"><div class="ct">⚠ Honest note</div><p>No source confirms that the VU-SICIP test has a general section. Spend no more than about one-tenth of your time here unless an official pattern says otherwise.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q":"Next number: 2, 6, 12, 20, 30, ?","o":["40","42","44","36"],"a":1,"e":"Terms are \\(n(n+1)\\): 6 × 7 = 42 (differences 4, 6, 8, 10, 12).","h":"Look at the differences."},
+    {"q":"A finishes a job in 10 days, B in 15 days. Together they take …","o":["5 days","6 days","12.5 days","25 days"],"a":1,"e":"\\(1/10 + 1/15 = 5/30 = 1/6\\).","h":"Add the daily rates."},
+    {"q":"A price rises 20% and then falls 20%. Net change?","o":["0%","4% decrease","4% increase","2% decrease"],"a":1,"e":"\\(20 - 20 + (20\\times-20)/100 = -4\\%\\).","h":"Not zero."},
+    {"q":"A train at 72 km/h passes a pole in 18 seconds. Its length is …","o":["360 m","1296 m","400 m","180 m"],"a":0,"e":"72 × 5/18 = 20 m/s × 18 s = 360 m.","h":"Convert to m/s."},
+    {"q":"Angle between the clock hands at 3:30?","o":["90°","75°","60°","105°"],"a":1,"e":"\\(|30\\times3 - 5.5\\times30| = |90-165| = 75°\\).","h":"\\(|30H - 5.5M|\\)."},
+    {"q":"Simple interest on 5000 Tk at 8% per year for 3 years?","o":["1000","1200","1500","400"],"a":1,"e":"5000 × 8 × 3 / 100 = 1200.","h":"\\(Prt/100\\)."},
+    {"q":"If CAT is coded 3120, DOG is coded …","o":["4157","4156","3157","4147"],"a":0,"e":"D = 4, O = 15, G = 7.","h":"Alphabet positions."},
+    {"q":"Choose the correct sentence.","o":["Each of the boys have a book.","Each of the boys has a book.","Each of the boy has a book.","Each of the boys having a book."],"a":1,"e":"‘Each’ is singular → has.","h":"Each = one by one."},
+    {"q":"She has been working here ___ 2020.","o":["for","since","from","at"],"a":1,"e":"‘Since’ marks a point in time; ‘for’ marks a duration.","h":"Point in time."},
+    {"q":"Synonym of ABUNDANT:","o":["Scarce","Plentiful","Rare","Small"],"a":1,"e":"Abundant = existing in large quantities.","h":"Lots of it."},
+    {"q":"Antonym of TRANSPARENT:","o":["Clear","Opaque","Visible","Bright"],"a":1,"e":"Opaque: light does not pass through.","h":"Cannot see through."},
+    {"q":"A person who speaks many languages is a …","o":["Linguist only","Polyglot","Bilingual","Monoglot"],"a":1,"e":"Polyglot = many languages; bilingual = two.","h":"Poly = many."},
+    {"q":"He is waiting for ___ hour.","o":["a","an","the","no article"],"a":1,"e":"‘Hour’ starts with a vowel sound (silent h) → an.","h":"Sound, not spelling."}
+  ]</script></div>
+</section>
+
+<!-- ============================================================ PART VI -->
+<section class="chapter" id="ch-mock" data-title="Timed mock test" data-part="Part VI · Practice">
+  <header>
+    <div class="kicker">Practice</div>
+    <h2 class="title">Timed mock test</h2>
+    <p class="lede">A random paper from every chapter’s question bank, timed at one minute per question, with a per-topic score at the end.</p>
+  </header>
+  <p>Take a mock test after each part, and two or three in the last days before the exam. Aim for <b>80% or more</b>. After each attempt, open the chapters where you scored lowest and re-read their “Must remember” boxes.</p>
+  <div class="callout paper"><div class="ct">🎯 Exam-day strategy</div>
+    <ul>
+      <li>Read the instructions for <b>negative marking</b>. If wrong answers cost marks, skip questions where you cannot eliminate at least two options.</li>
+      <li>First pass: answer everything you know instantly. Second pass: calculations (subnetting, Nyquist/Shannon, ALOHA). Never spend 3 minutes on one question in the first pass.</li>
+      <li>For subnetting, write the mask row <code>128 192 224 240 248 252 254 255</code> on your rough sheet before starting.</li>
+      <li>Watch for “NOT”, “EXCEPT”, “most appropriate” in the question stem.</li>
+      <li>For the <b>interview</b> afterwards: be ready to explain the OSI model, subnet a /24 on a whiteboard, describe what happens when you type a URL (DNS → ARP → TCP handshake → HTTP), why you want CCNA, and your availability for the 4-month training plus Japanese classes.</li>
+    </ul>
+  </div>
+  <div class="widget" data-widget="mockExam"></div>
+</section>
