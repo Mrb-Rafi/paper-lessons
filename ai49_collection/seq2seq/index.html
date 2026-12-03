@@ -1,0 +1,1092 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seq2Seq · Interactive Web Book · Modern AI in 49 Papers</title>
+<meta name="description" content="An interactive web book that teaches Sequence to Sequence Learning with Neural Networks (Sutskever, Vinyals and Le, NIPS 2014) from absolute zero, with live widgets for every idea and every equation. Lesson 6 of Modern AI in 49 Papers.">
+<link rel="icon" href="../cover.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="../shared/book.css">
+<style>
+  :root { --accent: #1f7a7a; --accent-soft: #dcf0ef; --accent-ink: #145454; }
+  :root[data-theme="dark"] { --accent: #5cc8c4; --accent-soft: #16302f; --accent-ink: #a5e6e3; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --accent: #5cc8c4; --accent-soft: #16302f; --accent-ink: #a5e6e3; } }
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  .widget svg { max-width: 100%; height: auto; }
+  .widget canvas { max-width: 100%; }
+  table.data th, .mtab th { text-transform: none; letter-spacing: 0; }
+  .widget code { font-size: 12px; }
+  .widget select { max-width: 100%; min-width: 0; }
+  .widget .controls, .widget .controls > * { min-width: 0; max-width: 100%; }
+  @media (max-width: 600px) { .widget select { max-width: calc(100vw - 130px); } }
+  .callout code { overflow-wrap: anywhere; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+</head>
+<body data-store="ai49:seq2seq:" data-lesson="seq2seq" data-theme-key="ai49:theme">
+
+<div class="topbar">
+  <button class="icon-btn" id="menuBtn" aria-label="Open contents">☰</button>
+  <a class="brand" href="#top"><span class="mark">S2S</span><span>Interactive Web Book</span></a>
+  <a class="icon-btn home-link" href="../" title="Modern AI in 49 Papers">← 49 Papers</a>
+  <div class="spacer"></div>
+  <div class="progress-wrap" title="Chapters marked as read"><div class="progress-bar" id="progressBar"></div></div>
+  <span class="progress-label" id="progressLabel"></span>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Light / dark">◐</button>
+</div>
+
+<div class="layout">
+<nav class="sidebar" id="toc" aria-label="Contents"></nav>
+<main>
+
+<!-- ============================================================ COVER -->
+<div class="hero" id="top">
+  <div class="eyebrow">Modern AI in 49 Papers · Lesson 6</div>
+  <div class="lesson-strip" id="lessonStrip"></div>
+  <h1>Seq2Seq,<br><em>from zero.</em></h1>
+  <p class="sub">In 2014 three researchers at Google built a translator out of almost nothing: one recurrent network reads an English sentence and squeezes it into a list of numbers, a second one unrolls that list into French, word by word, until it decides to stop. No grammar, no dictionary, no phrase table, and one odd trick: the English was fed in <em>backwards</em>. It beat a mature statistical system, 34.8 against 33.3, and gave the field its standard shape, encode then decode. This book starts from “how does a network read a word?”, builds an LSTM gate by gate, and ends with every equation, table and figure of the paper. You need no background: every idea comes with something to play with.</p>
+  <p class="meta">Based on <a href="https://arxiv.org/abs/1409.3215">Ilya Sutskever, Oriol Vinyals and Quoc V. Le, “Sequence to Sequence Learning with Neural Networks”, NIPS 2014 (arXiv:1409.3215)</a>. The authors released no code; the reference code is <a href="https://github.com/tensorflow/tensorflow/blob/v0.11.0/tensorflow/python/ops/seq2seq.py">TensorFlow v0.11.0, seq2seq.py</a> and its translation example, which cites the paper. This book is an independent educational companion, not an official publication of the authors.</p>
+  <div class="hero-demo"><div class="widget" data-widget="heroDemo"></div></div>
+  <div class="btn-row">
+    <a class="btn primary" href="#ch-seq">Start reading →</a>
+    <a class="btn" id="resumeBtn" href="#">Resume where you left off</a>
+    <a class="btn" href="https://arxiv.org/abs/1409.3215">The paper</a>
+    <a class="btn" href="https://github.com/tensorflow/tensorflow/blob/v0.11.0/tensorflow/python/ops/seq2seq.py">Reference code</a>
+  </div>
+</div>
+
+<section class="chapter" id="ch-howto" data-title="How to read this book" data-part="Front matter" data-nonum>
+  <header>
+    <div class="kicker">Front matter</div>
+    <h2 class="title">How to read this book</h2>
+    <p class="lede">43 short chapters, 5 parts, and more than 80 things you can poke.</p>
+  </header>
+  <p>This book assumes you know <strong>nothing</strong> about machine learning, language or translation. Every new idea arrives with a picture or a widget, and every equation is unpacked symbol by symbol. It is lesson 6 of <a href="../">Modern AI in 49 Papers</a>, the first lesson of Part B, and it stands on its own. (<a href="../word2vec/">Word2Vec</a> and <a href="../adam/">Adam</a> are useful but not needed.)</p>
+  <div class="roadmap">
+    <div class="card"><b>Part I · Foundations</b><span>Chapters 1–7. Sequences, words as vectors, neurons, softmax, gradient descent, language models and perplexity.</span></div>
+    <div class="card"><b>Part II · Networks with memory</b><span>Chapters 8–15. Recurrent networks (§2), backpropagation through time, vanishing gradients, and the LSTM, gate by gate and in depth.</span></div>
+    <div class="card"><b>Part III · The sequence-to-sequence model</b><span>Chapters 16–23. Fig. 1, the encoder and its vector \(v\), the decoder and Eq. (1), ⟨EOS⟩, 384 million parameters, and the reversed source (§2, §3.3).</span></div>
+    <div class="card"><b>Part IV · Training and decoding</b><span>Chapters 24–33. The data, objective, training recipe, clipping, batching and GPUs (§3.1–3.5); beam search and Eq. (2), ensembles, rescoring.</span></div>
+    <div class="card"><b>Part V · The evidence</b><span>Chapters 34–43. BLEU, Tables 1–3, Figs. 2 and 3, the untested plain RNN, related work, and what came next.</span></div>
+  </div>
+  <h3>Signposts</h3>
+  <div class="callout intuition"><div class="ct">💡 Intuition</div><p>Plain-language pictures of what is going on.</p></div>
+  <div class="callout math"><div class="ct">∑ The math</div><p>The precise statement, with every symbol explained. If the paper writes no formula, the text says so.</p></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>Where the idea appears, with numbers and words taken directly from the paper. Tags like <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.2</a> link to it. The text is the NIPS 2014 version; the arXiv version (v3) differs in a few places, for example the parameter count (380M against 384M) and “8,000 dimensional state”, and that is always said. Readings from Fig. 2 and Fig. 3 are approximate (≈).</p></div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p>The authors released no code. The book cites <a href="https://github.com/tensorflow/tensorflow/tree/v0.11.0/tensorflow/models/rnn/translate">TensorFlow v0.11.0’s translation example</a> (Apache 2.0) with line numbers. Its header cites this paper, but it differs: attention and GRU cells by default, 40,000-word vocabularies, 3 layers, a sampled softmax, batches of 64, bucketing with padding, forget bias 1, and a greedy decoder. The model in this page is this book’s own <a href="s2s.js">s2s.js</a>.</p></div>
+  <p>Widgets have a title, a one-line instruction, then controls. Your progress (chapters you mark as read, light/dark choice) is remembered in your own browser only.</p>
+  <div class="callout warn"><div class="ct">⚠ About the toy models</div><p>What is <b>exact</b>: the LSTM and RNN equations and their gradients (checked against finite differences), Eq. (1), the training recipe, beam search, BLEU, and the parameter count. What is a <b>toy</b>: the data and the sizes. In place of 12 million real sentence pairs we use a made-up corpus (“Petit monde”) of 4,850 short English sentences, 43 English and 47 French words, and a tiny made-up word-for-word language for the races. In place of 4 × 1,000 cells and 384 million parameters, our main translator has 32 cells and 15,584 parameters. They reproduce the paper’s <em>phenomena</em> (reversal helps, ensembles and beams help, LSTMs beat plain RNNs), not its numbers. Two exceptions are said where they happen: extra layers do not help the toy, and its sentence vectors cluster by meaning only in part. Every toy number is marked “toy”.</p></div>
+</section>
+
+<section class="chapter" id="ch-seq" data-title="Sequences in, sequences out" data-part="Part I · Foundations">
+  <header>
+    <div class="kicker">Foundations</div>
+    <h2 class="title">Sequences in, sequences out</h2>
+    <p class="lede">Sentences come in every length, but an ordinary network has a fixed number of slots. That mismatch is the paper’s problem.</p>
+  </header>
+  <p>Some questions have a fixed shape. “Which digit is in this 28×28 picture?” always has 784 numbers in and one of ten answers out. Others do not. A sentence to translate may have 4 words or 40. The answer may be longer, shorter, or in a different order. Such a list of items in order is a <strong>sequence</strong>, and turning one sequence into another is <strong>sequence-to-sequence</strong> learning.</p>
+  <p>An ordinary neural network is built with a fixed number of inputs. Try to feed it sentences:</p>
+  <div class="widget" data-widget="fixedSlots"></div>
+  <p>Even when the lengths fit, the words need not line up. Saying which word translates which is called an <strong>alignment</strong>. If the lines never cross, the alignment is <strong>monotonic</strong>. Translation breaks that constantly:</p>
+  <div class="widget" data-widget="alignView"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“Despite their flexibility and power, DNNs can only be applied to problems whose inputs and targets can be sensibly encoded with vectors of fixed dimensionality.” The paper calls this “a significant limitation”, and names speech recognition, machine translation and question answering as problems “best expressed with sequences whose lengths are not known a-priori”. It wants a <em>domain-independent</em> method: one that assumes almost nothing about what the sequences are <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §1</a>.</p></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>The paper also explains why deep networks are worth the trouble: they can do arbitrary parallel computation for a modest number of steps. Its striking example, from Razborov (1992): two hidden layers of quadratic size are enough to sort \(N\) numbers of \(N\) bits each <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §1</a>.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Why can’t the 5-slot network simply get more slots, say 200?", "o": ["Computers cannot store 200 slots", "There would still be a longest length, short inputs would be mostly padding, and every slot would have to learn about every word separately", "It would work perfectly"], "a": 1, "e": "A fixed size only moves the limit, and the same word in slot 3 and slot 7 meets different weights, so what is learned in one place does not carry over.", "h": "Think about what happens when the same word shows up in a different slot."},
+    {"q": "Which of these has a monotonic alignment?", "o": ["“John sees Mary” → “Jean voit Marie”", "“the happy dog” → “le chien heureux”", "“I gave her a card” → “je lui ai donné une carte”"], "a": 0, "e": "In the first, word k matches word k. In the second the adjective and noun swap; in the third the pronoun moves.", "h": "Look for crossing lines."},
+    {"q": "What does “domain-independent” mean for the paper’s method?", "o": ["It only works for English and French", "The same recipe should work for any pair of sequences, not only translation", "It needs no training data"], "a": 1, "e": "Nothing in the method is about language: it maps one list of symbols to another.", "h": "Does the method use any grammar rules?"}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-words" data-title="Words become numbers" data-part="Part I · Foundations">
+  <header>
+    <div class="kicker">Foundations</div>
+    <h2 class="title">Words become numbers</h2>
+    <p class="lede">A network reads numbers, so every word is first looked up in a fixed list and then replaced by a learned vector.</p>
+  </header>
+  <p>Cut a sentence into pieces called <strong>tokens</strong>. In this paper a token is a word or a punctuation mark. The fixed list of tokens a model knows is its <strong>vocabulary</strong>. A word outside it is <strong>out of vocabulary</strong> (OOV), and becomes one special token, <strong>UNK</strong> (“unknown”):</p>
+  <div class="widget" data-widget="vocabUnk"></div>
+  <p>A bare number like 23 says nothing about a word’s meaning. So each word gets a <strong>vector</strong>: a list of numbers, also pictured as an arrow. Two vectors are compared with the <strong>dot product</strong> (multiply entry by entry, add up) or by the angle between them:</p>
+  <div class="widget" data-widget="r_vectors"></div>
+  <p>The table holding one vector per word is the <strong>embedding</strong> table. Its entries are learned along with everything else. Here are real ones:</p>
+  <div class="widget" data-widget="embedLookup"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>A word with number \(k\) can be written as a <strong>one-hot vector</strong> \(o_k\): all zeros except a 1 at position \(k\). If \(E\) is the embedding table (one row per word, \(d\) columns), then</p>
+  \[ x = o_k^{\top} E = \text{row } k \text{ of } E. \]
+  <p>\(x\) is the word’s embedding, \(d\) its <strong>dimension</strong>. Multiplying by a one-hot vector just picks out a row, so programs look the row up directly. Tiny example: if \(E\) has rows \((1, 2)\), \((3, 4)\), \((5, 6)\), then word 1 (counting from 0) has \(x = (3, 4)\).</p>
+  </div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>The models use 1,000-dimensional word embeddings. The vocabularies are the 160,000 most frequent source words and the 80,000 most frequent target words, and “every out-of-vocabulary word was replaced with a special ‘UNK’ token” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.1</a>, <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.4</a>.</p></div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p>TensorFlow’s translation example reserves four numbers, 0 to 3, for padding, GO, EOS and UNK (<a class="cite" href="https://github.com/tensorflow/tensorflow/blob/v0.11.0/tensorflow/models/rnn/translate/data_utils.py#L38-L41">data_utils.py, lines 38–41</a>). This book’s toys use 0 for ⟨EOS⟩ and 1 for UNK.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "The embedding table has 160,000 rows and 1,000 columns. How many numbers is that?", "o": ["161,000", "160 million", "1.6 billion"], "a": 1, "e": "160,000 × 1,000 = 160,000,000. That single table is the largest part of the paper’s network.", "h": "Rows times columns."},
+    {"q": "Two different rare names are both replaced by UNK. Can the model tell them apart?", "o": ["Yes, from their spelling", "No: both get the same vector", "Only during training"], "a": 1, "e": "Once a word has become UNK, its identity is gone. The surrounding words are the only clue left.", "h": "What does the network receive for each?"},
+    {"q": "Who chooses the numbers in the embedding table?", "o": ["The authors, by hand", "Training, like every other parameter", "A dictionary"], "a": 1, "e": "They start as small random numbers and are adjusted by gradient descent.", "h": "They are parameters."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-neuron" data-title="Neurons, layers and matrices" data-part="Part I · Foundations">
+  <header>
+    <div class="kicker">Foundations</div>
+    <h2 class="title">Neurons, layers and matrices</h2>
+    <p class="lede">A neuron is a weighted sum followed by a bend; a layer of them is one matrix multiplication.</p>
+  </header>
+  <p>A <strong>neuron</strong> multiplies each input by a <strong>weight</strong>, adds the results and a <strong>bias</strong>, then bends the total with an <strong>activation function</strong>:</p>
+  <div class="widget" data-widget="r_neuron"></div>
+  <p>The two bends in this book squeeze any number into a small range. The <strong>sigmoid</strong> (written \(\mathrm{sigm}\) or \(\sigma\)) gives 0 to 1, like a dimmer switch. <strong>tanh</strong> gives −1 to 1:</p>
+  <div class="widget" data-widget="squash"></div>
+  <p>A row of neurons reading the same inputs is a <strong>layer</strong>. Put each neuron’s weights in one row of a table, a <strong>matrix</strong>, and the whole layer is one operation:</p>
+  <div class="widget" data-widget="matVec"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  \[ h = \mathrm{sigm}(W x), \qquad h_i = \mathrm{sigm}\Big(\sum_j W_{ij}\, x_j\Big), \qquad \mathrm{sigm}(z) = \frac{1}{1 + e^{-z}}. \]
+  <p>\(x\) is the input vector, \(W\) the weight matrix, \(W_{ij}\) the weight from input \(j\) to neuron \(i\), and \(h\) the layer’s output. The paper leaves biases out of its formulas (a bias is a weight on an extra input that is always 1). Tiny example: \(W = (1, -1)\), \(x = (2, 2)\): \(Wx = 0\) and \(\mathrm{sigm}(0) = 0.5\).</p>
+  </div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "A layer has 1,000 inputs and 1,000 neurons. How many weights (no biases)?", "o": ["2,000", "1,000,000", "1,000"], "a": 1, "e": "One weight for each input–neuron pair: 1,000 × 1,000.", "h": "Each neuron has a weight for every input."},
+    {"q": "What is the largest slope the sigmoid ever has?", "o": ["1", "0.25, at z = 0", "0.5"], "a": 1, "e": "The slope is s(1 − s), which is biggest when s = 0.5: 0.25. This number will explain a lot about recurrent networks.", "h": "Slide z to 0 in the squashing widget."},
+    {"q": "Which function would you use as a “gate” that is anywhere between shut and open?", "o": ["Sigmoid: its output lies between 0 and 1", "tanh: its output lies between −1 and 1", "Neither"], "a": 0, "e": "Multiplying by a number between 0 and 1 lets through anything from nothing to everything. LSTM gates are sigmoids.", "h": "You want multiplication by 0 to mean shut, 1 to mean open."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-softmax" data-title="From scores to probabilities" data-part="Part I · Foundations">
+  <header>
+    <div class="kicker">Foundations</div>
+    <h2 class="title">From scores to probabilities</h2>
+    <p class="lede">Softmax turns one score per word into a probability per word, and for a huge vocabulary that is the expensive part.</p>
+  </header>
+  <p>To choose the next word, the network computes one score (a <strong>logit</strong>) for every word it knows. The <strong>softmax</strong> turns scores into a <strong>probability distribution</strong>: positive numbers that add to 1.</p>
+  <div class="widget" data-widget="r_softmax"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  \[ p_i = \frac{e^{z_i}}{\sum_{k=1}^{V} e^{z_k}}. \]
+  <p>\(z_i\) is the score of word \(i\), \(V\) the vocabulary size, and \(p_i\) the probability of word \(i\). Exponentials make everything positive; dividing by the total makes the sum 1. Example: scores \((2, 1, 0)\) give \(e^2, e^1, e^0 = 7.39, 2.72, 1\), total 11.11, so \(p = (0.67, 0.24, 0.09)\).</p>
+  </div>
+  <p>The bottom line adds up all \(V\) words, for every single word the network writes. With 80,000 words that is serious work:</p>
+  <div class="widget" data-widget="softmaxCost"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“Each \(p(y_t \mid v, y_1, \dots, y_{t-1})\) distribution is represented with a softmax over all the words in the vocabulary” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §2</a>. They used “a naive softmax over 80,000 words at each output” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.4</a>: the plain formula above, with no shortcut.</p></div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p>The TensorFlow example takes a shortcut in training: a <em>sampled</em> softmax that compares the right word with 512 random ones (<a class="cite" href="https://github.com/tensorflow/tensorflow/blob/v0.11.0/tensorflow/models/rnn/translate/seq2seq_model.py#L93-L114">seq2seq_model.py, lines 93–114</a>). This differs from the paper.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "All 80,000 scores are equal. What probability does each word get?", "o": ["0", "1/80,000", "It depends on the score"], "a": 1, "e": "Equal scores give equal shares: 1/80,000 = 0.0000125.", "h": "Equal exponentials, divided by their sum."},
+    {"q": "You add 5 to every score. What happens to the probabilities?", "o": ["Nothing", "They all grow", "The largest one wins more"], "a": 0, "e": "Every exponential is multiplied by e⁵, and so is the total, so the ratios do not change.", "h": "e^(z+5) = e^z · e^5."},
+    {"q": "Why is the softmax slower than a whole LSTM layer here?", "o": ["Exponentials are slow", "It needs 80,000 × 1,000 multiplications per word, ten times an LSTM layer’s 8 million", "It must be trained twice"], "a": 1, "e": "80 million against 8 million per layer. The vocabulary is what makes it expensive.", "h": "Count multiplications."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-descent" data-title="Learning by walking downhill" data-part="Part I · Foundations">
+  <header>
+    <div class="kicker">Foundations</div>
+    <h2 class="title">Learning by walking downhill</h2>
+    <p class="lede">Measure how wrong the network is, find which way is downhill, take a small step, repeat.</p>
+  </header>
+  <p>The <strong>loss</strong> is one number saying how wrong the network is. All weights, biases and embeddings together are its <strong>parameters</strong>. The <strong>gradient</strong> says, for each parameter, how fast the loss rises if you increase it. <strong>Gradient descent</strong> moves every parameter a little against its gradient; the size of the step is the <strong>learning rate</strong>:</p>
+  <div class="widget" data-widget="r_descent"></div>
+  <p>The gradient of millions of parameters comes from <strong>backpropagation</strong>: run the network forwards, then apply the <strong>chain rule</strong> (multiply the local slopes) from the loss backwards. When one value feeds several places, the gradients that come back from them are <em>added</em>. That sum will be important in <a href="#ch-bptt">Chapter 10</a>. Here is a small network learning this way:</p>
+  <div class="widget" data-widget="r_trainNet"></div>
+  <p>Using all the data for every step is too slow. <strong>Stochastic gradient descent</strong> (<strong>SGD</strong>) uses a random handful, a <strong>minibatch</strong>; one pass through all the data is an <strong>epoch</strong>:</p>
+  <div class="widget" data-widget="noisyGrad"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  \[ g = \frac{1}{|B|}\sum_{b \in B} \frac{\partial\, \ell_b}{\partial \theta}, \qquad \theta \leftarrow \theta - \eta\, g. \]
+  <p>\(\theta\) (“theta”) stands for all parameters, \(B\) for the minibatch, \(|B|\) for how many examples it has, \(\ell_b\) for the loss on example \(b\), \(g\) for the averaged gradient, and \(\eta\) (“eta”) for the learning rate. Example: \(\theta = 2\), \(g = 0.5\), \(\eta = 0.7\): the new \(\theta\) is \(2 - 0.35 = 1.65\).</p>
+  </div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>Batches of 128 sequences; the summed gradient is divided by 128; plain SGD “without momentum”, learning rate 0.7 <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.4</a>.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "The gradient of a parameter is −2. Which way does gradient descent move it?", "o": ["Up", "Down", "It stays"], "a": 0, "e": "Step against the gradient: −η·(−2) is positive.", "h": "Subtract η times the gradient."},
+    {"q": "In the minibatch widget, going from batch 8 to batch 128 (16×) shrinks the spread by about…", "o": ["16×", "4×", "2×"], "a": 1, "e": "The noise falls with the square root of the batch size: √16 = 4.", "h": "The theory line shows 4/√n."},
+    {"q": "One value is used by three later computations. What gradient does it receive?", "o": ["The largest of the three", "The sum of the three", "Their product"], "a": 1, "e": "A change in the value affects the loss along all three paths, and the effects add.", "h": "All paths contribute."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-lm" data-title="Language models and the end of a sentence" data-part="Part I · Foundations">
+  <header>
+    <div class="kicker">Foundations</div>
+    <h2 class="title">Language models and the end of a sentence</h2>
+    <p class="lede">A language model predicts the next word; multiplying its predictions gives the probability of a whole sentence.</p>
+  </header>
+  <p>Finish this: “the cat sat on the …”. You just used a <strong>language model</strong>: something that gives each possible next word a probability. Multiply the probabilities along a sentence and you have the probability of the sentence. This is the <strong>chain rule of probability</strong>. Build one:</p>
+  <div class="widget" data-widget="chainRule"></div>
+  <p>The widget’s model looks only at the previous word; that is a <strong>bigram</strong> model. The paper’s networks can look at everything so far. Notice that a sentence is finished only when you pick the <strong>end-of-sentence symbol</strong>, ⟨EOS⟩. Without it the model would never say <em>when to stop</em>, and probabilities of different lengths could not be compared:</p>
+  <div class="widget" data-widget="eosMass"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  \[ p(w_1, \dots, w_n) = \prod_{t=1}^{n} p(w_t \mid w_1, \dots, w_{t-1}). \]
+  <p>\(w_t\) is the \(t\)-th word, the bar “\(\mid\)” reads “given”, and \(\prod\) means multiply over all \(t\). The last word \(w_n\) is ⟨EOS⟩. Example with three steps: \(0.5 \times 0.4 \times 0.25 = 0.05\).</p>
+  </div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“We require that each sentence ends with a special end-of-sentence symbol ‘&lt;EOS&gt;’, which enables the model to define a distribution over sequences of all possible lengths” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §2</a>. The decoder of this paper “is essentially a recurrent neural network language model except that it is conditioned on the input sequence” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §1</a>.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "p(le) = 0.6, p(chat | le) = 0.5, p(⟨EOS⟩ | le chat) = 0.5. What is p(“le chat”)?", "o": ["1.6", "0.3", "0.15"], "a": 2, "e": "0.6 × 0.5 × 0.5 = 0.15; the end symbol counts.", "h": "Multiply all three."},
+    {"q": "Can a longer sentence have a higher probability than any sentence it starts with?", "o": ["A complete longer sentence can beat a complete shorter one, since ⟨EOS⟩ may be unlikely after the short one", "Never", "Only if it has no ⟨EOS⟩"], "a": 0, "e": "A prefix is always at least as probable as its extensions, but the complete short sentence also pays for ⟨EOS⟩, which may be very unlikely there.", "h": "Think of “I gave her a”."},
+    {"q": "What does a bigram model forget?", "o": ["The previous word", "Everything before the previous word", "The vocabulary"], "a": 1, "e": "“bi” = two words: the previous one and the next one. Long-range facts, such as who the subject was, are lost.", "h": "How many words does it look at?"}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-perp" data-title="Log-probability and perplexity" data-part="Part I · Foundations">
+  <header>
+    <div class="kicker">Foundations</div>
+    <h2 class="title">Log-probability and perplexity</h2>
+    <p class="lede">Products of many small numbers become sums of logs; the average, turned back, is perplexity.</p>
+  </header>
+  <p>A sentence probability is a product of many numbers below 1, so it gets absurdly small. Take the <strong>logarithm</strong>: products become sums, and \(\ln 1 = 0\) is the best possible. The <strong>cross-entropy</strong> is minus the average log-probability per word. <strong>Perplexity</strong> turns that back into “choosing among how many words?”:</p>
+  <div class="widget" data-widget="perpCalc"></div>
+  <div class="widget" data-widget="perpDie"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  \[ \log p(T) = \sum_{t=1}^{n} \log p(w_t \mid w_{\lt t}), \qquad \mathrm{perplexity} = \exp\!\Big(-\tfrac{1}{n} \log p(T)\Big). \]
+  <p>\(T\) is the sentence, \(n\) its number of words counting ⟨EOS⟩, \(w_{\lt t}\) all words before \(t\), and \(\log\) the natural logarithm (base \(e \approx 2.718\)), measured in <strong>nats</strong>. Example: probabilities 0.5 and 0.125: \(\log p = -0.693 - 2.079 = -2.773\); average \(-1.386\); perplexity \(e^{1.386} = 4\).</p>
+  </div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>The paper reports test perplexities of 5.8 (source read forwards) and 4.7 (source reversed) <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.3</a>. Its training objective is the average \(\log p\) of correct translations <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.2</a>.</p></div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p>TensorFlow’s loss is “the average log-perplexity per symbol” (<a class="cite" href="https://github.com/tensorflow/tensorflow/blob/v0.11.0/tensorflow/python/ops/seq2seq.py#L1029-L1060">seq2seq.py, sequence_loss</a>), and the script prints <code>math.exp(loss)</code> as the perplexity (<a class="cite" href="https://github.com/tensorflow/tensorflow/blob/v0.11.0/tensorflow/models/rnn/translate/translate.py#L192">translate.py, line 192</a>).</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "A model gives probability 1 to every correct word. Its perplexity is…", "o": ["0", "1", "Infinite"], "a": 1, "e": "log 1 = 0, and e⁰ = 1: no doubt at all.", "h": "exp(−0)."},
+    {"q": "Every correct word gets probability 1/20. Perplexity?", "o": ["20", "1/20", "ln 20"], "a": 0, "e": "It is exactly a 20-sided die.", "h": "The average log is −ln 20."},
+    {"q": "One word in a 10-word sentence gets probability 0.000001, the rest 0.9. What happens to the perplexity?", "o": ["Barely changes", "It jumps: the average log is dragged down by ln(0.000001) ≈ −13.8", "It becomes 10"], "a": 1, "e": "Average = (9·(−0.105) − 13.8)/10 ≈ −1.48, perplexity ≈ 4.4 instead of 1.1. Log-loss hates confident mistakes.", "h": "Compute the average of the logs."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-rnn" data-title="A network that remembers" data-part="Part II · Networks with memory">
+  <header>
+    <div class="kicker">Networks with memory</div>
+    <h2 class="title">A network that remembers</h2>
+    <p class="lede">Feed the network its own last state along with the next word, and one small network can read a sentence of any length.</p>
+  </header>
+  <p>Read a sentence yourself: at each word you combine what you just read with what you remember. A <strong>recurrent neural network</strong> (<strong>RNN</strong>) does exactly that. Its memory is a vector \(h\), the <strong>hidden state</strong>. At each <strong>time step</strong> \(t\) it mixes the new input \(x_t\) with the old state \(h_{t-1}\), using the <em>same weights every time</em>:</p>
+  <div class="widget" data-widget="rnnStepper"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>The paper’s RNN:</p>
+  \[ h_t = \mathrm{sigm}\big(W^{hx} x_t + W^{hh} h_{t-1}\big), \qquad y_t = W^{yh} h_t. \]
+  <p>\(x_t\) is the input at step \(t\) (a word’s embedding); \(h_t\) is the state after reading it; \(h_{t-1}\) is the state before. \(W^{hx}\) (“to h, from x”) weighs the new word, \(W^{hh}\) (“to h, from h”) weighs the memory, and \(W^{yh}\) turns the state into an output \(y_t\). The inputs are \((x_1, \dots, x_T)\) and the outputs \((y_1, \dots, y_T)\): one output per input. \(T\) is the sentence length, and nothing in the formulas depends on it.</p>
+  </div>
+  <p>Because the state is updated in order, order matters. A sum of word vectors (a <strong>bag of words</strong>) cannot see it:</p>
+  <div class="widget" data-widget="orderBag"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“The Recurrent Neural Network (RNN) is a natural generalization of feedforward neural networks to sequences” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §2</a>. “Feedforward” means: data flows one way, without a loop.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "An RNN has a 1,000-number state and 1,000-number inputs. How does its number of weights change when sentences get twice as long?", "o": ["It doubles", "It does not change", "It halves"], "a": 1, "e": "The same three matrices are reused at every step. Only the amount of computation grows.", "h": "Are there different weights for different steps?"},
+    {"q": "In the RNN formula, what carries information from word 1 to word 5?", "o": ["W^{hx}", "The chain of states h₁ → h₂ → … → h₅", "The outputs y"], "a": 1, "e": "Each state is computed from the one before, so anything remembered must survive the whole chain.", "h": "Which quantity appears on both sides of the equation?"},
+    {"q": "Why do “John admires Mary” and “Mary admires John” have identical bag-of-words vectors?", "o": ["Adding does not depend on order", "They mean the same", "The embeddings are random"], "a": 0, "e": "a + b + c = c + b + a. The paper makes this very comparison in Fig. 2.", "h": "They contain the same three words."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-rnnlm" data-title="A recurrent language model" data-part="Part II · Networks with memory">
+  <header>
+    <div class="kicker">Networks with memory</div>
+    <h2 class="title">A recurrent language model</h2>
+    <p class="lede">Put a softmax on top of the state and the RNN becomes a language model with a long memory.</p>
+  </header>
+  <p>At each step, turn the state into scores for every word and apply softmax: that is a prediction of the next word. To train it, feed in real sentences and ask it to predict each next word. This is the model the paper turns into a translator, so it is worth watching one learn:</p>
+  <div class="widget" data-widget="rnnLM"></div>
+  <p>To <em>write</em>, pick a word from the predicted distribution, feed it back in as the next input, and continue until ⟨EOS⟩. The samples in the widget are produced exactly like that.</p>
+  <div class="callout intuition"><div class="ct">💡 Intuition</div><p>A language model on its own writes plausible sentences about nothing in particular. The missing piece, and the subject of Part III, is telling it <em>what</em> to say.</p></div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p>In TensorFlow the writing loop is <code>rnn_decoder</code>: it carries the state from step to step and, when a <code>loop_function</code> is given, feeds the previous prediction back as the next input (<a class="cite" href="https://github.com/tensorflow/tensorflow/blob/v0.11.0/tensorflow/python/ops/seq2seq.py#L109-L150">seq2seq.py, lines 109–150</a>).</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "In the widget, why does the recurrent model beat the bigram model?", "o": ["It has seen more sentences", "Its state can carry facts from further back, such as whether the subject was masculine", "It has a larger vocabulary"], "a": 1, "e": "Both saw the same French. The bigram only knows the previous word.", "h": "What can each model see when predicting?"},
+    {"q": "What is the first input when the model starts writing a sentence from scratch?", "o": ["The most common word", "A special symbol that marks the start (here ⟨EOS⟩, the end of the “previous” sentence)", "Nothing; the first word is random"], "a": 1, "e": "Something must be fed at step 1. This book, like the paper’s Fig. 1, uses the end symbol; TensorFlow uses a separate GO symbol.", "h": "Look at what “fed in” means."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-bptt" data-title="Backpropagation through time" data-part="Part II · Networks with memory">
+  <header>
+    <div class="kicker">Networks with memory</div>
+    <h2 class="title">Backpropagation through time</h2>
+    <p class="lede">Unroll the loop into a long chain; a shared weight gets one gradient term for every time it was used.</p>
+  </header>
+  <p>Draw the RNN once per word and the loop becomes an ordinary deep network, as deep as the sentence is long. This is called <strong>unrolling</strong>. Ordinary backpropagation then works, and is called <strong>backpropagation through time</strong> (<strong>BPTT</strong>). The only twist: the same weight appears at every step, so (by the adding rule of <a href="#ch-descent">Chapter 5</a>) its gradient is a <em>sum over the steps</em>:</p>
+  <div class="widget" data-widget="bpttPaths"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>For the widget’s tiny RNN \(h_t = w\,h_{t-1} + x_t\) with loss \(\ell = \tfrac12 (h_4 - 3)^2\):</p>
+  \[ \frac{d\ell}{dw} = \sum_{t=1}^{4} \underbrace{(h_4 - 3)}_{\text{error at the end}}\; \underbrace{w^{4-t}}_{\text{travel back}}\; \underbrace{h_{t-1}}_{\text{what } w \text{ multiplied}}. \]
+  <p>The middle factor is the point: to reach step \(t\), the error is multiplied by \(w\) once for each step it crosses. Real RNNs have a matrix times a slope in place of \(w\).</p>
+  </div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>The paper cites Werbos (1990) and Rumelhart, Hinton and Williams (1986) for recurrent networks and their training <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §2</a>.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "The same weight is used at 30 steps. Its gradient is…", "o": ["The gradient at the last step", "The sum of 30 terms", "The average of 30 separate weights"], "a": 1, "e": "One weight, thirty uses, thirty paths from weight to loss: add them.", "h": "How do several paths combine?"},
+    {"q": "In the widget with w = 0.5, how strongly does the use at step 1 feel an error at step 4, compared with the use at step 4 (travel factor only)?", "o": ["The same", "Half", "One eighth"], "a": 2, "e": "w³ = 0.125.", "h": "Travel-back factor w^(4−t) with t = 1."},
+    {"q": "A 40-word sentence unrolls into a network how deep in time?", "o": ["40 steps", "1 step", "It depends on the batch"], "a": 0, "e": "One copy of the cell per word. Deep chains are exactly where gradients get into trouble: next chapter.", "h": "One copy per word."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-vanish" data-title="Vanishing and exploding gradients" data-part="Part II · Networks with memory">
+  <header>
+    <div class="kicker">Networks with memory</div>
+    <h2 class="title">Vanishing and exploding gradients</h2>
+    <p class="lede">Multiplying one factor per step makes the learning signal die out or blow up over long distances.</p>
+  </header>
+  <p>BPTT multiplies the error by one factor per step. Multiply many factors below 1 and nothing is left: the gradient <strong>vanishes</strong>. Multiply factors above 1 and it <strong>explodes</strong>:</p>
+  <div class="widget" data-widget="vanishPlot"></div>
+  <p>Why it hurts: suppose the first English word decides the first French word, 20 steps later. If the gradient has shrunk a trillion-fold on the way back, the network gets no hint that the word mattered. Such a link is a <strong>long-term dependency</strong>, and the gap in steps is a <strong>time lag</strong>. Now measure it on real, untrained networks:</p>
+  <div class="widget" data-widget="gradLag"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  \[ \frac{\partial h_t}{\partial h_{t-k}} = \prod_{j=0}^{k-1} \mathrm{diag}\big(\mathrm{sigm}'(\cdot)\big)\, W^{hh}. \]
+  <p>Moving \(k\) steps back multiplies \(k\) copies of “slopes times \(W^{hh}\)”. \(\mathrm{diag}(\cdot)\) is a matrix with each cell’s slope on its diagonal. Every sigmoid slope is at most 0.25, so unless \(W^{hh}\) is large the product dies quickly. With a factor of 0.5 per step, 20 steps leave \(0.5^{20} \approx 0.000001\).</p>
+  </div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>The paper expects a plain RNN encoder–decoder to be “difficult to train” because of “the resulting long term dependencies”, citing Hochreiter (1991) and Bengio, Simard and Frasconi (1994) <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §2</a>. Exploding gradients get their own fix in <a href="#ch-clip">Chapter 27</a>.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "A factor of 0.9 per step: what is left after 50 steps?", "o": ["About 0.45", "About 0.005", "About 0.9"], "a": 1, "e": "0.9⁵⁰ ≈ 0.00515. Even “almost 1” dies over long distances.", "h": "0.9 multiplied by itself 50 times."},
+    {"q": "Why not simply choose the factor to be exactly 1 in a plain RNN?", "o": ["Slopes change with the inputs and weights change in training, so the product will not stay at 1", "Because 1 explodes", "It is forbidden by SGD"], "a": 0, "e": "The factor is different for each cell, input and step. The LSTM’s trick is to build a path where the factor is a controllable gate near 1.", "h": "Is the slope of a sigmoid constant?"},
+    {"q": "In the measurement, which network keeps the most gradient over 20 steps with small weights?", "o": ["The sigmoid RNN", "The tanh RNN", "The LSTM"], "a": 2, "e": "Its memory lane multiplies by the forget gate (about 0.5 here at the start), not by a small weight times a slope.", "h": "Read the bottom line of the widget."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-lstm" data-title="The LSTM cell" data-part="Part II · Networks with memory">
+  <header>
+    <div class="kicker">Networks with memory</div>
+    <h2 class="title">The LSTM cell</h2>
+    <p class="lede">Give the network a protected memory and three learned gates that decide what to keep, what to write and what to show.</p>
+  </header>
+  <p>The <strong>Long Short-Term Memory</strong> (<strong>LSTM</strong>; Hochreiter and Schmidhuber, 1997) adds a second vector to the state: the <strong>cell memory</strong> \(c\). Think of a conveyor belt. Three <strong>gates</strong>, each a number between 0 and 1 per cell, control it: the <strong>forget gate</strong> decides how much of the old memory stays, the <strong>input gate</strong> how much of a new <strong>candidate</strong> value is added, and the <strong>output gate</strong> how much of the memory is shown as \(h\):</p>
+  <div class="widget" data-widget="gatePlay"></div>
+  <p>With the right settings a cell can hold a value through any number of steps. Here is one wired by hand:</p>
+  <div class="widget" data-widget="lstmTape"></div>
+  <p>In a real LSTM nobody sets the gates by hand. Each gate is a little sigmoid layer that looks at the current word and the previous state and decides for itself, and its weights are trained.</p>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“The Long Short-Term Memory (LSTM) is known to learn problems with long range temporal dependencies, so an LSTM may succeed in this setting” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §2</a>.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "To keep a memory value unchanged, the gates should be…", "o": ["forget ≈ 1, input ≈ 0", "forget ≈ 0, input ≈ 1", "output ≈ 1"], "a": 0, "e": "c stays f·c + i·g = 1·c + 0. The output gate only decides whether it is shown.", "h": "c_new = f·c + i·g."},
+    {"q": "The name “forget gate” is slightly backwards because…", "o": ["it never forgets", "a value of 1 means “remember everything”, 0 means “forget everything”", "it works on the output"], "a": 1, "e": "The gate multiplies the old memory, so open (1) keeps it.", "h": "What does f = 1 do?"},
+    {"q": "Can the memory c grow beyond 1?", "o": ["No, tanh bounds it", "Yes: it is a running sum; only the candidate and the shown value pass through tanh", "Only with peepholes"], "a": 1, "e": "Adding 0.9 three times with f = 1 and i = 1 gives 2.7. The tanh is applied when the memory is shown: h = o·tanh(c).", "h": "Is there a squash on c itself?"}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-lstmstep" data-title="Every equation of the LSTM" data-part="Part II · Networks with memory">
+  <header>
+    <div class="kicker">Networks with memory</div>
+    <h2 class="title">Every equation of the LSTM</h2>
+    <p class="lede">Six lines of arithmetic per word. Step through them once and nothing is mysterious any more.</p>
+  </header>
+  <div class="widget" data-widget="lstmStepper"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  \[ \begin{aligned} f_t &= \sigma(W_f [x_t, h_{t-1}] + b_f) &\quad i_t &= \sigma(W_i [x_t, h_{t-1}] + b_i) \\ g_t &= \tanh(W_g [x_t, h_{t-1}] + b_g) &\quad c_t &= f_t \odot c_{t-1} + i_t \odot g_t \\ o_t &= \sigma(W_o [x_t, h_{t-1}] + b_o) &\quad h_t &= o_t \odot \tanh(c_t) \end{aligned} \]
+  <p>\([x_t, h_{t-1}]\) is the word vector and the old state written one after the other. \(f, i, o\) are the forget, input and output gates, \(g\) the candidate, \(c\) the memory, \(h\) the state; each has one number per cell. Each \(W\) is a matrix and each \(b\) a bias vector. \(\odot\) multiplies entry by entry. \(\sigma\) is the sigmoid.</p>
+  </div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>The paper does not print these equations. It says: “We use the LSTM formulation from Graves”, meaning Graves (2013) <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §2</a>. Graves’ cells have one extra detail, <strong>peephole</strong> connections: each gate also sees the memory (the input and forget gates see \(c_{t-1}\), the output gate sees \(c_t\)), through one weight per cell.</p></div>
+  <div class="widget" data-widget="peepholes"></div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p>TensorFlow’s <code>BasicLSTMCell</code> is the six lines above (<a class="cite" href="https://github.com/tensorflow/tensorflow/blob/v0.11.0/tensorflow/python/ops/rnn_cell.py#L310-L317">rnn_cell.py, lines 310–317</a>), computed with one big matrix of 4 blocks; it has no peepholes and adds 1 to the forget gate’s input so that cells remember by default (<code>forget_bias=1.0</code>). <code>LSTMCell</code> offers <code>use_peepholes</code> (<a class="cite" href="https://github.com/tensorflow/tensorflow/blob/v0.11.0/tensorflow/python/ops/rnn_cell.py#L384-L386">line 385</a>). This book’s toys (<a href="s2s.js">s2s.js</a>) have no peepholes and no forget bias: all weights start in ±0.08, as in the paper.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "An LSTM layer has H cells and inputs of size X. How many weights does it have (no biases or peepholes)?", "o": ["H·(X + H)", "4·H·(X + H)", "4·H·X"], "a": 1, "e": "Four blocks (three gates and the candidate), each reading the X inputs and the H old states for each of the H cells.", "h": "How many matrices W are there, and what size?"},
+    {"q": "Which line of the LSTM lets old information pass without being multiplied by a weight matrix?", "o": ["cₜ = fₜ ⊙ cₜ₋₁ + iₜ ⊙ gₜ", "hₜ = oₜ ⊙ tanh(cₜ)", "iₜ = σ(…)"], "a": 0, "e": "The old memory is only scaled by a gate, entry by entry. No matrix, no squash.", "h": "Look for c_{t−1} on the right-hand side."},
+    {"q": "With all weights near zero, what are the gates at the start of training?", "o": ["About 0", "About 0.5", "About 1"], "a": 1, "e": "σ(0) = 0.5: half open. (TensorFlow’s forget bias of 1 makes the forget gate start at σ(1) ≈ 0.73.)", "h": "σ(0) = ?"}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-carousel" data-title="Why LSTMs remember" data-part="Part II · Networks with memory">
+  <header>
+    <div class="kicker">Networks with memory</div>
+    <h2 class="title">Why LSTMs remember</h2>
+    <p class="lede">Along the memory lane the gradient is multiplied by a gate that can sit near 1, not by a weight and a slope.</p>
+  </header>
+  <p>Walk backwards along \(c\). From \(c_t\) to \(c_{t-1}\) the only factor is the forget gate:</p>
+  <div class="widget" data-widget="carousel"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  \[ \frac{\partial c_t}{\partial c_{t-1}} = f_t \;\; (\text{entry by entry, along the direct path}), \qquad \frac{\partial c_t}{\partial c_{t-k}} \approx f_t\, f_{t-1} \cdots f_{t-k+1}. \]
+  <p>Other paths exist too (through \(h\) and the gates), and they behave like an ordinary RNN. The direct path is what saves the day: if the network learns \(f \approx 1\) for a cell, that cell passes gradients back almost unchanged. Hochreiter and Schmidhuber called this the <strong>constant error carousel</strong>. Compare \(0.98^{30} \approx 0.55\) with \(0.5^{30} \approx 10^{-9}\).</p>
+  </div>
+  <p>Does it help in practice? Both networks below must remember the first symbol. Start with 6 distractors, then make the gap longer and see the LSTM struggle too:</p>
+  <div class="widget" data-widget="memoryRace"></div>
+  <div class="callout warn"><div class="ct">⚠ Careful</div><p>Remembering is easier, not automatic. The forget gate itself must be learned, and gradients can still explode through the other paths. The paper says LSTMs “tend to not suffer from the vanishing gradient problem”, but “can have exploding gradients” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.4</a>.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "With f = 0.9 at every step, what is left of the direct-path gradient after 20 steps?", "o": ["About 0.12", "About 0.9", "About 10⁻⁹"], "a": 0, "e": "0.9²⁰ ≈ 0.12. Smaller, but far from gone.", "h": "0.9 to the power 20."},
+    {"q": "Why can an LSTM’s factor be near 1 while a sigmoid RNN’s cannot easily be?", "o": ["The LSTM has more layers", "The LSTM’s factor is a gate that can be learned to be near 1; the RNN’s is a weight times a slope of at most 0.25", "The LSTM has no weights"], "a": 1, "e": "To get a factor of 1, the sigmoid RNN needs weights of 4 or more with every cell sitting at the middle of the sigmoid: fragile.", "h": "What multiplies the gradient in each case?"},
+    {"q": "In the memory race, what would a network that ignores the first symbol score?", "o": ["0%", "About 25%", "50%"], "a": 1, "e": "Four equally likely answers: guessing gets one in four.", "h": "How many possible first symbols are there?"}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-deep" data-title="Deep LSTMs" data-part="Part II · Networks with memory">
+  <header>
+    <div class="kicker">Networks with memory</div>
+    <h2 class="title">Deep LSTMs</h2>
+    <p class="lede">Stack LSTM layers: each layer reads the sequence of states of the one below.</p>
+  </header>
+  <p>One LSTM layer turns a sequence of words into a sequence of states. Feed those states into a second LSTM, and so on: a <strong>deep LSTM</strong>. Each layer keeps its own \(h\) and \(c\):</p>
+  <div class="widget" data-widget="deepStack"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“We found that deep LSTMs significantly outperformed shallow LSTMs, so we chose an LSTM with four layers” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §2</a>. The setup: 4 layers with 1,000 cells each <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.4</a>. “Each additional layer reduced perplexity by nearly 10%, possibly due to their much larger hidden state” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.4</a>. The arXiv version adds: “Thus the deep LSTM uses 8000 real numbers to represent a sentence.”</p></div>
+  <div class="widget" data-widget="depthGain"></div>
+  <p>Depth is not free, and it does not always pay. On our toy translation task it does the opposite:</p>
+  <div class="widget" data-widget="depthToy"></div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p>TensorFlow stacks cells with <code>MultiRNNCell</code>, whose loop passes each layer’s output to the next (<a class="cite" href="https://github.com/tensorflow/tensorflow/blob/v0.11.0/tensorflow/python/ops/rnn_cell.py#L757-L817">rnn_cell.py, lines 757–817</a>); its translation example defaults to 3 layers of 1,024 units (<a class="cite" href="https://github.com/tensorflow/tensorflow/blob/v0.11.0/tensorflow/models/rnn/translate/translate.py#L55-L56">translate.py, lines 55–56</a>).</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Where does the number 8,000 come from?", "o": ["8 GPUs × 1,000", "4 layers × 1,000 cells × 2 vectors (h and c)", "4 layers × 2,000 words"], "a": 1, "e": "Every layer hands over both its state h and its memory c.", "h": "Each layer has two vectors."},
+    {"q": "Perplexity 6 with one layer; each added layer takes off 10%. With four layers?", "o": ["2.4", "About 4.4", "5.4"], "a": 1, "e": "6 × 0.9³ ≈ 4.37.", "h": "Three extra layers."},
+    {"q": "The paper offers a possible reason for the gain from depth. Which?", "o": ["The much larger hidden state", "More training data", "Faster GPUs"], "a": 0, "e": "“Possibly due to their much larger hidden state”: more numbers to hold the sentence. The paper does not test this separately.", "h": "Re-read the paper callout."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-idea" data-title="Read everything, then write" data-part="Part III · The sequence-to-sequence model">
+  <header>
+    <div class="kicker">The model</div>
+    <h2 class="title">Read everything, then write</h2>
+    <p class="lede">One network reads the whole sentence into a vector; a second network writes the translation from it.</p>
+  </header>
+  <p>A plain RNN gives one output each time it reads an input. That is fine for some tasks and hopeless for translation:</p>
+  <div class="widget" data-widget="rnnAlign"></div>
+  <p>The way out is simple to say. Do not write anything while reading. Read to the end, keep the final state, and only then start writing, with each written word fed back in as the next input. The reader is the <strong>encoder</strong>, its final state is the vector <strong>\(v\)</strong>, and the writer is the <strong>decoder</strong>. The whole model is the paper’s Fig. 1:</p>
+  <div class="widget" data-widget="fig1"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“A simple strategy for general sequence learning is to map the input sequence to a fixed-sized vector using one RNN, and then to map the vector to the target sequence with another RNN” (the paper credits Cho et al.) <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §2</a>. Fig. 1’s caption says the model “reads an input sentence ‘ABC’ and produces ‘WXYZ’ as the output sentence” and stops after ⟨EOS⟩. The caption also says the LSTM reads the input in reverse, “because doing so introduces many short term dependencies”; the figure itself is <em>drawn</em> with A, B, C in normal order. The widget shows both <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper Fig. 1</a>.</p></div>
+  <div class="callout warn"><div class="ct">⚠ Careful</div><p>The figure shows one LSTM for both halves. The actual models used two different LSTMs, four layers each, and the reversed source (<a href="#ch-params">Chapter 20</a>).</p></div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p>The same plan in TensorFlow, in three lines: <code>basic_rnn_seq2seq</code> runs the encoder, keeps <code>enc_state</code>, and gives it to <code>rnn_decoder</code> as the starting state (<a class="cite" href="https://github.com/tensorflow/tensorflow/blob/v0.11.0/tensorflow/python/ops/seq2seq.py#L153-L177">seq2seq.py, lines 153–177</a>).</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Why does the encoder write nothing while reading?", "o": ["It would be too slow", "The output may depend on words it has not read yet, and may have a different length", "It has no softmax"], "a": 1, "e": "To choose the first French word you may need the last English one. Reading first removes the need to line inputs up with outputs.", "h": "Which tasks failed in the first widget?"},
+    {"q": "What does the decoder know about the source sentence?", "o": ["Every source word, whenever it wants", "Only what is in v, the encoder’s final state", "Only the last word"], "a": 1, "e": "v is the only connection between the two networks. This is the model’s strength (simplicity) and its weakness (<a href=\"#ch-next\">Chapter 43<\/a>).", "h": "How many arrows cross from encoder to decoder?"},
+    {"q": "In Fig. 1, what is the decoder’s first input?", "o": ["⟨EOS⟩, the end of the source sentence", "W", "A"], "a": 0, "e": "Reading ⟨EOS⟩ signals that the source is finished; the output at that step is W.", "h": "What is underneath the box that outputs W?"}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-encoder" data-title="The encoder: a sentence becomes a vector" data-part="Part III · The sequence-to-sequence model">
+  <header>
+    <div class="kicker">The model</div>
+    <h2 class="title">The encoder: a sentence becomes a vector</h2>
+    <p class="lede">Whatever the length of the sentence, the encoder ends with the same number of numbers.</p>
+  </header>
+  <p>Here is the book’s trained toy encoder at work. The toy translates a made-up little corpus, “Petit monde”: 43 English and 47 French words, a few thousand sentences about cats, dogs, Mary and John, trained with the paper’s recipe. Watch the state change word by word:</p>
+  <div class="widget" data-widget="encoderWatch"></div>
+  <p>Nobody told the network what its numbers should mean. They are shaped only by what the decoder needs in order to write the right French. A natural guess follows: sentences with the same translation should end near each other. Check it on the toy before believing it:</p>
+  <div class="widget" data-widget="vDistance"></div>
+  <p>The guess fails here, and the reason is instructive. The toy translates every one of these sentences correctly (the decoder <em>can</em> read off who gave what to whom), yet plain distance also measures everything else stored in \(v\), for instance how the sentence was worded. “Contains the meaning” and “is close in distance” are different claims. The paper makes the second one about its own, far larger model, and shows twelve examples (<a href="#ch-vectors">Chapter 40</a>).</p>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  \[ (h_t, c_t) = \mathrm{LSTM}(x_t,\; h_{t-1}, c_{t-1}), \qquad h_0 = c_0 = 0, \qquad v = (h_T, c_T). \]
+  <p>\(T\) is the source length. With several layers, \(v\) collects the final \(h\) and \(c\) of every layer. In the paper: \(4 \times 1000 \times 2 = 8000\) numbers. In the toy: \(1 \times 32 \times 2 = 64\).</p>
+  </div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>The paper calls \(v\) the “fixed-dimensional representation \(v\) of the input sequence … given by the last hidden state of the LSTM” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §2</a>. It does not spell out whether the memory \(c\) is included; the arXiv version’s 8,000 = 4 × 1000 × 2 tells us it is.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "A 3-word and a 60-word sentence enter the paper’s encoder. How big are their vectors v?", "o": ["3 and 60 numbers", "8,000 numbers each", "3,000 and 60,000"], "a": 1, "e": "The state has a fixed size; only the number of updates differs.", "h": "Does the state grow?"},
+    {"q": "Why does training push the encoder to store who gave the card to whom?", "o": ["The embeddings already contain it", "The correct French differs (“elle m’a donné” or “je lui ai donné”), and the decoder sees only v", "Somebody labels the giver"], "a": 1, "e": "Anything the decoder must know has to pass through v, so a wrong or missing giver costs log-probability.", "h": "What is v used for?"}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-decoder" data-title="The decoder and Equation (1)" data-part="Part III · The sequence-to-sequence model">
+  <header>
+    <div class="kicker">The model</div>
+    <h2 class="title">The decoder and Equation (1)</h2>
+    <p class="lede">The decoder is a language model that starts its life with v as its memory.</p>
+  </header>
+  <p>Take the recurrent language model of <a href="#ch-rnnlm">Chapter 9</a>. Instead of starting it from an empty state, start it from \(v\). That is the entire decoder. Equation (1) says how likely a translation is:</p>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  \[ p(y_1, \dots, y_{T'} \mid x_1, \dots, x_T) = \prod_{t=1}^{T'} p(y_t \mid v, y_1, \dots, y_{t-1}). \qquad\text{(1)} \]
+  <p>Left: the probability of the output sentence \(y_1 \dots y_{T'}\) given the input sentence \(x_1 \dots x_T\). Right: one factor per output word, each from a softmax over the whole target vocabulary. \(T'\) (“T prime”) is the output length, which may differ from \(T\). The input appears on the right only through \(v\). Except for \(v\), this is the chain rule of <a href="#ch-lm">Chapter 6</a>.</p>
+  </div>
+  <div class="widget" data-widget="eq1"></div>
+  <p>Now keep the decoder and change only what it starts from:</p>
+  <div class="widget" data-widget="swapV"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>The goal of the LSTM is to estimate the conditional probability \(p(y_1, \dots, y_{T'} \mid x_1, \dots, x_T)\), where the lengths \(T\) and \(T'\) may differ; it is computed with “a standard LSTM-LM formulation whose initial hidden state is set to the representation \(v\) of \(x_1, \dots, x_T\)” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §2</a>, <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper Eq. 1</a>.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Three output words (with ⟨EOS⟩) get probabilities 0.9, 0.8 and 0.5. What does Eq. (1) give?", "o": ["0.36", "2.2", "0.73"], "a": 0, "e": "0.9 × 0.8 × 0.5 = 0.36.", "h": "Π means multiply."},
+    {"q": "Where does the source sentence enter the right-hand side of Eq. (1)?", "o": ["Through every xₜ", "Only through v", "Through T′"], "a": 1, "e": "The product conditions on v and on the output words so far, nothing else.", "h": "Look for x on the right."},
+    {"q": "What would the decoder write from v = 0?", "o": ["Nothing", "An error", "Some fluent, common French, unrelated to any source"], "a": 2, "e": "It is still a language model; v only tells it what to talk about.", "h": "Try “(all zeros: no source)”."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-eos" data-title="Knowing when to stop" data-part="Part III · The sequence-to-sequence model">
+  <header>
+    <div class="kicker">The model</div>
+    <h2 class="title">Knowing when to stop</h2>
+    <p class="lede">⟨EOS⟩ is just one more word in the softmax, so the network learns output lengths by itself.</p>
+  </header>
+  <p>At every step the decoder also gives ⟨EOS⟩ a probability. Early in a sentence it should be almost zero; when the translation is complete, almost one:</p>
+  <div class="widget" data-widget="eosProb"></div>
+  <p>Across many sentences, lengths adapt to what is being said:</p>
+  <div class="widget" data-widget="lenScatter"></div>
+  <div class="callout intuition"><div class="ct">💡 Intuition</div><p>Without ⟨EOS⟩ somebody would have to choose the output length first. With it, “stop” competes with every other word at every step.</p></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“Note that we require that each sentence ends with a special end-of-sentence symbol ‘&lt;EOS&gt;’” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §2</a>. In Fig. 1 the same symbol marks the end of the input and the end of the output.</p></div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p>TensorFlow separates the two roles: the decoder’s first input is GO, the last target is EOS, and the targets are the inputs shifted by one (<a class="cite" href="https://github.com/tensorflow/tensorflow/blob/v0.11.0/tensorflow/models/rnn/translate/seq2seq_model.py#L275-L306">seq2seq_model.py, lines 275–306</a>).</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "The decoder gives ⟨EOS⟩ probability 0.3 after “Jean admire”. What does that say?", "o": ["It thinks there is a 30% chance that the translation is already complete", "30% of words are wrong", "The sentence has 3 words"], "a": 0, "e": "⟨EOS⟩ is an ordinary outcome of the softmax: “nothing more comes”.", "h": "What does choosing ⟨EOS⟩ do?"},
+    {"q": "Why does each sentence’s ⟨EOS⟩ count as one output in the loss?", "o": ["To make losses bigger", "So that the network is trained to stop at the right place", "It does not count"], "a": 1, "e": "If it were not predicted during training, nothing would teach the network when to stop.", "h": "What else would teach it?"}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-params" data-title="Three differences from the picture, 384 million parameters" data-part="Part III · The sequence-to-sequence model">
+  <header>
+    <div class="kicker">The model</div>
+    <h2 class="title">Three differences from the picture, 384 million parameters</h2>
+    <p class="lede">Two LSTMs, four layers, reversed input: and where all the parameters are.</p>
+  </header>
+  <p>The paper’s real models differ from Fig. 1 “in three important ways”:</p>
+  <ul><li><strong>Two different LSTMs</strong>, one for the input and one for the output. More parameters at “negligible computational cost”, and natural for training on several language pairs.</li><li><strong>Four layers</strong> each, because deep LSTMs “significantly outperformed” shallow ones (<a href="#ch-deep">Chapter 15</a>).</li><li><strong>Reversed source</strong> words, which was “extremely valuable” (<a href="#ch-reverse">Chapter 21</a>).</li></ul>
+  <div class="widget" data-widget="langPairs"></div>
+  <p>Now count. Every number the network learns is in one of a few tables:</p>
+  <div class="widget" data-widget="paramCalc"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  \[ \underbrace{160\text{k} \cdot 1\text{k}}_{\text{source: }160\text{M}} + \underbrace{80\text{k} \cdot 1\text{k}}_{\text{target: }80\text{M}} + \underbrace{2 \cdot 4 \cdot 4 \cdot 1\text{k} \cdot 2\text{k}}_{\text{LSTMs: }64\text{M}} + \underbrace{1\text{k} \cdot 80\text{k}}_{\text{softmax: }80\text{M}} = 384\text{M} \]
+  <p>Here k means a thousand. “Source” and “target” are the two embedding tables. In the LSTM term: 2 networks, 4 layers, 4 blocks per cell (three gates and a candidate), 1,000 cells, 2,000 inputs to each block (1,000 from below, 1,000 from the previous state).</p>
+  </div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“The resulting LSTM has 380M parameters of which 64M are pure recurrent connections (32M for the ‘encoder’ LSTM and 32M for the ‘decoder’ LSTM)” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.4</a>. The arXiv version says 384M, which is exactly what the formula gives without biases and peepholes.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Which part of the network is largest?", "o": ["The encoder LSTM", "The source embedding table, 160M", "The softmax"], "a": 1, "e": "160,000 words × 1,000 numbers. The LSTMs together hold only 64M, one sixth.", "h": "Compare the bars."},
+    {"q": "Why do two LSTMs cost almost no extra computation compared with one shared LSTM?", "o": ["Each word still passes through one LSTM: the encoder for source words, the decoder for target words", "They are smaller", "The encoder is not trained"], "a": 0, "e": "The number of steps is the same; only the number of stored weights doubles.", "h": "How many LSTM steps does each word trigger?"},
+    {"q": "With separate encoders and decoders, 4 source and 3 target languages need…", "o": ["12 LSTMs", "7 LSTMs for 12 language pairs", "1 LSTM"], "a": 1, "e": "4 encoders + 3 decoders. A nice consequence, though the paper trained only one pair.", "h": "Add, do not multiply."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-reverse" data-title="Read it backwards" data-part="Part III · The sequence-to-sequence model">
+  <header>
+    <div class="kicker">The model</div>
+    <h2 class="title">Read it backwards</h2>
+    <p class="lede">Feeding the source words in reverse brings the first words of the two sentences next to each other.</p>
+  </header>
+  <p>The strangest and most famous trick of the paper: to translate “a b c” into “α β γ”, feed the encoder <strong>c b a</strong>. The target keeps its order. Then <em>a</em> is read last, right before the decoder must write <em>α</em>:</p>
+  <div class="widget" data-widget="reverseDist"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>Let the source have \(n\) words and let word \(i\) translate to target word \(i\). Counted along the chain,</p>
+  \[ d_i^{\text{forward}} = n, \qquad d_i^{\text{reversed}} = 2i - 1, \qquad \frac1n \sum_{i=1}^{n} (2i - 1) = n. \]
+  <p>\(d_i\) is the number of steps from reading word \(i\) to writing its translation. The average is \(n\) both ways. But the smallest distance, the <strong>minimal time lag</strong>, drops from \(n\) to 1. With \(n = 3\): forward \(3, 3, 3\); reversed \(1, 3, 5\). (Our counting; the paper says the same in words.)</p>
+  </div>
+  <p>Real sentences do not line up so neatly:</p>
+  <div class="widget" data-widget="lagTable"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“By reversing the words in the source sentence, the average distance between corresponding words in the source and target language is unchanged. However, the first few words in the source language are now very close to the first few words in the target language, so the problem’s minimal time lag is greatly reduced” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.3</a>.</p></div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p>In TensorFlow’s example: <code>encoder_inputs.append(list(reversed(encoder_input + encoder_pad)))</code>, with the comment “Encoder inputs are padded and then reversed” (<a class="cite" href="https://github.com/tensorflow/tensorflow/blob/v0.11.0/tensorflow/models/rnn/translate/seq2seq_model.py#L275-L276">seq2seq_model.py, lines 275–276</a>).</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "A 10-word sentence, reversed. How far is the last word (word 10) from its translation?", "o": ["1 step", "10 steps", "19 steps"], "a": 2, "e": "2·10 − 1 = 19. The last words pay for the first ones.", "h": "Use 2i − 1."},
+    {"q": "What does reversing NOT change?", "o": ["The minimal time lag", "The average distance", "The order in which the encoder reads"], "a": 1, "e": "The average stays n. Only its distribution changes: some short, some long.", "h": "Which number in the widget stays put?"},
+    {"q": "Suppose a language put its words in exactly the opposite order to English. Would you reverse the source?", "o": ["No: reading forwards already puts the last English word next to the first target word", "Yes, always", "It makes no difference"], "a": 0, "e": "The trick works because English and French have broadly the same order. The last example in the second widget shows the opposite case.", "h": "Which source word translates into the first target word?"}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-race" data-title="Racing forward against reversed" data-part="Part III · The sequence-to-sequence model">
+  <header>
+    <div class="kicker">The model</div>
+    <h2 class="title">Racing forward against reversed</h2>
+    <p class="lede">The same network, the same data, only the reading order differs. Watch who finds the way first.</p>
+  </header>
+  <p>Here is the effect on a toy where every word has exactly one translation in the same position, so that nothing but the distance matters:</p>
+  <div class="widget" data-widget="raceRev"></div>
+  <p>Both runs get stuck on a plateau: they know which words exist but not which one to write. Escaping it means discovering that the source matters. With reversal the first word’s bridge is one step long. Does it help only the first words?</p>
+  <div class="widget" data-widget="firstWord"></div>
+  <p>In this toy the reversed model pulls ahead at <em>all</em> positions together, not only at the front.</p>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“The LSTM’s test perplexity dropped from 5.8 to 4.7, and the test BLEU scores of its decoded translations increased from 25.9 to 30.6” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.3</a>. (Table 1 gives 26.17 and 30.59 with a beam of 12; the paper does not explain the small difference between 25.9 and 26.17.)</p></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>The authors first expected reversal to help only early in the target sentence and hurt later. Instead, reversed models “did much better on long sentences”, “which suggests that reversing the input sentences results in LSTMs with better memory utilization” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.3</a>.</p></div>
+  <div class="callout warn"><div class="ct">⚠ Careful</div><p>Both toy networks do learn in the end (the race above is a sprint). In this toy reversal buys speed. The paper’s models trained for a fixed 7.5 epochs, and reversal won clearly there too; the paper never claims that a forward model could not catch up with unlimited time.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Perplexity about 5.5 on the toy’s plateau. What has the model learned by then?", "o": ["Nothing", "Roughly which words occur and when a sentence may end, but not how to use the source", "The whole dictionary"], "a": 1, "e": "Guessing among 8 equally likely words plus ⟨EOS⟩ gives a perplexity around this level.", "h": "What would you reach without looking at the source?"},
+    {"q": "What did the authors expect before they tried?", "o": ["Better early words and worse later words", "No effect", "Worse everywhere"], "a": 0, "e": "And they reported that expectation honestly: the result surprised them.", "h": "Re-read the second callout."},
+    {"q": "Do the authors claim to understand fully why reversal helps?", "o": ["Yes, they prove it", "No: “we do not have a complete explanation”, but they believe it is the short-term dependencies", "They give no reason"], "a": 1, "e": "§3.3 is careful to call it a belief.", "h": "“While we do not have a complete explanation to this phenomenon…”"}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-comm" data-title="Establishing communication" data-part="Part III · The sequence-to-sequence model">
+  <header>
+    <div class="kicker">The model</div>
+    <h2 class="title">Establishing communication</h2>
+    <p class="lede">Measure it: how much learning signal gets from each output word back to each source word?</p>
+  </header>
+  <p>The paper’s phrase for the benefit of reversal is that backpropagation has an easier time “establishing communication” between source and target. You can measure communication as a gradient: how strongly does the loss on one output word pull on the vector of each source word?</p>
+  <div class="widget" data-widget="gradComm"></div>
+  <p>With the paper’s tiny starting weights (±0.08) each step of distance weakens the signal a lot. Forwards, even the closest pair is \(n\) steps apart. Reversed, the first pair is adjacent, so at least one output gets a strong, correct hint from the very first update. Once that bridge exists, the weights grow in useful directions and the next pairs can follow.</p>
+  <div class="callout intuition"><div class="ct">💡 Intuition</div><p>Imagine teaching two people to pass a message along a line of strangers. If the first pair stand next to each other they can start at once, and the skill they learn helps the pairs that are farther apart.</p></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  \[ \text{communication}(t, i) = \left\lVert \frac{\partial \,(-\log p(y_t \mid v, y_{\lt t}))}{\partial\, x_i} \right\rVert_2 \]
+  <p>the length of the gradient of output word \(t\)’s loss with respect to the embedding \(x_i\) of source word \(i\). This is our measure for the widget; the paper gives no formula.</p>
+  </div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "The heat map says one cell is 10⁶ times stronger than another. What does that mean for learning?", "o": ["A first update changes the weights a million times more because of the strong pair than because of the weak one", "The weak pair is wrong", "The network is trained"], "a": 0, "e": "Gradient descent steps are proportional to the gradient, so tiny gradients teach almost nothing.", "h": "The update is −η times the gradient."},
+    {"q": "What happens when you draw the starting weights from a wider range?", "o": ["The signal disappears", "Signals survive farther, because each step shrinks them less (too wide, and other trouble starts)", "Nothing"], "a": 1, "e": "Try ±0.6. The paper stayed with ±0.08, where the first bridge matters a lot.", "h": "Move the slider."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-data" data-title="Twelve million sentence pairs" data-part="Part IV · Training and decoding">
+  <header>
+    <div class="kicker">Training</div>
+    <h2 class="title">Twelve million sentence pairs</h2>
+    <p class="lede">What the model was trained on, and what a fixed vocabulary leaves out.</p>
+  </header>
+  <p>To learn translation, the network needs sentences with their translations: a <strong>parallel corpus</strong>. The paper used part of the English–French data of the WMT’14 translation competition:</p>
+  <div class="widget" data-widget="dataCalc"></div>
+  <p>The vocabulary is fixed: 160,000 English and 80,000 French words. That sounds like plenty. How much of real text does such a list cover?</p>
+  <div class="widget" data-widget="zipfCover"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“We trained our models on a subset of 12M sentences consisting of 348M French words and 304M English words, which is a clean ‘selected’ subset” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.1</a>. They chose it because the tokenized training and test sets, and the 1000-best lists of a strong baseline, were public. The test set is called <em>ntst14</em>.</p></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>Zipf’s law says the \(r\)-th most common word appears in proportion to \(1/r\). Keeping the top \(K\) of \(N\) words then covers</p>
+  \[ \text{coverage} = \frac{\sum_{r=1}^{K} 1/r}{\sum_{r=1}^{N} 1/r} \approx \frac{\ln K + 0.577}{\ln N + 0.577}. \]
+  <p>With \(N = 10^6\) and \(K = 80\,000\): \((11.29 + 0.58)/(13.82 + 0.58) \approx 0.82\). Real text is kinder than this idealised law, and the paper does not report its coverage.</p>
+  </div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "On average, how many French words does a sentence in the training set have?", "o": ["12", "29", "304"], "a": 1, "e": "348 million words / 12 million sentences = 29.", "h": "Divide."},
+    {"q": "Why do rare words matter even though each one is rare?", "o": ["There are so many different ones that together they make up a noticeable share of text, and they are often names that carry meaning", "They are longer", "They are all verbs"], "a": 0, "e": "Zipf’s law has a long tail. Each word beyond the list becomes UNK.", "h": "Look at how slowly coverage grows."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-objective" data-title="The training objective" data-part="Part IV · Training and decoding">
+  <header>
+    <div class="kicker">Training</div>
+    <h2 class="title">The training objective</h2>
+    <p class="lede">Make the correct translations probable, on average over the whole training set.</p>
+  </header>
+  <p>Training shows the network a source sentence \(S\) and its correct translation \(T\), and nudges the weights to make \(p(T \mid S)\) larger. While computing \(p(T \mid S)\), the decoder is given the <em>correct</em> previous words, even if it would have chosen others. This is called <strong>teacher forcing</strong>:</p>
+  <div class="widget" data-widget="teacherForce"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  \[ \frac{1}{|\mathcal S|} \sum_{(T, S) \in \mathcal S} \log p(T \mid S) \quad \text{(to be maximised)}. \]
+  <p>\(\mathcal S\) is the training set, \(|\mathcal S|\) its number of pairs, \((T, S)\) one translation–source pair, and \(\log p(T \mid S)\) the log of Eq. (1): a sum of one log per output word. (The paper prints the same letter for the set and for a sentence; we write the set as \(\mathcal S\).) Example with two pairs of log-probabilities \(-4\) and \(-2\): the objective is \(-3\). Its negative is the loss to be minimised.</p>
+  </div>
+  <div class="widget" data-widget="objective"></div>
+  <p>Gradients of this objective flow from every output word, back through the decoder, through \(v\), and back through the encoder to the embeddings. Nothing in the encoder has a target of its own; it learns only through \(v\).</p>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“We trained it by maximizing the log probability of a correct translation \(T\) given the source sentence \(S\)” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.2</a>.</p></div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p>The example feeds the target, shifted by one, to the decoder, and gives padding positions a weight of 0 so they do not count (<a class="cite" href="https://github.com/tensorflow/tensorflow/blob/v0.11.0/tensorflow/models/rnn/translate/seq2seq_model.py#L298-L306">seq2seq_model.py, lines 298–306</a>); the loss is a weighted average of cross-entropies (<a class="cite" href="https://github.com/tensorflow/tensorflow/blob/v0.11.0/tensorflow/python/ops/seq2seq.py#L1029-L1060">seq2seq.py, sequence_loss</a>).</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Why is the decoder fed the correct previous word during training, not its own guess?", "o": ["To save memory", "p(T | S) is defined with the correct words; early in training its own guesses would be mostly wrong", "The network cannot guess"], "a": 1, "e": "Eq. (1) conditions each word on the real previous words y₁…y_{t−1}. At translation time there are no correct words, so it is fed its own.", "h": "What do the factors in Eq. (1) condition on?"},
+    {"q": "The encoder has no targets. How does it learn?", "o": ["Gradients from the decoder’s words flow back through v", "It does not learn", "From a separate dictionary"], "a": 0, "e": "v influences every output word, so every output word’s loss gives the encoder a gradient.", "h": "What connects decoder and encoder?"},
+    {"q": "Perfect translations with probability 1. What is the objective?", "o": ["1", "0", "Minus infinity"], "a": 1, "e": "log 1 = 0 is the maximum; it is never quite reached, since one source has many good translations.", "h": "log p = ?"}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-recipe" data-title="The training recipe" data-part="Part IV · Training and decoding">
+  <header>
+    <div class="kicker">Training</div>
+    <h2 class="title">The training recipe</h2>
+    <p class="lede">A very simple recipe: small random weights, plain SGD, a large learning rate, and a schedule.</p>
+  </header>
+  <p>Everything in the recipe fits on a page. First the starting weights, all drawn uniformly between −0.08 and 0.08:</p>
+  <div class="widget" data-widget="initHist"></div>
+  <p>The learning rate is fixed, then repeatedly halved near the end:</p>
+  <div class="widget" data-widget="lrSched"></div>
+  <div class="widget" data-widget="stepsCalc"></div>
+  <p>Now press Train. This is the book’s toy translator, trained in your browser with the same recipe:</p>
+  <div class="widget" data-widget="trainLive"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“We found that the LSTM models are fairly easy to train.” Initialization: all parameters uniform in (−0.08, 0.08). SGD without momentum, fixed learning rate 0.7; “after 5 epochs, we begun halving the learning rate every half epoch”; 7.5 epochs in total. Batches of 128 sequences, the gradient divided by 128 <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.4</a>.</p></div>
+  <div class="callout warn"><div class="ct">⚠ Careful</div><p>The gradient of a sentence is the gradient of its <em>summed</em> log-probability, divided by the number of <em>sentences</em> (128), not by the number of words. A typical batch has about 128 × 29 words, so the per-sentence gradient is about 29 times larger than a per-word average, which is one reason for the hard clipping that comes next.</p></div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p>TensorFlow’s example differs: rate 0.5 decaying by ×0.99 when the loss stops improving, batch 64, GRU cells unless you ask for LSTM (<a class="cite" href="https://github.com/tensorflow/tensorflow/blob/v0.11.0/tensorflow/models/rnn/translate/translate.py#L47-L56">translate.py, lines 47–56</a> and 197; <a class="cite" href="https://github.com/tensorflow/tensorflow/blob/v0.11.0/tensorflow/models/rnn/translate/seq2seq_model.py#L117-L119">seq2seq_model.py, lines 117–119</a>).</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "12 million sentences, batches of 128. About how many steps in one epoch?", "o": ["12,000", "94,000", "1.5 million"], "a": 1, "e": "12,000,000 / 128 = 93,750.", "h": "Divide."},
+    {"q": "Learning rate at the last moment of training, if the halvings come at epochs 5, 5.5, 6, 6.5 and 7?", "o": ["0.35", "About 0.022", "0.7"], "a": 1, "e": "0.7/2⁵ = 0.0219.", "h": "Five halvings."},
+    {"q": "With weights near zero, what are the first predictions of the softmax?", "o": ["Almost uniform: every word about 1/V", "All zero", "The most common word with certainty"], "a": 0, "e": "All scores are near 0, so probabilities are near 1/V; the first perplexity is about V.", "h": "What does softmax do with nearly equal scores?"}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-clip" data-title="Clipping the gradient" data-part="Part IV · Training and decoding">
+  <header>
+    <div class="kicker">Training</div>
+    <h2 class="title">Clipping the gradient</h2>
+    <p class="lede">A hard limit on the length of the gradient keeps exploding gradients from wrecking the weights.</p>
+  </header>
+  <p>LSTMs fix vanishing gradients on one path but can still explode, and an exploding gradient with a step size of 0.7 throws the weights far off. So the gradient gets a speed limit. First measure its length, then, if it is too long, shrink it without turning it:</p>
+  <div class="widget" data-widget="clip2d"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  \[ g = \frac{1}{128} \sum_{\text{sequences}} \nabla \log p(T \mid S), \qquad s = \lVert g \rVert_2 = \sqrt{\textstyle\sum_j g_j^2}, \qquad \text{if } s \gt 5: \; g \leftarrow \frac{5\, g}{s}. \]
+  <p>\(\nabla\) means gradient with respect to every parameter, and \(\lVert g \rVert_2\) is the length of the vector \(g\), taken over <em>all</em> parameters of the network at once. Example: \(g = (6, 8)\), so \(s = 10\); clipped it is \((3, 4)\), length 5, same direction.</p>
+  </div>
+  <p>Switch it off and see the point of a speed limit:</p>
+  <div class="widget" data-widget="clipRun"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“Although LSTMs tend to not suffer from the vanishing gradient problem, they can have exploding gradients. Thus we enforced a hard constraint on the norm of the gradient by scaling it when its norm exceeded a threshold” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.4</a>, crediting Graves (2013) and Pascanu et al. (2012).</p></div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p><code>clip_by_global_norm(t_list, clip_norm)</code> scales every tensor by <code>clip_norm / max(global_norm, clip_norm)</code> (<a class="cite" href="https://github.com/tensorflow/tensorflow/blob/v0.11.0/tensorflow/python/ops/clip_ops.py#L154-L210">clip_ops.py, lines 154–210</a>): the same formula. The translation example uses 5.0 (<a class="cite" href="https://github.com/tensorflow/tensorflow/blob/v0.11.0/tensorflow/models/rnn/translate/translate.py#L51">translate.py, line 51</a>).</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "The gradient has norm 4. What happens?", "o": ["Nothing", "It is scaled to 5", "It is dropped"], "a": 0, "e": "Only norms above 5 are changed.", "h": "If s > 5."},
+    {"q": "A gradient of (0, 50) is clipped. Result?", "o": ["(5, 5)", "(0, 5)", "(0, 50)"], "a": 1, "e": "Scaled by 5/50: (0, 5). Same direction.", "h": "Multiply by 5/s."},
+    {"q": "Why not simply use a much smaller learning rate?", "o": ["It would slow down every ordinary step because of a few exploding ones", "SGD forbids it", "It would change the direction"], "a": 0, "e": "Clipping leaves normal steps alone and only tames the rare huge ones.", "h": "How often are gradients huge?"}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-bucket" data-title="Sentences of similar length" data-part="Part IV · Training and decoding">
+  <header>
+    <div class="kicker">Training</div>
+    <h2 class="title">Sentences of similar length</h2>
+    <p class="lede">Put sentences of similar length in the same batch and half the padding work disappears.</p>
+  </header>
+  <p>A minibatch is processed as a rectangle: 128 rows, one column per time step. Sentences have different lengths, so shorter ones are padded with a dummy symbol. Most of the rectangle is wasted if one sentence is long:</p>
+  <div class="widget" data-widget="bucketSim"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“Most sentences are short (e.g., length 20–30) but some sentences are long (e.g., length &gt; 100), so a minibatch of 128 randomly chosen training sentences will have many short sentences and few long sentences, and as a result, much of the computation in the minibatch is wasted. … we made sure that all sentences within a minibatch were roughly of the same length”, for a 2× speed-up <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.4</a>.</p></div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p>The related idea in TensorFlow is called <strong>bucketing</strong>: sentences are padded up to one of a few sizes, \((5,10), (10,15), (20,25), (40,50)\) (source, target), each with its own unrolled graph (<a class="cite" href="https://github.com/tensorflow/tensorflow/blob/v0.11.0/tensorflow/models/rnn/translate/translate.py#L76">translate.py, line 76</a>; <a class="cite" href="https://github.com/tensorflow/tensorflow/blob/v0.11.0/tensorflow/python/ops/seq2seq.py#L1063">seq2seq.py, model_with_buckets</a>). It differs from the paper’s batches of exactly similar lengths.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "A batch holds one 100-word sentence and 127 sentences of 20 words. Without sorting, how many columns are computed?", "o": ["20", "100", "2,640"], "a": 1, "e": "The rectangle is as wide as the longest sentence, so 127 rows are mostly padding.", "h": "How long is the longest row?"},
+    {"q": "Can grouping by length hurt learning?", "o": ["It may make consecutive batches less random, but the order of the batches is still mixed", "It removes long sentences", "It changes the model"], "a": 0, "e": "The paper trained this way and reported only the 2× speed-up.", "h": "Which data still appears?"}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-gpu" data-title="Eight GPUs and ten days" data-part="Part IV · Training and decoding">
+  <header>
+    <div class="kicker">Training</div>
+    <h2 class="title">Eight GPUs and ten days</h2>
+    <p class="lede">One GPU per layer, four more for the softmax, all working at once like an assembly line.</p>
+  </header>
+  <p>A four-layer network does not need four workers in a row doing nothing: layer 2 can start on word 1 as soon as layer 1 has finished it, while layer 1 starts on word 2.</p>
+  <div class="widget" data-widget="gpuPipe"></div>
+  <p>The softmax has its own four workers, each holding a quarter of the output matrix (1000 × 20,000). Does the total fit the paper’s “about ten days”?</p>
+  <div class="widget" data-widget="timeCalc"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>One GPU: about 1,700 words per second, “too slow for our purposes”. With 8 GPUs, 6,300 words per second (English and French together), minibatch 128; training took about ten days <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.5</a>.</p></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  \[ \frac{(348 + 304)\times 10^6 \text{ words} \times 7.5 \text{ epochs}}{6300 \text{ words/s}} \approx 7.8\times10^5 \text{ s} \approx 9.0 \text{ days}. \]
+  <p>Our check: counting both languages at 6,300 words per second, the passes over the data alone take nine days, in line with “about a ten days”. On one GPU it would be over a month.</p>
+  </div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "How much faster are eight GPUs than one?", "o": ["8×", "3.7×", "2×"], "a": 1, "e": "6300/1700 ≈ 3.7. Communication and waiting (and layers of unequal work) eat the rest.", "h": "Divide the speeds."},
+    {"q": "Why give the softmax four GPUs of its own?", "o": ["It is the largest matrix: 1000 × 80,000 multiplications for every word", "It is trained separately", "It has more layers"], "a": 0, "e": "80 million multiplications per output word, far more than a single LSTM layer (8 million).", "h": "Compare the sizes: 80 million versus 8 million."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-search" data-title="Finding the best translation" data-part="Part IV · Training and decoding">
+  <header>
+    <div class="kicker">Decoding</div>
+    <h2 class="title">Finding the best translation</h2>
+    <p class="lede">Equation (2) asks for the most probable translation among unimaginably many.</p>
+  </header>
+  <p>Training is done; a sentence arrives. Which French sentence does the model think is best?</p>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  \[ \hat T = \arg\max_{T}\; p(T \mid S). \qquad\text{(2)} \]
+  <p>\(\hat T\) (“T hat”) is the chosen translation; \(\arg\max_T\) means “the \(T\) that makes the following largest”. Example: if three candidates have \(p = 0.1, 0.4, 0.2\), \(\hat T\) is the second. In reality there are \(80\,000^{n}\) sentences of \(n\) words.</p>
+  </div>
+  <div class="widget" data-widget="searchSize"></div>
+  <p>Scoring them all is out of the question. The obvious shortcut is <strong>greedy</strong>: always take the most probable next word. It is not safe:</p>
+  <div class="widget" data-widget="greedyTrap"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“Once training is complete, we produce translations by finding the most likely translation according to the LSTM” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.2</a>, <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper Eq. 2</a>.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Why can greedy miss the best sentence?", "o": ["It uses too much memory", "A slightly less likely first word can lead to much more likely later words", "It only looks at the last word"], "a": 1, "e": "A choice that looks best now can lead into a corner. The product over all steps is what counts.", "h": "Think of a chess move."},
+    {"q": "With 80,000 words, how many two-word sentences are there?", "o": ["160,000", "6.4 billion", "80,000"], "a": 1, "e": "80,000² = 6.4 × 10⁹.", "h": "Multiply."},
+    {"q": "What does greedy correspond to, in the next chapter’s language?", "o": ["Beam search with beam size 1", "Beam search with beam size 80,000", "Random search"], "a": 0, "e": "Keep only the single best prefix at every step.", "h": "How many prefixes does greedy keep?"}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-beam" data-title="Beam search" data-part="Part IV · Training and decoding">
+  <header>
+    <div class="kicker">Decoding</div>
+    <h2 class="title">Beam search</h2>
+    <p class="lede">Keep the B best unfinished translations at every step: a small memory against a huge space.</p>
+  </header>
+  <p>Beam search keeps the \(B\) best <strong>partial hypotheses</strong> (prefixes of translations). At each step it extends every one with every word, scores the results, keeps the best \(B\), and moves finished ones (those that end in ⟨EOS⟩) to a list of complete translations:</p>
+  <div class="widget" data-widget="beamTree"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  \[ \text{score}(y_1 \dots y_t) = \sum_{k=1}^{t} \log p(y_k \mid v, y_{\lt k}), \]
+  <p>so extending a hypothesis just adds one log-probability to its score. One step with beam \(B\) costs \(B\) runs of the network, whatever the vocabulary.</p>
+  </div>
+  <p>On a network that is not sure of itself, the beam finds a more probable sentence than greedy does. More probable is not always more correct, as the reference line shows:</p>
+  <div class="widget" data-widget="beamToy"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“A simple left-to-right beam search decoder which maintains a small number \(B\) of partial hypotheses … At each timestep we extend each partial hypothesis in the beam with every possible word in the vocabulary … we discard all but the \(B\) most likely.” “As soon as the ‘&lt;EOS&gt;’ symbol is appended to a hypothesis, it is removed from the beam and is added to the set of complete hypotheses.” The decoder is approximate but simple; the system “performs well even with a beam size of 1”, and a beam of 2 “provides most of the benefits” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.2</a>.</p></div>
+  <div class="callout warn"><div class="ct">⚠ Careful</div><p>Adding up logs favours short translations (every extra word makes the sum more negative). The paper’s description has no length correction; many later systems divide by a length term. This is a known weakness of plain beam search; the paper does not discuss it.</p></div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p>TensorFlow 0.11’s translation example does not use a beam: it is a greedy decoder (“This is a greedy decoder — outputs are just argmaxes of output_logits”, <a class="cite" href="https://github.com/tensorflow/tensorflow/blob/v0.11.0/tensorflow/models/rnn/translate/translate.py#L249">translate.py, line 249</a>).</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Beam 12, 80,000 words. At one step, how many extended candidates are there before discarding?", "o": ["12", "80,000", "960,000"], "a": 2, "e": "12 prefixes × 80,000 words each; the best 12 survive.", "h": "Multiply."},
+    {"q": "Why can a complete sentence leave the beam without taking a slot from the others?", "o": ["It is moved to a separate list, so it no longer gets extended", "It is deleted", "Beams have infinite space"], "a": 0, "e": "The paper says it is removed from the beam and added to the complete set.", "h": "Read the second quote."},
+    {"q": "Beam search always finds the most probable translation. True or false?", "o": ["False: it is approximate, the best sentence may lose its prefix early", "True"], "a": 0, "e": "Only the B best prefixes are followed. A bigger B helps but gives no guarantee.", "h": "“While this decoder is approximate…”"}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-ensemble" data-title="Ensembles: averaging networks" data-part="Part IV · Training and decoding">
+  <header>
+    <div class="kicker">Decoding</div>
+    <h2 class="title">Ensembles: averaging networks</h2>
+    <p class="lede">Train the same network several times, average the predictions, get a better translator.</p>
+  </header>
+  <p>Networks that start from different random weights, and see the batches in different orders, make different mistakes. Averaging what they predict at each step cancels some of those mistakes. That is an <strong>ensemble</strong>:</p>
+  <div class="widget" data-widget="ensAvg"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  \[ p_{\text{ens}}(y_t \mid \cdot) = \frac{1}{K} \sum_{k=1}^{K} p_k(y_t \mid v_k, y_{\lt t}), \qquad K = 5 \text{ in the paper’s best system.} \]
+  <p>\(p_k\) is network \(k\)’s softmax, and \(v_k\) its own vector for the source. The paper does not give the formula; averaging probabilities (as here) is the standard choice. Each network runs its own encoder and decoder, so beam search with \(K\) networks costs \(K\) times as much.</p>
+  </div>
+  <p>What do more networks and bigger beams buy? Measured on this book’s tiny, under-trained translators (toy):</p>
+  <div class="widget" data-widget="ensToy"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“Our best results are obtained with an ensemble of LSTMs that differ in their random initializations and in the random order of minibatches” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.6</a>. In Table 1, an ensemble of 5 gives 34.81 against 30.59 for one (both reversed, beam 12).</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Three networks give the correct word 0.2, 0.5 and 0.8. What does the ensemble give?", "o": ["0.5", "0.8", "0.08"], "a": 0, "e": "(0.2 + 0.5 + 0.8)/3 = 0.5.", "h": "Average."},
+    {"q": "Why do networks differ when trained on the same data?", "o": ["Different starting weights and different batch orders lead to different solutions", "They have different sizes", "The data changes"], "a": 0, "e": "Exactly what the paper varied.", "h": "§3.6."},
+    {"q": "Averaging mistakes helps only if…", "o": ["the networks are all identical", "the networks make at least partly different mistakes", "there are exactly 5"], "a": 1, "e": "Identical networks average to the same network.", "h": "What does the average of equal numbers do?"}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-rescore" data-title="Rescoring another system’s list" data-part="Part IV · Training and decoding">
+  <header>
+    <div class="kicker">Decoding</div>
+    <h2 class="title">Rescoring another system’s list</h2>
+    <p class="lede">Let a traditional system propose candidates and let the LSTM help choose.</p>
+  </header>
+  <p>In 2014 the best translators were <strong>statistical machine translation</strong> (SMT) systems: they break a sentence into phrases, translate each with a learned table, and score the results with a language model. Such a system can output not one translation but the \(n\) it likes best, an <strong>n-best list</strong>. The LSTM can then judge them: compute \(\log p(T \mid S)\) for each, and mix the two judgments. Here is a miniature version with a tiny SMT (a word-translation table plus a bigram model) and the toy LSTMs (toy):</p>
+  <div class="widget" data-widget="rescore"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  \[ \text{new score}(T) = \tfrac12\, \log p_{\text{LSTM}}(T \mid S) + \tfrac12\, \text{score}_{\text{SMT}}(T). \]
+  <p>This “even average” is what the paper used: every candidate on the 1000-best list is scored, and the one with the highest new score is output.</p>
+  </div>
+  <p>How much weight should the LSTM get? Stored runs on the toy:</p>
+  <div class="widget" data-widget="rescoreCurve"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“We used the LSTM to rescore the 1000-best lists produced by the baseline system. To rescore an n-best list, we computed the log probability of every hypothesis with our LSTM and took an even average with their score and the LSTM’s score” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.2</a>.</p></div>
+  <div class="callout warn"><div class="ct">⚠ Careful</div><p>The toy shows the shape, not the paper’s numbers. On the toy, one LSTM at ½ is slightly better than five (72.1 against 70.4); the paper found five best (36.5 against 35.85). An oracle that always picks the best candidate on the list scores much higher in both.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "The SMT system lists a correct sentence at rank 400. Can rescoring pick it?", "o": ["Yes, if the LSTM likes it enough", "No, only the first", "Only if n ≥ 1000"], "a": 0, "e": "Every hypothesis on the list is rescored, whatever its original rank.", "h": "Which candidates get a new score?"},
+    {"q": "Can rescoring produce a sentence that is not on the list?", "o": ["Yes", "No, it only chooses from what SMT proposed", "Only with beam search"], "a": 1, "e": "The oracle score (≈45 in Table 2) is the ceiling of what rescoring can reach.", "h": "The “oracle” row in Table 2."},
+    {"q": "Why “even” average?", "o": ["Both scores get the same weight, ½ and ½", "The sentences have even length", "Both are equally good"], "a": 0, "e": "The simplest mix, with no tuning. The toy curve shows whether other weights would do better.", "h": "½ + ½."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-bleu" data-title="BLEU: how good is a translation?" data-part="Part V · The evidence">
+  <header>
+    <div class="kicker">The evidence</div>
+    <h2 class="title">BLEU: how good is a translation?</h2>
+    <p class="lede">Count how many small pieces of the machine’s translation also appear in a human one.</p>
+  </header>
+  <p>Sentences have many good translations, so one number cannot judge them perfectly. <strong>BLEU</strong> is the standard approximation: compare the machine translation with a human <strong>reference</strong> and count how many word sequences they share. A sequence of \(n\) words is an <strong>n-gram</strong>; BLEU uses \(n = 1, 2, 3, 4\):</p>
+  <div class="widget" data-widget="bleuCalc"></div>
+  <p>Very short translations could cheat by saying only safe words, so there is a <strong>brevity penalty</strong>:</p>
+  <div class="widget" data-widget="brevity"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  \[ \text{BLEU} = 100 \cdot \underbrace{\min\big(1,\, e^{1 - r/c}\big)}_{\text{brevity penalty}} \cdot \Big(\prod_{n=1}^{4} p_n\Big)^{1/4} \]
+  <p>\(p_n\) is the fraction of the translation’s \(n\)-grams that also occur in the reference (each reference \(n\)-gram counts at most as often as it occurs), \(c\) is the total length of the translations and \(r\) of the references, over the whole test set. Example: \(p = (0.8, 0.5, 0.3, 0.2)\), \(c = r\): the product is \(0.024\), its fourth root \(\approx 0.394\), so BLEU \(\approx 39.4\).</p>
+  </div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“We used the cased BLEU score” computed with <code>multi-bleu.pl</code> “on the tokenized predictions and ground truth”. This “reproduces the 33.3 score” of the baseline, but for the best WMT’14 system it gives 37.0, where statmt.org’s own table says 35.8 <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.6</a>. Cased means that “Le” and “le” are different words.</p></div>
+  <div class="callout warn"><div class="ct">⚠ Careful</div><p>BLEU numbers can only be compared when they are computed the same way. The paper mentions this itself: “There [are] several variants of the BLEU score, and each variant is defined with a perl script” (footnote 1).</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "A translation that repeats “le” seven times has a high p₁ if the reference has “le” once?", "o": ["Yes, all match", "No: each reference n-gram counts at most as often as it occurs, so p₁ = 1/7", "BLEU ignores p₁"], "a": 1, "e": "This is the clipping of counts; try the “one word, repeated” button.", "h": "How often may one reference word be used?"},
+    {"q": "BLEU 100 means…", "o": ["a perfect human translation", "every n-gram of the translation is in the reference and it is not shorter", "100% understandable"], "a": 1, "e": "Only identical-enough sentences reach 100, and the reference itself is only one correct translation.", "h": "What does the formula need?"},
+    {"q": "Why do we keep the geometric mean of four precisions?", "o": ["If one of them is near 0 the score should be near 0: no shared 4-grams means word salad", "It is easier to compute", "The paper invented it"], "a": 0, "e": "Multiplying punishes a system that gets single words right but not their order.", "h": "What does a product do when one factor is tiny?"}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-table1" data-title="Table 1: translating directly" data-part="Part V · The evidence">
+  <header>
+    <div class="kicker">The evidence</div>
+    <h2 class="title">Table 1: translating directly</h2>
+    <p class="lede">Five networks with a beam of 12 beat a phrase-based system: 34.81 against 33.30.</p>
+  </header>
+  <p>The baseline is a phrase-based SMT system whose vocabulary is unlimited. The neural network has 80,000 output words and turns everything else into UNK, so it starts with a handicap. Table 1:</p>
+  <div class="widget" data-widget="table1"></div>
+  <p>Reversal, beam size and ensembles each move the score. What does each cost?</p>
+  <div class="widget" data-widget="beamCost"></div>
+  <p>And what did reversal alone buy?</p>
+  <div class="widget" data-widget="reverseGain"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>An ensemble of 5 reversed LSTMs with beam 12 scores 34.81; the caption notes that 5 LSTMs with beam 2 is “cheaper than of a single LSTM with a beam of size 12”. The paper claims that “it is the first time that a pure neural translation system outperforms a phrase-based SMT baseline on a large MT task by a sizeable margin, despite its inability to handle out-of-vocabulary words” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper Table 1</a>, <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.6</a>.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "How much does going from a single reversed to a single forward LSTM cost?", "o": ["1.00 BLEU", "4.42 BLEU", "8.64 BLEU"], "a": 1, "e": "30.59 − 26.17 = 4.42.", "h": "Subtract."},
+    {"q": "Which is cheaper to run?", "o": ["5 networks with beam 2 (10 runs per word)", "1 network with beam 12 (12 runs per word)"], "a": 0, "e": "And it scores 34.50 against 30.59: better and cheaper.", "h": "Networks × beam."},
+    {"q": "How much did the ensemble of five add, at beam 12?", "o": ["2.7", "4.22", "0.31"], "a": 1, "e": "34.81 − 30.59 = 4.22.", "h": "Subtract the row for one reversed LSTM."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-table2" data-title="Table 2: helping another system" data-part="Part V · The evidence">
+  <header>
+    <div class="kicker">The evidence</div>
+    <h2 class="title">Table 2: helping another system</h2>
+    <p class="lede">The LSTM lifts the baseline from 33.3 to 36.5 by choosing from its list.</p>
+  </header>
+  <p>Here the baseline proposes 1,000 candidate translations per sentence and the LSTM helps choose (<a href="#ch-rescore">Chapter 33</a>):</p>
+  <div class="widget" data-widget="table2"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>Rescoring with the ensemble of 5 reversed LSTMs reaches 36.5, 3.2 above the baseline, and “within 0.5 BLEU points of the previous state of the art” (37.0) <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.6</a>, <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper Table 2</a>. The oracle row, always picking the best of 1,000, is about 45: the list contains much better translations than any system picks. Note that Table 2 also prints 34.54 for Cho et al.</p></div>
+  <div class="callout warn"><div class="ct">⚠ Careful</div><p>The comparison is not a clean race. The state-of-the-art number, 37.0, is computed by the authors with multi-bleu.pl from that system’s published output; statmt.org lists 35.8 for it (<a href="#ch-bleu">Chapter 34</a>).</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "How far is the 5-LSTM rescoring from the oracle?", "o": ["0.5", "About 8.5", "3.2"], "a": 1, "e": "45 − 36.5 = 8.5: lots of room in the list itself.", "h": "Subtract."},
+    {"q": "Why does one reversed LSTM improve the list by 2.55 while five improve it by 3.2?", "o": ["Each extra network removes errors, but with diminishing returns", "Five networks are trained longer", "It is a mistake"], "a": 0, "e": "35.85 − 33.30 = 2.55; 36.5 − 33.3 = 3.2.", "h": "Compare the rows."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-long" data-title="Fig. 3 (left): long sentences" data-part="Part V · The evidence">
+  <header>
+    <div class="kicker">The evidence</div>
+    <h2 class="title">Fig. 3 (left): long sentences</h2>
+    <p class="lede">The surprise: the network with a fixed-size memory did not fall apart on long sentences.</p>
+  </header>
+  <p>A fixed vector must hold everything about a sentence. Surely long sentences will be bad? The paper measured it:</p>
+  <div class="widget" data-widget="fig3len"></div>
+  <p>Our toy with 32 numbers is not so roomy. See how far it gets when tested on lengths it never saw:</p>
+  <div class="widget" data-widget="lenToy"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“We were surprised to discover that the LSTM did well on long sentences, which is shown quantitatively in figure 3” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.7</a>. The caption: “There is no degradation on sentences with less than 35 words, there is only a minor degradation on the longest sentences.” The x-axis shows test sentences sorted by length; its numbers are the actual lengths.</p></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“We were initially convinced that the LSTM would fail on long sentences due to its limited memory, and other researchers reported poor performance on long sentences with a model similar to ours” (Cho et al.; Bahdanau et al.; Pouget-Abadie et al.) <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §5</a>. They credit the reversed source: “LSTMs trained on the reversed dataset had little difficulty translating long sentences”.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Where do the LSTM’s and the baseline’s curves come closest?", "o": ["On the longest group (about 79 words)", "On 12-word sentences", "They never meet"], "a": 0, "e": "≈ 34.2 against ≈ 34.1, read by eye.", "h": "Move the slider to the end."},
+    {"q": "Why were the authors surprised?", "o": ["The LSTM was slow", "A fixed-size vector should run out of room, and others reported trouble with long sentences", "The baseline was too strong"], "a": 1, "e": "They said so in the Conclusion. Later work (attention) addresses exactly that worry.", "h": "What does v have to hold?"}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-rare" data-title="Fig. 3 (right): rare words" data-part="Part V · The evidence">
+  <header>
+    <div class="kicker">The evidence</div>
+    <h2 class="title">Fig. 3 (right): rare words</h2>
+    <p class="lede">Rare words are where the network struggles, and UNK is a likely reason.</p>
+  </header>
+  <p>Sort the test sentences by how rare their words are on average. Past the first group, the rarer the words, the lower the score (the very first point is low for both systems; the paper does not say why):</p>
+  <div class="widget" data-widget="fig3rare"></div>
+  <p>Each UNK in a translation breaks several n-grams at once, so it costs far more than one word:</p>
+  <div class="widget" data-widget="unkCost"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>Fig. 3 (right) plots BLEU against the average word-frequency rank; the abstract warns that “the LSTM’s BLEU score was penalized on out-of-vocabulary words” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper Abstract</a>, <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper Fig. 3</a>.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "One word of a 12-word translation is UNK. How many 4-grams does it break at most?", "o": ["1", "4", "12"], "a": 1, "e": "A word in the middle is in 4 different 4-grams (fewer near the ends).", "h": "How many windows of four contain it?"},
+    {"q": "Does the baseline suffer less from rare words?", "o": ["Yes: its vocabulary is unlimited, and at the rare end it even overtakes the LSTM (read by eye)", "It has the same 80,000 words", "It does not handle rare words"], "a": 0, "e": "The paper calls the baseline’s vocabulary unlimited. At the rarest group the baseline is ≈ 30.1 against ≈ 28.8.", "h": "Read the right end of the plot."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-samples" data-title="Table 3: what it wrote" data-part="Part V · The evidence">
+  <header>
+    <div class="kicker">The evidence</div>
+    <h2 class="title">Table 3: what it wrote</h2>
+    <p class="lede">Three long translations, read closely.</p>
+  </header>
+  <p>Numbers are abstract. Here are pieces of the model’s output next to the reference:</p>
+  <div class="widget" data-widget="table3"></div>
+  <p>Look at two things. The translations are fluent and mostly say the right thing, sometimes with a different wording or a reshuffled sentence. And the errors: UNK where a name should be (“Hackenberg”, “Rosenker”), and an occasional odd choice of words.</p>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>Table 3 shows three long translations “produced by the LSTM alongside the ground truth translations”. The authors add: “The reader can verify that the translations are sensible using Google translate” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper Table 3</a>. We show only short fragments.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "The model wrote “Ulrich UNK” for “Ulrich Hackenberg”. Why?", "o": ["It mistranslated a verb", "“Hackenberg” is not among the 80,000 target words, so the model can only write UNK", "The sentence was too long"], "a": 1, "e": "The output vocabulary is closed. It copies nothing from the source.", "h": "What can the softmax output?"},
+    {"q": "Does BLEU reward a translation that says the same in other words?", "o": ["Yes, fully", "Only partly: it counts shared word sequences, so a good paraphrase loses points", "BLEU compares meanings"], "a": 1, "e": "BLEU is a surface count against a single reference.", "h": "Try the widget’s fragments."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-vectors" data-title="Fig. 2: sentences as points" data-part="Part V · The evidence">
+  <header>
+    <div class="kicker">The evidence</div>
+    <h2 class="title">Fig. 2: sentences as points</h2>
+    <p class="lede">Draw the encoder’s vectors and the meaning of a sentence becomes visible.</p>
+  </header>
+  <p>A vector \(v\) with thousands of numbers cannot be drawn. <strong>PCA</strong> (principal component analysis) finds the flat shadow that keeps the most spread:</p>
+  <div class="widget" data-widget="pcaIdea"></div>
+  <p>The paper projected its LSTM states for two small families of sentences:</p>
+  <div class="widget" data-widget="fig2paper"></div>
+  <p>Now the same twelve phrases through the toy networks of this book (none of them was used in training):</p>
+  <div class="widget" data-widget="pcaToy"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“The figure clearly shows that the representations are sensitive to the order of words, while being fairly insensitive to the replacement of an active voice with a passive voice” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.8</a>. In Fig. 2’s caption: the clusters reflect meaning, “which in these examples is primarily a function of word order, which would be difficult to capture with a bag-of-words model”, and “both clusters have similar internal structure” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper Fig. 2</a>.</p></div>
+  <div class="callout warn"><div class="ct">⚠ Careful</div><p>The paper shows 12 hand-picked sentences and one 2-D shadow of many dimensions, so it is an illustration rather than a proof. On the right panel, the groups separate: “I was given a card by her” sits with “she gave me a card”, while the sentences where <em>I</em> gives sit apart. Our toy reproduces the picture only in part. For Mary and John all three toy LSTMs put different meanings farther apart than equal ones (ratios 1.3 to 1.4). For the card in the garden the forward toy separates the two meanings clearly (2.3), but the reversed ones do not (0.9 and 1.0), although they translate these phrases correctly. Clustering by meaning is something a network may do; the translation objective does not force it. Try the “vectors” menu.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Why can’t a bag of words make the left panel?", "o": ["“Mary admires John” and “John admires Mary” have exactly the same words", "It has too few dimensions", "PCA is linear"], "a": 0, "e": "Adding word vectors ignores order, so the two land on the same point.", "h": "Which dots overlap in the bag-of-words option?"},
+    {"q": "PCA keeps 60% of the spread. What was lost?", "o": ["40% of the variation, in directions the picture does not show", "40% of the sentences", "Nothing important"], "a": 0, "e": "A 2-D shadow of a high-dimensional cloud always drops something.", "h": "What is a projection?"},
+    {"q": "The paper’s plot supports which claim most directly?", "o": ["The LSTM understands English", "Word order is reflected in v, and active/passive pairs with the same meaning lie near each other", "v is a bag of words"], "a": 1, "e": "It is qualitative evidence for those two statements.", "h": "Re-read the quote."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-rnnrev" data-title="The experiment they did not run" data-part="Part V · The evidence">
+  <header>
+    <div class="kicker">The evidence</div>
+    <h2 class="title">The experiment they did not run</h2>
+    <p class="lede">The authors believed a plain RNN would work with a reversed source. You can check it, in a toy.</p>
+  </header>
+  <p>In the conclusion the authors write that they could not train a plain RNN on the ordinary translation problem, and suppose that it would work if the source were reversed, but that they “did not verify it experimentally”. Here is the toy version:</p>
+  <div class="widget" data-widget="rnnRev"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“While we were unable to train a standard RNN on the non-reversed translation problem (shown in fig. 1), we believe that a standard RNN should be easily trainable when the source sentences are reversed (although we did not verify it experimentally)” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §5</a>.</p></div>
+  <div class="callout warn"><div class="ct">⚠ Careful</div><p>A toy does not confirm or refute a claim about a 384-million-parameter model on real language. What we see: in the toy, the reversed sigmoid RNN makes progress where the forward one barely does, which agrees with the authors’ guess. It does not become as good as the LSTM.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "What did the paper test about plain RNNs and reversal?", "o": ["They tested it and it worked", "Nothing: it is stated as a belief", "They tested it and it failed"], "a": 1, "e": "“although we did not verify it experimentally”.", "h": "Read the parenthesis."},
+    {"q": "Why might a plain RNN need the short links of a reversed source more than an LSTM does?", "o": ["Its learning signal shrinks at every step, so it can only learn links that are short", "It has no memory at all", "It has more parameters"], "a": 0, "e": "This is the vanishing gradient again: with a long gap there is almost no signal to learn the first link from.", "h": "Recall the gradient-versus-distance plots."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-related" data-title="The neighbours" data-part="Part V · The evidence">
+  <header>
+    <div class="kicker">The evidence</div>
+    <h2 class="title">The neighbours</h2>
+    <p class="lede">Who else was working on this in 2013 and 2014, and how the paper differs.</p>
+  </header>
+  <div class="widget" data-widget="relatedMap"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>The paper places itself against three groups. First, systems that use a neural language model or a neural translation model inside or on top of an SMT system (n-best rescoring; Auli et al. 2013; Devlin et al. 2014). Second, those that map a sentence to a vector: Kalchbrenner and Blunsom (2013) were “the first to map the input sentence into a vector and then back to a sentence”; Cho et al. (2014) used an RNN encoder–decoder; and Bahdanau et al. (2014) with attention. Third, sequence methods that need the two sequences to run in step, such as connectionist temporal classification <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §1</a>, <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §4</a>.</p></div>
+  <div class="callout warn"><div class="ct">⚠ Careful</div><p>The systems in Table 1 differ in vocabulary, size and training, so the 28.45 of Bahdanau et al. against 34.81 does not say that attention is worse. Treat the table as a snapshot of 2014, not a controlled comparison.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Kalchbrenner and Blunsom’s map from sentence to vector lost the order of words. What did the paper’s encoder keep?", "o": ["The order, by reading with an LSTM", "Nothing", "The average of word vectors"], "a": 0, "e": "Kalchbrenner and Blunsom used convolutional networks that lose the ordering (the paper’s description); the LSTM reads word by word.", "h": "Click “Kalchbrenner & Blunsom” in the widget."},
+    {"q": "Which system lets the decoder look back at source words?", "o": ["This paper’s", "Bahdanau et al. (attention)", "The SMT baseline"], "a": 1, "e": "That is the next lesson.", "h": "Attention."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-next" data-title="What came next" data-part="Part V · The evidence">
+  <header>
+    <div class="kicker">The evidence</div>
+    <h2 class="title">What came next</h2>
+    <p class="lede">One vector is a bottleneck. Attention was the cure, and the Transformer its heir.</p>
+  </header>
+  <p>Every sentence must pass through \(v\), a fixed set of numbers. That is the weak spot even though Fig. 3 looked fine:</p>
+  <div class="widget" data-widget="bottleneck"></div>
+  <p><strong>Attention</strong> lets the decoder look back at every encoder state at each output step, so long sentences no longer have to fit in one vector. It is <a href="../bahdanau/">lesson 7</a>, published within weeks of this paper. The <a href="../transformer/">Transformer (lesson 8)</a> drops the recurrence altogether and keeps only attention. What stayed from this paper is the shape of the idea: encode a sequence, decode a sequence, predict one token after the other with an end symbol, search with a beam.</p>
+  <div class="widget" data-widget="recapFlow"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“These results suggest that our approach will likely do well on other challenging sequence to sequence problems” <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §5</a>. History agreed: speech recognition, summarization, dialogue and captioning were all built as encoder–decoder models in the following years.</p></div>
+  <div class="callout warn"><div class="ct">⚠ Careful</div><p>What this book has not shown: real 2014 data, the full-sized model, or anything beyond toy versions of it. If you read the paper after this, you should recognise every equation and every number.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "What was the paper’s simplest but most surprising trick?", "o": ["Reversing the source words", "Using an ensemble", "A large vocabulary"], "a": 0, "e": "“We were surprised by the extent of the improvement obtained by reversing the words in the source sentences” [§5].", "h": "Conclusion."},
+    {"q": "Which limitation does attention remove?", "o": ["The need for a softmax", "The decoder’s only view of the source is the single vector v", "The need for training data"], "a": 1, "e": "Attention gives a new view of the source at every output step.", "h": "What is the bottleneck?"},
+    {"q": "Which parts of the paper are still used in modern models?", "o": ["Encoder–decoder thinking, an end-of-sequence token, training by log-likelihood, beam search", "Sigmoid RNNs", "Vocabulary of 160,000 words with UNK"], "a": 0, "e": "The recurrent cells went, the plan stayed.", "h": "What do today’s translators share with it?"}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-cheatsheet" data-title="Equation cheat sheet" data-part="Back matter" data-nonum>
+  <header>
+    <div class="kicker">Back matter</div>
+    <h2 class="title">Equation cheat sheet</h2>
+    <p class="lede">Every formula of the paper (and the few it leaves out), in one place.</p>
+  </header>
+  <div class="callout math"><div class="ct">∑ From the paper</div>
+    <p><b>Recurrent network</b> <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §2</a>: \(\; h_t = \mathrm{sigm}(W^{hx} x_t + W^{hh} h_{t-1}), \quad y_t = W^{yh} h_t\)</p>
+    <p><b>Conditional probability</b> <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper Eq. 1</a>:</p>
+    \[ p(y_1, \dots, y_{T'} \mid x_1, \dots, x_T) = \prod_{t=1}^{T'} p(y_t \mid v, y_1, \dots, y_{t-1}) \qquad\text{(1)} \]
+    <p><b>Training objective</b> <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.2</a>: \(\; \frac{1}{|\mathcal S|} \sum_{(T,S) \in \mathcal S} \log p(T \mid S)\)</p>
+    <p><b>Decoding</b> <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper Eq. 2</a>: \(\; \hat T = \arg\max_T p(T \mid S) \qquad\text{(2)}\)</p>
+    <p><b>Gradient clipping</b> <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.4</a>: \(\; s = \lVert g \rVert_2\) (with \(g\) the gradient divided by 128); if \(s \gt 5\), \(g \leftarrow 5g/s\)</p>
+    <p><b>Training settings</b> <a class="cite" href="https://arxiv.org/abs/1409.3215">Paper §3.4</a>: 4 layers × 1,000 cells, 1,000-dimensional embeddings, U(−0.08, 0.08), SGD without momentum, rate 0.7 halved every half epoch after epoch 5, 7.5 epochs, batch 128.</p>
+  </div>
+  <div class="callout math"><div class="ct">∑ Used but not printed in the paper</div>
+    <p><b>LSTM</b> (Graves 2013 without peepholes): \(f_t, i_t, o_t = \sigma(\cdot)\), \(g_t = \tanh(\cdot)\) of \([x_t, h_{t-1}]\); \(c_t = f_t \odot c_{t-1} + i_t \odot g_t\); \(h_t = o_t \odot \tanh(c_t)\)</p>
+    <p><b>Softmax</b>: \(p_i = e^{z_i} / \sum_k e^{z_k}\) &nbsp; <b>Perplexity</b>: \(\exp(-\tfrac1n \log p)\) &nbsp; <b>Ensemble</b>: \(p = \tfrac1K \sum_k p_k\)</p>
+    <p><b>BLEU</b>: \(100 \cdot \min(1, e^{1-r/c}) \cdot (\prod_{n=1}^4 p_n)^{1/4}\)</p>
+    <p><b>Rescoring</b>: \(\tfrac12 \log p_{\text{LSTM}} + \tfrac12\, \text{score}_{\text{SMT}}\)</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch-glossary" data-title="Glossary" data-part="Back matter" data-nonum>
+  <header>
+    <div class="kicker">Back matter</div>
+    <h2 class="title">Glossary</h2>
+  </header>
+  <dl class="glossary" data-terms="Activation function; Backpropagation; Bias; Corpus; Cross-entropy; Dimension; Dot product; Embedding; Epoch">
+    <dt>Alignment</dt><dd>Which source word corresponds to which target word. Monotonic if the links never cross.</dd>
+    <dt>Attention</dt><dd>Letting the decoder look back at every encoder state. Not in this paper; see lesson 7.</dd>
+    <dt>Bag of words</dt><dd>Representing a sentence by the sum of its word vectors, ignoring order.</dd>
+    <dt>Baseline</dt><dd>The phrase-based translation system the paper compares with (33.30 BLEU).</dd>
+    <dt>Beam search</dt><dd>Keeping the B most probable partial translations at every step.</dd>
+    <dt>BLEU</dt><dd>A translation score counting shared n-grams (n = 1…4) with a reference, with a brevity penalty.</dd>
+    <dt>BPTT</dt><dd>Backpropagation through time: unroll the network over the steps, then backpropagate.</dd>
+    <dt>Cell memory (c)</dt><dd>The protected part of an LSTM’s state, changed only by gates.</dd>
+    <dt>Chain rule of probability</dt><dd>The probability of a sentence is the product of its words’ conditional probabilities.</dd>
+    <dt>Constant error carousel</dt><dd>The LSTM’s path along c where gradients are multiplied only by forget gates.</dd>
+    <dt>Decoder</dt><dd>The network that writes the output from the vector v, one word at a time.</dd>
+    <dt>Encoder</dt><dd>The network that reads the input and ends with the vector v.</dd>
+    <dt>Ensemble</dt><dd>Several networks whose predictions are averaged.</dd>
+    <dt>EOS</dt><dd>End-of-sentence symbol; predicted like a word, it makes the model able to stop.</dd>
+    <dt>Forget / input / output gate</dt><dd>Sigmoid layers deciding what an LSTM cell keeps, writes and shows.</dd>
+    <dt>Gradient clipping</dt><dd>Shrinking the gradient when its length is above a threshold (5 in the paper).</dd>
+    <dt>Greedy decoding</dt><dd>Always taking the most probable next word (beam size 1).</dd>
+    <dt>Language model</dt><dd>A model that gives every next word, and so every sentence, a probability.</dd>
+    <dt>LSTM</dt><dd>Long Short-Term Memory: a recurrent cell with a gated memory.</dd>
+    <dt>Minimal time lag</dt><dd>The smallest distance between two items that depend on each other.</dd>
+    <dt>n-best list</dt><dd>The n candidate translations a system likes best.</dd>
+    <dt>n-gram</dt><dd>A run of n words.</dd>
+    <dt>Oracle</dt><dd>A cheating selector that always picks the candidate closest to the reference.</dd>
+    <dt>Parallel corpus</dt><dd>Sentences with their translations.</dd>
+    <dt>PCA</dt><dd>Principal component analysis: the flat projection that keeps the most spread.</dd>
+    <dt>Peephole</dt><dd>A connection letting an LSTM gate see the cell memory.</dd>
+    <dt>Perplexity</dt><dd>e to the average negative log-probability per word: the effective number of choices.</dd>
+    <dt>Phrase-based SMT</dt><dd>Statistical machine translation that translates phrase by phrase with a learned table.</dd>
+    <dt>Recurrent network (RNN)</dt><dd>A network that reuses the same weights at every step and feeds its own state back.</dd>
+    <dt>Rescoring</dt><dd>Using another model to re-rank an n-best list.</dd>
+    <dt>Softmax</dt><dd>Turns scores into probabilities that add to 1.</dd>
+    <dt>Teacher forcing</dt><dd>Feeding the correct previous word during training.</dd>
+    <dt>Token</dt><dd>A word or punctuation mark; the unit the model reads.</dd>
+    <dt>UNK</dt><dd>The symbol for a word outside the vocabulary.</dd>
+    <dt>v</dt><dd>The encoder’s final state, the whole sentence as one fixed-size vector.</dd>
+    <dt>Vanishing / exploding gradient</dt><dd>A learning signal that shrinks / grows with every step backwards.</dd>
+    <dt>Zipf’s law</dt><dd>The word ranked r appears about 1/r as often as the most common one.</dd>
+  </dl>
+</section>
+
+<section class="chapter" id="ch-refs" data-title="Sources and further reading" data-part="Back matter" data-nonum>
+  <header>
+    <div class="kicker">Back matter</div>
+    <h2 class="title">Sources and further reading</h2>
+  </header>
+  <ul>
+    <li><b>The paper:</b> Ilya Sutskever, Oriol Vinyals and Quoc V. Le. <a href="https://arxiv.org/abs/1409.3215">Sequence to Sequence Learning with Neural Networks</a>. Advances in Neural Information Processing Systems 27 (NIPS), 2014. Quoted from the proceedings version, compared word by word with arXiv v3 (14 December 2014); Tables 1–3 and Figs. 1–3 have the same numbers in both.</li>
+    <li><b>Reference code:</b> TensorFlow v0.11.0 (commit 282823b, Apache-2.0): <a href="https://github.com/tensorflow/tensorflow/blob/v0.11.0/tensorflow/python/ops/seq2seq.py">seq2seq.py</a> (basic_rnn_seq2seq L153–177, rnn_decoder L109, sequence_loss L1029, model_with_buckets L1063), <a href="https://github.com/tensorflow/tensorflow/blob/v0.11.0/tensorflow/python/ops/rnn_cell.py">rnn_cell.py</a> (BasicLSTMCell L256–317, LSTMCell use_peepholes L385, MultiRNNCell L757), <a href="https://github.com/tensorflow/tensorflow/blob/v0.11.0/tensorflow/python/ops/clip_ops.py">clip_ops.py</a> (clip_by_global_norm L154), and the translation example <a href="https://github.com/tensorflow/tensorflow/blob/v0.11.0/tensorflow/models/rnn/translate/translate.py">translate.py</a>, <a href="https://github.com/tensorflow/tensorflow/blob/v0.11.0/tensorflow/models/rnn/translate/seq2seq_model.py">seq2seq_model.py</a>, <a href="https://github.com/tensorflow/tensorflow/blob/v0.11.0/tensorflow/models/rnn/translate/data_utils.py">data_utils.py</a>. The authors did not release their C++ implementation.</li>
+    <li><b>In this book:</b> <a href="s2s.js">s2s.js</a> (the model, gradients, beam search, BLEU, toy corpora), <a href="smt.js">smt.js</a> (a miniature statistical translator), <a href="toy-weights.js">toy-weights.js</a> and <a href="toy-results.js">toy-results.js</a> (stored trained toys and results), <a href="ui.js">ui.js</a>, and the widget files. Shared: <a href="../shared/lib/math.js">shared/lib/math.js</a>.</li>
+    <li><b>Background cited by the paper:</b> Rumelhart, Hinton &amp; Williams (1986); Werbos (1990); Hochreiter (1991); Bengio, Simard &amp; Frasconi (1994); Hochreiter &amp; Schmidhuber (1997), the LSTM; Bengio et al. (2003); Papineni et al. (2002), BLEU; Pascanu, Mikolov &amp; Bengio (2012), gradient clipping; Graves (2013), the LSTM formulation; Kalchbrenner &amp; Blunsom (2013); Cho et al. (2014); Durrani et al. (2014), the strongest WMT’14 system; Schwenk (2014), the baseline and data; Bahdanau, Cho &amp; Bengio (2014).</li>
+    <li><b>In this collection:</b> earlier, <a href="../word2vec/">Word2Vec (1)</a> and <a href="../adam/">Adam (3)</a>; next, <a href="../bahdanau/">Bahdanau Attention (7)</a> and <a href="../transformer/">the Transformer (8)</a>.</li>
+  </ul>
+  <p class="small">Figures: the paper’s figures are not reproduced. Fig. 1 is redrawn, Fig. 2 and Fig. 3 are redrawn from values read by eye (marked ≈), and only short fragments of Table 3 are quoted. The toy French sentences are our own, made up for this book.</p>
+</section>
+
+<nav class="lesson-pager" id="lessonPager" aria-label="Previous and next lessons"></nav>
+
+<footer class="book-foot">Seq2Seq Interactive Web Book, lesson 6 of <a href="../">Modern AI in 49 Papers</a>. An independent educational companion to Sutskever, Vinyals &amp; Le (NIPS 2014), not an official publication of the authors; all interactive models run locally in your browser.</footer>
+
+</main>
+</div>
+
+<!-- Order matters: catalogue + glossary + lesson-nav (fill the page) → core (engine) → shared libraries → refreshers → this book's toy, stored weights and results, helpers and widgets. -->
+<script src="../collection.js"></script>
+<script src="../shared/glossary.js"></script>
+<script src="../shared/lesson-nav.js"></script>
+<script src="../shared/core.js"></script>
+<script src="../shared/lib/math.js"></script>
+<script src="../shared/lib/nn.js"></script>
+<script src="../shared/widgets/refreshers.js"></script>
+<script src="s2s.js"></script>
+<script src="smt.js"></script>
+<script src="toy-weights.js"></script>
+<script src="toy-results.js"></script>
+<script src="ui.js"></script>
+<script src="widgets-found.js"></script>
+<script src="widgets-memory.js"></script>
+<script src="widgets-model.js"></script>
+<script src="widgets-train.js"></script>
+<script src="widgets-evidence.js"></script>
+</body>
+</html>
