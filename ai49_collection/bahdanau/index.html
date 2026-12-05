@@ -1,0 +1,1204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bahdanau Attention · Interactive Web Book · Modern AI in 49 Papers</title>
+<meta name="description" content="An interactive web book that teaches Neural Machine Translation by Jointly Learning to Align and Translate (Bahdanau, Cho and Bengio, ICLR 2015), the paper that introduced attention, from absolute zero, with live widgets for every idea and every equation. Lesson 7 of Modern AI in 49 Papers.">
+<link rel="icon" href="../cover.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="../shared/book.css">
+<style>
+  :root { --accent: #2b6cb0; --accent-soft: #e3eefa; --accent-ink: #1c4a7a; }
+  :root[data-theme="dark"] { --accent: #63a4ea; --accent-soft: #1b2a3c; --accent-ink: #a9cdf5; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --accent: #63a4ea; --accent-soft: #1b2a3c; --accent-ink: #a9cdf5; } }
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  .widget svg { max-width: 100%; height: auto; }
+  .widget canvas { max-width: 100%; }
+  table.data th, .mtab th { text-transform: none; letter-spacing: 0; }
+  .widget code { font-size: 12px; }
+  .widget select { max-width: 100%; min-width: 0; }
+  .widget input[type="text"] { box-sizing: border-box; }
+  .widget .controls, .widget .controls > * { min-width: 0; max-width: 100%; }
+  @media (max-width: 600px) { .widget select { max-width: calc(100vw - 130px); } }
+  .callout code { overflow-wrap: anywhere; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+</head>
+<body data-store="ai49:bahdanau:" data-lesson="bahdanau" data-theme-key="ai49:theme">
+
+<div class="topbar">
+  <button class="icon-btn" id="menuBtn" aria-label="Open contents">☰</button>
+  <a class="brand" href="#top"><span class="mark">BA</span><span>Interactive Web Book</span></a>
+  <a class="icon-btn home-link" href="../" title="Modern AI in 49 Papers">← 49 Papers</a>
+  <div class="spacer"></div>
+  <div class="progress-wrap" title="Chapters marked as read"><div class="progress-bar" id="progressBar"></div></div>
+  <span class="progress-label" id="progressLabel"></span>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Light / dark">◐</button>
+</div>
+
+<div class="layout">
+<nav class="sidebar" id="toc" aria-label="Contents"></nav>
+<main>
+
+<!-- ============================================================ COVER -->
+<div class="hero" id="top">
+  <div class="eyebrow">Modern AI in 49 Papers · Lesson 7</div>
+  <div class="lesson-strip" id="lessonStrip"></div>
+  <h1>Bahdanau Attention,<br><em>from zero.</em></h1>
+  <p class="sub">In 2014 neural translators read a whole English sentence into one fixed list of numbers and then wrote the French from that list alone. Long sentences did not fit. Dzmitry Bahdanau, Kyunghyun Cho and Yoshua Bengio let the decoder <em>look back</em>: before each French word it scores every English word, turns the scores into weights, and reads a weighted mix. No one tells it where to look; it learns that by itself, together with everything else. Their model kept its quality on sentences of 50 words and more, where the old one collapsed, and the idea, <strong>attention</strong>, now sits at the heart of every large language model. This book starts from “what is a list of numbers?”, builds a gated recurrent unit and the attention step piece by piece, and ends with every equation, table and figure of the paper. You need no background: every idea comes with something to play with.</p>
+  <p class="meta">Based on <a href="https://arxiv.org/abs/1409.0473">Dzmitry Bahdanau, Kyunghyun Cho and Yoshua Bengio, “Neural Machine Translation by Jointly Learning to Align and Translate”, ICLR 2015 (arXiv:1409.0473)</a>. The authors’ code is <a href="https://github.com/lisa-groundhog/GroundHog/tree/4d2433b6ff03da63f3619ecb3e8c501901779cdb">GroundHog</a> (Theano, BSD-3-Clause), named in the paper’s footnote 4. This book is an independent educational companion, not an official publication of the authors.</p>
+  <div class="hero-demo"><div class="widget" data-widget="heroDemo"></div></div>
+  <div class="btn-row">
+    <a class="btn primary" href="#ch-task">Start reading →</a>
+    <a class="btn" id="resumeBtn" href="#">Resume where you left off</a>
+    <a class="btn" href="https://arxiv.org/abs/1409.0473">The paper</a>
+    <a class="btn" href="https://github.com/lisa-groundhog/GroundHog/tree/4d2433b6ff03da63f3619ecb3e8c501901779cdb">Authors’ code</a>
+  </div>
+</div>
+
+<section class="chapter" id="ch-howto" data-title="How to read this book" data-part="Front matter" data-nonum>
+  <header>
+    <div class="kicker">Front matter</div>
+    <h2 class="title">How to read this book</h2>
+    <p class="lede">49 short chapters, 6 parts, and 79 things you can poke.</p>
+  </header>
+  <p>This book assumes you know <strong>nothing</strong> about machine learning, language or translation. Every new idea arrives with a picture or a widget, and every equation is unpacked symbol by symbol. It is lesson 7 of <a href="../">Modern AI in 49 Papers</a> and it stands on its own. (<a href="../seq2seq/">Seq2Seq, lesson 6</a>, tells the story of the encoder–decoder this paper improves; it helps but is not needed.)</p>
+  <div class="roadmap">
+    <div class="card"><b>Part I · Foundations</b><span>Chapters 1–8. Translation as guessing the next word, vectors and dot products, matrices, neurons, softmax, word vectors, gradient descent, and the probability of a sentence (Eq. 2).</span></div>
+    <div class="card"><b>Part II · Reading a sentence</b><span>Chapters 9–16. Recurrent networks (Eq. 1), vanishing gradients, the gated hidden unit with its update and reset gates (App. A.1.1), and the bidirectional encoder whose annotations \(h_j\) attention reads (§3.2, Eq. 7).</span></div>
+    <div class="card"><b>Part III · The bottleneck</b><span>Chapters 17–19. The encoder–decoder (§2.1, Eq. 3) and why one fixed-length vector is the problem, shown on a working toy translator.</span></div>
+    <div class="card"><b>Part IV · Learning to align and translate</b><span>Chapters 20–33. The heart of the paper (§3.1): the alignment model, softmax weights and the context vector (Eqs. 4–6), the decoder’s gated unit, the maxout deep output, the whole model traced, its cost and size (App. A).</span></div>
+    <div class="card"><b>Part V · Training and decoding</b><span>Chapters 34–40. WMT’14 data and the 30,000-word shortlist (§4.1), maximum likelihood, initialisation, Adadelta, gradient clipping, sorted minibatches (App. B) and beam search.</span></div>
+    <div class="card"><b>Part VI · The evidence</b><span>Chapters 41–49. BLEU, Table 1, Fig. 2 (long sentences), Table 2, Fig. 3 (alignments), soft vs hard alignment, long-sentence examples, related work and what came next.</span></div>
+  </div>
+  <h3>Signposts</h3>
+  <div class="callout intuition"><div class="ct">💡 Intuition</div><p>Plain-language pictures of what is going on.</p></div>
+  <div class="callout math"><div class="ct">∑ The math</div><p>The precise statement, in the paper’s notation, with every symbol explained. If the paper writes no formula, the text says so.</p></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>Where the idea appears, with numbers and words taken directly from the paper. Tags like <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §3.1</a> link to it. The text is arXiv version 7 (19 May 2016), the ICLR 2015 conference paper. Readings from Fig. 2 and Fig. 3 are by eye and marked ≈.</p></div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p>Links point to the authors’ <a href="https://github.com/lisa-groundhog/GroundHog/tree/4d2433b6ff03da63f3619ecb3e8c501901779cdb">GroundHog</a> repository at a fixed commit (4d2433b), with line numbers, mostly <code>experiments/nmt/encdec.py</code> and <code>state.py</code>. Where the code and the paper differ (word indices in the decoder, the beam search’s extra rules), the book says so. The model running in this page is the book’s own <a href="attn.js">attn.js</a>.</p></div>
+  <p>Widgets have a title, a one-line instruction, then controls. Your progress (chapters you mark as read, light/dark choice) is remembered in your own browser only.</p>
+  <div class="callout warn"><div class="ct">⚠ About the toy models</div><p>What is <b>exact</b>: the gated unit, the bidirectional encoder, the alignment model, the attention weights and context vector, the maxout deep output, their gradients (checked against finite differences, relative error about 10⁻⁷), the beam search and BLEU. What is a <b>toy</b>: the data and the sizes. In place of 348 million words of WMT’14 we use a made-up English–French language (“Petit monde long”) with 50 English and 69 French word types and sentences of 5 to 60 words; in place of 1,000 hidden units and 620-number word vectors our models have 32 and 16, and 31,109 parameters (RNNsearch) or 19,205 (RNNencdec). Our stored toys were trained with Adam and a larger starting scale than the paper’s, because Adadelta was far too slow at this size (Chapter 37 shows the race). The toys reproduce the paper’s <em>phenomena</em> (the bottleneck, attention’s robustness to length, learned reordering), not its numbers. Every toy number is marked “toy”.</p></div>
+</section>
+<section class="chapter" id="ch-task" data-title="Translation as a guessing game" data-part="Part I · Foundations">
+  <header>
+    <div class="kicker">Foundations</div>
+    <h2 class="title">Translation as a guessing game</h2>
+    <p class="lede">A translator is a machine that gives every possible sentence a probability and picks the most probable one.</p>
+  </header>
+  <p>Imagine a machine that has read millions of English sentences next to their French translations. Show it a new English sentence \(x\). It cannot <em>know</em> the right French, but it can <em>guess</em>: for every French sentence \(y\) it could write, it estimates how likely that sentence is to be the translation. A good guess is the sentence with the highest estimate.</p>
+  <div class="widget" data-widget="argmaxDemo"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>The paper states this in one line <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §2</a>:</p>
+  \[ \hat y = \arg\max_{y}\; p(y \mid x). \]
+  <p>\(x\) is the source sentence (English), \(y\) a candidate target sentence (French). \(p(y \mid x)\) reads “the probability of \(y\) given \(x\)”: a number between 0 and 1 that the model assigns. \(\arg\max_y\) means “the \(y\) that makes what follows as large as possible”. The hat on \(\hat y\) marks it as the model’s answer.</p>
+  </div>
+  <p>Two jobs hide in that line. <strong>Modelling</strong>: build a function that computes \(p(y \mid x)\) for any pair of sentences. <strong>Search</strong> (or <strong>decoding</strong>): find the best \(y\) without trying every sentence, because there are far too many. This whole book is about the first job, done in a new way; the second gets its own chapter (<a href="#ch-beam">Chapter 40</a>).</p>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“From a probabilistic perspective, translation is equivalent to finding a target sentence y that maximizes the conditional probability of y given a source sentence x” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §2</a>. A system that learns \(p(y \mid x)\) with one neural network is called <strong>neural machine translation</strong> (NMT). In 2014 it was “a recently proposed approach” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper Abstract</a>.</p></div>
+  <div class="callout intuition"><div class="ct">💡 Intuition</div><p>The widget’s translator is a toy built later in this book, with 16-number word vectors and about 31,000 adjustable numbers. The paper’s has tens of millions. The idea is the same: score, then pick the best.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "In \\(\\arg\\max_y p(y \\mid x)\\), what does the machine vary while searching?", "o": ["The English sentence x", "The French sentence y", "The probability function p"], "a": 1, "e": "x is given; the search runs over candidate translations y, keeping the one with the largest probability.", "h": "Which symbol sits under “arg max”?"},
+    {"q": "In the widget, the candidate with the English adjective order gets a lower probability than the correct one. What made that so?", "o": ["The model learned French word order from examples", "A grammar rule written by a programmer", "A dictionary lookup"], "a": 0, "e": "Nobody wrote a rule. The toy saw thousands of example pairs and adjusted its numbers until correct French became more probable.", "h": "The toy has no rules, only learned numbers."},
+    {"q": "Why can’t a translator simply compute p(y | x) for every French sentence and pick the best?", "o": ["p is too slow to compute even once", "There are astronomically many possible sentences", "Probabilities above 0.5 are not allowed"], "a": 1, "e": "With 30,000 words and 20 positions there are 30,000²⁰ word strings. Decoding must search cleverly (Chapter on beam search).", "h": "Count the possible strings of 20 words."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-vectors" data-title="Lists of numbers and the dot product" data-part="Part I · Foundations">
+  <header>
+    <div class="kicker">Foundations</div>
+    <h2 class="title">Lists of numbers and the dot product</h2>
+    <p class="lede">Everything a network handles is a list of numbers, and the dot product says how well two lists agree.</p>
+  </header>
+  <p>A neural network only handles numbers. Words, sentences and memories all become <strong>vectors</strong>: ordered lists of numbers such as \((0.3, -1.2, 2.0)\). The length of the list is the <strong>dimension</strong>. You can picture a 2-dimensional vector as an arrow on a page:</p>
+  <div class="widget" data-widget="r_vectors"></div>
+  <p>The most important thing you can do with two vectors of equal length is the <strong>dot product</strong>: multiply them position by position and add up. It is large and positive when the two arrows point the same way, near zero when they are unrelated, negative when they point apart. This is how attention will measure how well a word “matches” what the translator is looking for.</p>
+  <div class="widget" data-widget="dotMatch"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>For vectors \(a = (a_1, \dots, a_d)\) and \(b = (b_1, \dots, b_d)\):</p>
+  \[ a \cdot b = a^\top b = \sum_{k=1}^{d} a_k b_k = a_1 b_1 + a_2 b_2 + \dots + a_d b_d. \]
+  <p>The paper writes it as \(a^\top b\) (“a transposed times b”), for example \(v_a^\top \tanh(\dots)\) in its alignment model <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.1.2</a>. \(\sum_{k=1}^{d}\) means “add up the following for k = 1, 2, …, d”.</p>
+  </div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "(1, 2, 0) · (3, −1, 5) = ?", "o": ["6", "1", "15"], "a": 1, "e": "1×3 + 2×(−1) + 0×5 = 3 − 2 + 0 = 1.", "h": "Multiply position by position, then add."},
+    {"q": "In the widget, the query points exactly between k₁ and k₂. Which is true?", "o": ["Both dot products are positive, and the closer arrow scores higher", "Both dot products are zero", "Only the longest arrow can score"], "a": 0, "e": "Each key gets a score from its own angle and length; nothing forces only one to win.", "h": "Look at the bars as you turn the query."},
+    {"q": "Doubling the query’s length does what to all three scores?", "o": ["Nothing", "Doubles them", "Squares them"], "a": 1, "e": "Every term a_k b_k doubles, so the sum doubles. Scaling scores like this will matter for softmax.", "h": "Each product has one factor that doubled."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-matrix" data-title="A matrix is many dot products" data-part="Part I · Foundations">
+  <header>
+    <div class="kicker">Foundations</div>
+    <h2 class="title">A matrix is many dot products</h2>
+    <p class="lede">A matrix turns one vector into another: each of its rows takes a dot product with the input.</p>
+  </header>
+  <p>A <strong>matrix</strong> is a table of numbers with \(r\) rows and \(c\) columns, written \(W \in \mathbb{R}^{r \times c}\) (“W is a real r-by-c table”). Multiplying it by a vector \(x\) of length \(c\) gives a vector \(y = Wx\) of length \(r\): row \(i\) of W takes a dot product with x to give \(y_i\).</p>
+  <div class="widget" data-widget="matvec"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  \[ y = W x, \qquad y_i = \sum_{j=1}^{c} W_{ij}\, x_j \quad (i = 1, \dots, r). \]
+  <p>The paper names the shape of every matrix. In its alignment model, \(W_a \in \mathbb{R}^{n' \times n}\) turns the decoder’s 1,000-number state into 1,000 numbers, and \(U_a \in \mathbb{R}^{n' \times 2n}\) turns a 2,000-number annotation into 1,000 numbers <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.2.2</a>. Reading shapes is the fastest way to check what plugs into what: a matrix with c columns can only multiply a vector of length c.</p>
+  </div>
+  <p>Learning, later, means adjusting the numbers inside such matrices. Everything else in the paper is built from three pieces: matrix–vector products, adding vectors, and simple functions applied to each number.</p>
+  <div class="quiz"><script type="application/json">[
+    {"q": "W has shape 1000 × 2000. What length must x have, and what length is Wx?", "o": ["x: 2000; Wx: 1000", "x: 1000; Wx: 2000", "Both 1000"], "a": 0, "e": "Columns match the input, rows give the output. This is exactly \\(U_a\\) acting on a 2,000-number annotation.", "h": "“rows × columns”: which side meets x?"},
+    {"q": "How many multiplications does a 1000 × 2000 matrix–vector product need?", "o": ["3,000", "2,000,000", "1,000"], "a": 1, "e": "Every one of the 1,000 rows does 2,000 multiplications. The paper will avoid repeating this work (Chapter on the cost of attention).", "h": "rows × columns."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-squash" data-title="Neurons, σ and tanh" data-part="Part I · Foundations">
+  <header>
+    <div class="kicker">Foundations</div>
+    <h2 class="title">Neurons, σ and tanh</h2>
+    <p class="lede">A neuron adds up weighted inputs and squashes the result; σ gives a “how much” between 0 and 1, tanh a value between −1 and 1.</p>
+  </header>
+  <p>A <strong>neuron</strong> computes a weighted sum of its inputs, adds a <strong>bias</strong>, and passes the result through a fixed function, called the <strong>activation function</strong>. A layer of neurons is just a matrix–vector product followed by that function on every number.</p>
+  <div class="widget" data-widget="r_neuron"></div>
+  <p>This paper uses two activation functions. The <strong>logistic sigmoid</strong> σ squeezes any number into (0, 1). The <strong>hyperbolic tangent</strong> tanh squeezes into (−1, 1).</p>
+  <div class="widget" data-widget="squash"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  \[ \sigma(z) = \frac{1}{1 + e^{-z}}, \qquad \tanh(z) = \frac{e^{z} - e^{-z}}{e^{z} + e^{-z}} = 2\sigma(2z) - 1. \]
+  <p>Their slopes (derivatives) are \(\sigma'(z) = \sigma(z)\,(1 - \sigma(z))\) and \(\tanh'(z) = 1 - \tanh^2(z)\). \(e \approx 2.718\) is Euler’s number. When the paper writes \(\tanh(\cdot)\) or \(\sigma(\cdot)\) of a vector, it means the function applied to each number separately (“element-wise”) <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.1.1</a>.</p>
+  </div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“σ(·) is a logistic sigmoid function” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.1.1</a>. The gates of the paper’s recurrent unit use σ; its candidate states and its alignment model use tanh.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Which function would you use to produce a number meaning “keep 70% of the old value”?", "o": ["σ, because its output lies between 0 and 1", "tanh, because it can be negative", "Neither; use the raw sum"], "a": 0, "e": "A share must lie between 0 and 1. That is why gates use σ.", "h": "What range does a share need?"},
+    {"q": "tanh(0) = ?", "o": ["0.5", "0", "1"], "a": 1, "e": "tanh is symmetric around 0; σ(0) = 0.5.", "h": "The widget at z = 0."},
+    {"q": "When z is very large, the slope of σ is…", "o": ["1", "Close to 0", "Very large"], "a": 1, "e": "The curve is flat there (“saturated”), so small changes of z barely change the output, and learning signals passing through become tiny.", "h": "Look at the dashed curves far to the right."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-softmax" data-title="Softmax: scores into shares" data-part="Part I · Foundations">
+  <header>
+    <div class="kicker">Foundations</div>
+    <h2 class="title">Softmax: scores into shares</h2>
+    <p class="lede">Softmax turns any list of scores into positive shares that add up to 1; only differences between scores matter.</p>
+  </header>
+  <p>Often we have a score for each of several options and want shares: positive numbers that add up to 1, larger for larger scores. The <strong>softmax</strong> function does this. The translator uses it twice: to turn scores of possible next words into probabilities, and (the new idea of the paper) to turn scores of source words into attention weights.</p>
+  <div class="widget" data-widget="r_softmax"></div>
+  <div class="widget" data-widget="softmaxShift"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>For scores \(e_1, \dots, e_T\):</p>
+  \[ \alpha_j = \frac{\exp(e_j)}{\sum_{k=1}^{T} \exp(e_k)}. \]
+  <p>This is exactly the form of the paper’s Eq. (6), with \(e_{ij}\) in place of \(e_j\) <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper Eq. 6</a>. \(\exp(e) = e^{e}\) is always positive, so every \(\alpha_j > 0\); dividing by the total makes them add up to 1. Adding the same constant to every score multiplies every \(\exp\) by the same factor, which cancels: only differences between scores matter. Multiplying all scores by a large number makes the largest one take almost everything.</p>
+  </div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p>GroundHog computes the attention softmax directly as <code>exp(energy) / sum</code> (<a class="cite" href="https://github.com/lisa-groundhog/GroundHog/blob/4d2433b6ff03da63f3619ecb3e8c501901779cdb/experiments/nmt/encdec.py#L375-L384">encdec.py, lines 375–384</a>). Most code first subtracts the largest score to avoid overflow; by the shift rule above that changes nothing, and this book’s toy does it.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Scores (2, 2, 2, 2). What does softmax give?", "o": ["(0.25, 0.25, 0.25, 0.25)", "(2, 2, 2, 2)", "(1, 0, 0, 0)"], "a": 0, "e": "Equal scores give equal shares, whatever their value.", "h": "Only differences matter."},
+    {"q": "Scores (1, 3) become (11, 13). The shares…", "o": ["Change a lot", "Stay the same", "Swap"], "a": 1, "e": "The same +10 is added to both, so the shares (0.12, 0.88) are unchanged.", "h": "Try “add 3 to all” in the widget."},
+    {"q": "Can a softmax output be exactly 0?", "o": ["Yes, for very negative scores", "No, only very close to 0", "Only if all scores are equal"], "a": 1, "e": "exp of any finite number is positive. This “soft” property is why attention never fully ignores a word, and why gradients can always reach it.", "h": "Is exp(−20) zero?"}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-words" data-title="Words as vectors" data-part="Part I · Foundations">
+  <header>
+    <div class="kicker">Foundations</div>
+    <h2 class="title">Words as vectors</h2>
+    <p class="lede">A word enters the network as a 1-of-K vector; multiplying by a learned matrix turns it into a short list of meaningful numbers.</p>
+  </header>
+  <p>Before a network can read a word, the word must become numbers. First, every word in the <strong>vocabulary</strong> (the list of words the system knows) gets a number from 1 to K. Then the word is written as a <strong>1-of-K vector</strong> (also called one-hot): K zeros with a single 1 at the word’s position. That vector says which word it is but nothing about what it means.</p>
+  <div class="widget" data-widget="oneHot"></div>
+  <p>Multiplying by a matrix \(E\) with \(m\) rows and \(K\) columns picks out one column of E: a list of \(m\) numbers that the network learns, called the word’s <strong>embedding</strong>. Words used alike end up with similar embeddings (lesson 1 of this collection, <a href="../word2vec/">Word2Vec</a>, is about exactly this).</p>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>The paper: the source is “a source sentence of 1-of-K coded word vectors” \(x = (x_1, \dots, x_{T_x}),\ x_i \in \mathbb{R}^{K_x}\), and the translation is \(y = (y_1, \dots, y_{T_y}),\ y_i \in \mathbb{R}^{K_y}\) <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.2.1</a>. \(K_x, K_y\) are the vocabulary sizes, \(T_x, T_y\) the sentence lengths. The embedding of a word is \(\bar E x_i\) with \(\bar E \in \mathbb{R}^{m \times K_x}\), and “when \(y_i\) is represented as a 1-of-K vector, \(e(y_i)\) is simply a column of an embedding matrix \(E \in \mathbb{R}^{m \times K}\)” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.1.1</a>. In the paper \(m = 620\) <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.2.3</a>.</p>
+  </div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>The vocabulary is a <strong>shortlist</strong> of the 30,000 most frequent words in each language; any other word becomes a special token [UNK] (“unknown”) <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §4.1</a>. We return to this in <a href="#ch-data">Chapter 34</a>.</p></div>
+  <p>The toy translators in this book learn their own word vectors. Here are the ones the trained toy RNNsearch-20 ended up with:</p>
+  <div class="widget" data-widget="wordNeighbours"></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "A vocabulary has K = 30,000 words. How many 1s are in a 1-of-K vector?", "o": ["Exactly one", "30,000", "It depends on the word’s frequency"], "a": 0, "e": "“1-of-K”: one 1, K − 1 zeros.", "h": "The name says it."},
+    {"q": "E has m = 620 rows and K = 30,000 columns. What is E times a 1-of-K vector?", "o": ["A 30,000-number vector", "The 620 numbers of one column", "A single number"], "a": 1, "e": "Only the column at the 1 survives the multiplication: that is the embedding.", "h": "Try it in the widget."},
+    {"q": "Where do the numbers in E come from?", "o": ["A dictionary", "They are fixed random numbers", "They are learned during training, like all other weights"], "a": 2, "e": "E is a weight matrix, adjusted by gradient descent together with the rest of the network.", "h": "The book says “learned”."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-learn" data-title="Learning by gradient descent" data-part="Part I · Foundations">
+  <header>
+    <div class="kicker">Foundations</div>
+    <h2 class="title">Learning by gradient descent</h2>
+    <p class="lede">Training nudges every number in the network, a little at a time, in the direction that makes the correct answers more probable.</p>
+  </header>
+  <p>A network starts with random numbers (its <strong>weights</strong> or <strong>parameters</strong>) and gives bad answers. Training measures how bad with a single number, the <strong>loss</strong>, and nudges every weight in the direction that lowers it. That direction is given by the <strong>gradient</strong>: for each weight, how much the loss changes when the weight changes a little. Repeating small steps against the gradient is <strong>gradient descent</strong>.</p>
+  <div class="widget" data-widget="r_descent"></div>
+  <p>For a network with millions of weights, the gradient is computed by <strong>backpropagation</strong>: the chain rule of calculus, applied from the loss backwards through every operation. You never do this by hand; you only need to know it gives the exact gradient of every weight at the cost of about two extra forward passes.</p>
+  <div class="widget" data-widget="r_trainNet"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>One step of gradient descent with learning rate \(\eta\):</p>
+  \[ \theta \leftarrow \theta - \eta\, \nabla_\theta L, \]
+  <p>where \(\theta\) collects all weights and \(\nabla_\theta L\) is the gradient of the loss L. <strong>Stochastic</strong> gradient descent (SGD) computes the gradient on a small random <strong>minibatch</strong> of examples instead of the whole dataset. The paper uses “a minibatch stochastic gradient descent (SGD) algorithm together with Adadelta”, with minibatches of 80 sentences <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §4.2</a>; Adadelta chooses the step size for every weight automatically (<a href="#ch-adadelta">Chapter 37</a>).</p>
+  </div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "The gradient of the loss with respect to one weight is +3. Gradient descent will…", "o": ["Increase the weight", "Decrease the weight", "Leave it"], "a": 1, "e": "Moving against the gradient lowers the loss: θ ← θ − η·3.", "h": "Which way is downhill?"},
+    {"q": "Why use minibatches instead of the full dataset for each step?", "o": ["Each step is far cheaper, and many noisy steps beat few exact ones", "The full-dataset gradient is wrong", "Minibatches use less memory for the weights"], "a": 0, "e": "The paper’s 348-million-word corpus would make one exact step enormously expensive. 80 sentences give a good-enough direction.", "h": "Think about the cost of one step."},
+    {"q": "What does backpropagation compute?", "o": ["The loss", "The gradient of the loss with respect to every weight", "The best learning rate"], "a": 1, "e": "It applies the chain rule backwards through the network; the optimiser then uses the gradient to update weights.", "h": "“back” as in from the loss back to the weights."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-chain" data-title="The probability of a sentence" data-part="Part I · Foundations">
+  <header>
+    <div class="kicker">Foundations</div>
+    <h2 class="title">The probability of a sentence</h2>
+    <p class="lede">Write a sentence’s probability as a product of next-word probabilities, then maximise its logarithm.</p>
+  </header>
+  <p>How can a network give a probability to a whole sentence? Break it into words. The probability of a sentence is the probability of its first word, times the probability of the second word given the first, times the probability of the third given the first two, and so on. This is the <strong>chain rule</strong> of probability, and it is exact, not an approximation.</p>
+  <div class="widget" data-widget="chainRule"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>The paper’s Eq. (2) <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper Eq. 2</a>:</p>
+  \[ p(y) = \prod_{t=1}^{T} p\big(y_t \mid \{y_1, \dots, y_{t-1}\},\, c\big). \]
+  <p>\(\prod\) means “multiply together”, the way \(\sum\) means “add together”. \(y_t\) is the word at position t. The bar “|” reads “given”. \(c\) stands for everything the model knows about the source sentence (next part). A network that predicts the next word from the previous ones is a <strong>language model</strong>; one that also sees the source is a translation model.</p>
+  </div>
+  <p>Multiplying many numbers below 1 gives tiny numbers, so we work with the <strong>logarithm</strong> instead: \(\log\) turns the product into a sum, \(\log p(y) = \sum_t \log p(y_t \mid \dots)\). Training asks for the largest possible \(\log p(y \mid x)\) on the training pairs, called <strong>maximum likelihood</strong>; equivalently the smallest <strong>negative log-likelihood</strong> (NLL). The paper reports NLL in its Table 2 (<a href="#ch-table2">Chapter 44</a>).</p>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“The whole encoder–decoder system … is jointly trained to maximize the probability of a correct translation given a source sentence” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §1</a>.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "A three-word sentence has conditional probabilities 0.5, 0.4 and 0.5. What is its probability?", "o": ["1.4", "0.1", "0.5"], "a": 1, "e": "0.5 × 0.4 × 0.5 = 0.1. One weak factor drags the whole product down.", "h": "Multiply."},
+    {"q": "In the widget, “le homme” instead of “l’ homme”: which factor collapses?", "o": ["The probability of the first word, “le”", "The probability of “homme”", "Every factor equally"], "a": 0, "e": "The model expects l’ before a vowel. One bad factor makes the whole sentence improbable.", "h": "Type it and watch the red bar."},
+    {"q": "Why do we maximise log p rather than p?", "o": ["Logs are larger", "Logs turn a product of many small numbers into a manageable sum, with the same best sentence", "p cannot be computed"], "a": 1, "e": "log is increasing, so the maximiser is unchanged, and sums neither underflow nor require multiplying tiny numbers.", "h": "What does log do to a product?"}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-rnn" data-title="A network with memory" data-part="Part II · Reading a sentence">
+  <header>
+    <div class="kicker">Reading a sentence</div>
+    <h2 class="title">A network with memory</h2>
+    <p class="lede">A recurrent network reads a sentence word by word, folding each word into a running state with the same weights every time.</p>
+  </header>
+  <p>Sentences have different lengths, and order matters: “the cat sees the dog” is not “the dog sees the cat”. A <strong>recurrent neural network</strong> (<strong>RNN</strong>) handles both. It keeps a vector called the <strong>hidden state</strong> \(h\), its memory. At each <strong>time step</strong> \(t\) it reads one word \(x_t\) and computes a new state from the word and the old state, using the same weights at every step.</p>
+  <div class="widget" data-widget="rnnStepper"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>The paper’s Eq. (1) <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper Eq. 1</a>:</p>
+  \[ h_t = f(x_t,\, h_{t-1}). \]
+  <p>\(h_t \in \mathbb{R}^n\) is the state after reading word t (n numbers), \(h_{t-1}\) the state before, \(x_t\) the word’s vector, and f “some nonlinear function” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §2.1</a>. The simplest choice is \(f = \tanh(W x_t + U h_{t-1})\), the widget’s. The paper uses a more careful f, the gated unit of the next chapters. Before the first word the state is all zeros: “\(\vec h_i = 0\) if \(i = 0\)” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.2.1</a>.</p>
+  </div>
+  <p>The final state has read every word, in order. That makes it a natural summary of the sentence, and that is exactly how the encoder–decoder of Part III uses it.</p>
+  <p>Here is a trained recurrent network at work: the forward encoder of the toy translator used throughout the book.</p>
+  <div class="widget" data-widget="encStates"></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "An RNN with a 1,000-number state reads a 10-word and a 50-word sentence. How many weights does it use for each?", "o": ["The same weights for both", "Five times more for the 50-word sentence", "One weight matrix per word"], "a": 0, "e": "The same W and U are applied at every step; only the number of steps changes.", "h": "Are there different weights for different positions?"},
+    {"q": "In the widget, why do “the cat sees the dog .” and “the dog sees the cat .” end at different states?", "o": ["They have different words", "The state is updated in order, so the order of the same words changes the result", "The widget adds noise"], "a": 1, "e": "Same words, different order, different path. A plain sum of word vectors could not tell them apart.", "h": "Compare the solid and dashed paths."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-vanish" data-title="Long chains forget" data-part="Part II · Reading a sentence">
+  <header>
+    <div class="kicker">Reading a sentence</div>
+    <h2 class="title">Long chains forget</h2>
+    <p class="lede">Learning signals travel back through one multiplication per word, so over long sentences they fade away or blow up.</p>
+  </header>
+  <p>To train an RNN, the gradient of the loss must flow back from late words to early ones, through every step in between. This is backpropagation through the unrolled chain, called <strong>backpropagation through time</strong>. At each step it is multiplied by the slope of that step. Multiply many factors below 1 and almost nothing is left: the gradient <strong>vanishes</strong>. Factors above 1 make it <strong>explode</strong>.</p>
+  <div class="widget" data-widget="vanish"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>For the one-unit RNN \(h_t = \tanh(u\,h_{t-1} + x_t)\), the chain rule gives</p>
+  \[ \frac{\partial h_t}{\partial h_1} = \prod_{k=2}^{t} u\,\big(1 - h_k^2\big). \]
+  <p>\(\partial h_t / \partial h_1\) (“the partial derivative”) is how much \(h_t\) changes per unit change of \(h_1\). Every factor \(u(1 - h_k^2)\) is below 1 unless \(|u| > 1\), so the product shrinks exponentially with distance. For a real RNN, \(u\) becomes the matrix \(U\) and the product becomes a product of matrices, with the same behaviour.</p>
+  </div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>The paper cites this problem as the reason for its choice of recurrent unit: gated units let “gradients … flow backward easily without suffering too much from the vanishing effect (Hochreiter, 1991; Bengio et al., 1994; Pascanu et al., 2013a)” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.1.1</a>. The paper’s training also caps the gradient’s size to stop explosions (<a href="#ch-clip">Chapter 38</a>).</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "The per-step factor is 0.5. After 20 steps, the signal is multiplied by about…", "o": ["10", "0.01", "0.000001"], "a": 2, "e": "0.5²⁰ ≈ 9.5×10⁻⁷. The first word gets almost no learning signal from step 20.", "h": "0.5 to the power 20."},
+    {"q": "Why does saturation (h close to ±1) make vanishing worse?", "o": ["The slope 1 − h² is then close to 0", "It makes the weights larger", "It changes the input"], "a": 0, "e": "A flat tanh passes on almost no change, so the product picks up a near-zero factor.", "h": "Remember the slope curve of tanh."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-gate" data-title="Gates" data-part="Part II · Reading a sentence">
+  <header>
+    <div class="kicker">Reading a sentence</div>
+    <h2 class="title">Gates</h2>
+    <p class="lede">A gate is a number between 0 and 1 that decides how much to keep and how much to overwrite.</p>
+  </header>
+  <p>The cure for forgetting is to let the network decide, at every step, <em>how much</em> of its memory to replace. That decision is a <strong>gate</strong>: a number between 0 and 1, computed by a σ neuron, that multiplies something. A gate of 0 blocks, 1 lets everything through, 0.3 lets 30% through.</p>
+  <div class="widget" data-widget="gateIdea"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>Interpolating between an old value \(m\) and a new proposal \(p\) with a gate \(z \in (0, 1)\):</p>
+  \[ m \leftarrow (1 - z)\, m + z\, p. \]
+  <p>After t steps the original value is weighted by \((1 - z)^t\). With z = 0.01 that is still 0.82 after 20 steps; with z = 0.5 it is one in a million. The network learns its own gates, so it can keep some numbers for a long time and refresh others at every word.</p>
+  </div>
+  <div class="callout intuition"><div class="ct">💡 Intuition</div><p>Think of a whiteboard: z is how much you erase before writing. Erase nothing and old notes survive; erase everything and only the latest word is there.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "z = 0 at every step. What happens to the memory?", "o": ["It never changes", "It copies the newest input", "It becomes 0"], "a": 0, "e": "(1 − 0)·m + 0·p = m. A fully shut gate keeps the memory forever.", "h": "Put z = 0 into the formula."},
+    {"q": "Which function makes a good gate, and why?", "o": ["tanh, because it is symmetric", "σ, because its output lies between 0 and 1", "The identity, because it is simplest"], "a": 1, "e": "A gate is a share; σ always gives one.", "h": "Range."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-gru" data-title="The gated hidden unit" data-part="Part II · Reading a sentence">
+  <header>
+    <div class="kicker">Reading a sentence</div>
+    <h2 class="title">The gated hidden unit</h2>
+    <p class="lede">Each step proposes a new state and an update gate decides, number by number, how much of the proposal replaces the old state.</p>
+  </header>
+  <p>The paper’s recurrent unit is the <strong>gated hidden unit</strong> of Cho et al. (2014a), today called the <strong>GRU</strong> (gated recurrent unit). It computes a proposal, the <strong>candidate state</strong> \(\tilde h\), and an <strong>update gate</strong> \(z\) for every number of the state; the new state is the gated mix of old and proposal.</p>
+  <div class="widget" data-widget="gruStepper"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>The encoder’s forward unit, from the paper <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.2.1</a> (biases omitted, as in the paper):</p>
+  \[ \vec h_i = (1 - \vec z_i) \circ \vec h_{i-1} + \vec z_i \circ \underline{\vec h}_i, \]
+  \[ \underline{\vec h}_i = \tanh\big(\vec W \bar E x_i + \vec U\,[\vec r_i \circ \vec h_{i-1}]\big), \qquad \vec z_i = \sigma\big(\vec W_z \bar E x_i + \vec U_z \vec h_{i-1}\big), \qquad \vec r_i = \sigma\big(\vec W_r \bar E x_i + \vec U_r \vec h_{i-1}\big). \]
+  <p>The arrow → marks the forward reader. \(\circ\) is <strong>element-wise multiplication</strong>: multiply position by position. \(\bar E x_i\) is the embedding of word i. \(\underline{\vec h}_i\) (underlined) is the candidate; in the decoder the paper writes it \(\tilde s_i\). \(\vec W, \vec W_z, \vec W_r \in \mathbb{R}^{n \times m}\) read the word; \(\vec U, \vec U_z, \vec U_r \in \mathbb{R}^{n \times n}\) read the old state. \(\vec r_i\) is the reset gate of the next chapter.</p>
+  </div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“The update gates \(z_i\) allow each hidden unit to maintain its previous activation” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.1.1</a>. Footnote 7: “In this paper, by a ‘hidden unit’, we always mean the gated hidden unit” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper fn 7</a>. The paper notes that LSTM units, used by Sutskever et al. (2014), would also work <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.1.1</a>.</p></div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p>GroundHog’s gated layer computes the reset gate, the candidate and then <code>h = updater * h + (1-updater) * state_before</code> (<a class="cite" href="https://github.com/lisa-groundhog/GroundHog/blob/4d2433b6ff03da63f3619ecb3e8c501901779cdb/experiments/nmt/encdec.py#L395-L409">encdec.py, lines 395–409</a>): the same interpolation.</p></div>
+  <p>The trained toy’s encoder uses exactly these units. Here are its update gates on a real toy sentence:</p>
+  <div class="widget" data-widget="gateTrace"></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "z = 0.9 for one number of the state. That number becomes…", "o": ["Mostly the proposal (90%) and a little of the old value (10%)", "Mostly the old value", "Exactly the proposal"], "a": 0, "e": "(1 − 0.9)·old + 0.9·proposal.", "h": "z weighs the proposal."},
+    {"q": "What does “∘” mean in the paper’s equations?", "o": ["Matrix multiplication", "Multiplying two vectors position by position", "Function composition"], "a": 1, "e": "Each number of the state has its own gate value, so gates multiply element-wise.", "h": "“element-wise multiplication” [App. A.1.1]."},
+    {"q": "In the widget, how do you make the unit forget everything at every step?", "o": ["Set W to 0", "Make b_z large, so z ≈ 1 and the proposal replaces the state each time", "Make b_z very negative"], "a": 1, "e": "z ≈ 1 overwrites; z ≈ 0 keeps.", "h": "Which gate value means “overwrite”?"}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-reset" data-title="The reset gate" data-part="Part II · Reading a sentence">
+  <header>
+    <div class="kicker">Reading a sentence</div>
+    <h2 class="title">The reset gate</h2>
+    <p class="lede">A second gate decides how much of the old state the proposal may look at.</p>
+  </header>
+  <p>The update gate decides whether to use the proposal. The <strong>reset gate</strong> \(r\) decides what the proposal is built from: the candidate sees the old state only through \(r \circ h\). With r near 0, the proposal starts from scratch, using the current word alone.</p>
+  <div class="widget" data-widget="resetDemo"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  \[ \tilde h = \tanh\big(W e + U\,[\,r \circ h_{\text{old}}\,]\big), \qquad r = \sigma(W_r e + U_r h_{\text{old}}). \]
+  <p>“The reset gates \(r_i\) control how much and what information from the previous state should be reset” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.1.1</a>. Both gates are vectors: every number of the state has its own update and reset value, computed fresh at every step from the current word and the old state.</p>
+  </div>
+  <div class="callout intuition"><div class="ct">💡 Intuition</div><p>Update gate: “should I change my mind?” Reset gate: “when I form a new opinion, should I take my old one into account?”</p></div>
+  <p>And here are the trained toy encoder’s reset gates on the same kind of sentence:</p>
+  <div class="widget" data-widget="resetTrace"></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "r = 0 and z = 1 for some number of the state. That number becomes…", "o": ["tanh of the input’s contribution alone: the past is dropped", "Exactly its old value", "Zero"], "a": 0, "e": "z = 1 takes the proposal fully, and r = 0 builds the proposal without the old state.", "h": "Combine both gates."},
+    {"q": "How many gate values does a GRU with a 1,000-number state compute per step?", "o": ["2", "2,000 (1,000 update and 1,000 reset)", "1,000,000"], "a": 1, "e": "One update and one reset value per state number.", "h": "Gates are vectors the size of the state."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-gruflow" data-title="Why gated units remember" data-part="Part II · Reading a sentence">
+  <header>
+    <div class="kicker">Reading a sentence</div>
+    <h2 class="title">Why gated units remember</h2>
+    <p class="lede">When the update gate is nearly shut, the state passes through a step almost unchanged, and so does the learning signal.</p>
+  </header>
+  <p>Look again at \(h_{\text{new}} = (1 - z) \circ h + z \circ \tilde h\). If \(z\) is small, \(h_{\text{new}} \approx h\): the step is nearly a copy. Copying has slope 1, so the gradient flowing backward through that step is nearly unchanged too. A plain tanh unit has no such path; every step multiplies by its slope.</p>
+  <div class="widget" data-widget="gruGrad"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>For a one-unit GRU, \(\partial h_{\text{new}} / \partial h = (1 - z) + (\text{terms through } z \text{ and } \tilde h)\). The first term is the copying path. When z stays small for many steps, \(\prod (1 - z_k)\) decays slowly; with \(z_k = 0.05\) it is still 0.36 after 20 steps and 0.02 after 80. The network can learn to shut the gate when it needs to remember.</p>
+  </div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“This is made possible by having computation paths in the unfolded RNN for which the product of derivatives is close to 1” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.1.1</a>.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "In the widget, what makes the gated curve stay high?", "o": ["A very negative update-gate bias, so z ≈ 0 and steps nearly copy the state", "A large recurrent weight", "Large inputs"], "a": 0, "e": "Small z means h_new ≈ h, whose derivative is ≈ 1.", "h": "Move the b_z slider."},
+    {"q": "Which statement is true?", "o": ["A GRU never forgets", "A GRU can choose, per number and per step, to remember or to forget", "A GRU has no learnable weights in its gates"], "a": 1, "e": "The gates are computed from the input and the state with learned weights, so forgetting is a learned decision.", "h": "Gates are learned."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-birnn" data-title="Reading both ways" data-part="Part II · Reading a sentence">
+  <header>
+    <div class="kicker">Reading a sentence</div>
+    <h2 class="title">Reading both ways</h2>
+    <p class="lede">A bidirectional RNN reads the sentence forwards and backwards, so each word’s annotation describes both what came before and what comes after.</p>
+  </header>
+  <p>A forward RNN’s state at word j has read only words 1 to j. But to translate “the” into French you need the <em>next</em> words too (is the noun masculine? does it start with a vowel?). The fix is simple: run a second RNN from the end of the sentence to the start, and put the two states for each word side by side. This is a <strong>bidirectional RNN</strong> (<strong>BiRNN</strong>, Schuster and Paliwal, 1997).</p>
+  <div class="widget" data-widget="birnnDiagram"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>“The forward RNN \(\vec f\) reads the input sequence as it is ordered (from \(x_1\) to \(x_{T_x}\)) and calculates a sequence of forward hidden states \((\vec h_1, \dots, \vec h_{T_x})\). The backward RNN \(\overleftarrow f\) reads the sequence in the reverse order (from \(x_{T_x}\) to \(x_1\)), resulting in a sequence of backward hidden states \((\overleftarrow h_1, \dots, \overleftarrow h_{T_x})\)” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §3.2</a>. The <strong>annotation</strong> of word j is their concatenation (stacking), the paper’s Eq. (7) <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper Eq. 7</a>:</p>
+  \[ h_j = \begin{bmatrix} \vec h_j \\ \overleftarrow h_j \end{bmatrix} \in \mathbb{R}^{2n}. \]
+  <p>With n = 1,000 hidden units per direction, every annotation has 2,000 numbers <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §4.2</a>. The two directions have separate weights but “share the word embedding matrix \(\bar E\)” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.2.1</a>.</p>
+  </div>
+  <div class="widget" data-widget="birnnViewer"></div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p>GroundHog runs a second encoder on the reversed sentence <code>self.x[::-1]</code>, gives it the forward encoder’s embedder, and flips its states back so position j lines up (<a class="cite" href="https://github.com/lisa-groundhog/GroundHog/blob/4d2433b6ff03da63f3619ecb3e8c501901779cdb/experiments/nmt/encdec.py#L1323-L1333">encdec.py, lines 1323–1333</a>); the two are then concatenated along the feature axis (<a class="cite" href="https://github.com/lisa-groundhog/GroundHog/blob/4d2433b6ff03da63f3619ecb3e8c501901779cdb/experiments/nmt/encdec.py#L1336-L1353">lines 1336–1353</a>).</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Which words has ←h₃ read, in a 7-word sentence?", "o": ["Words 1–3", "Words 3–7", "All 7"], "a": 1, "e": "The backward reader starts at word 7 and reaches word 3 after reading 7, 6, 5, 4, 3.", "h": "Backward means from the end."},
+    {"q": "n = 1,000 units per direction. How long is an annotation h_j?", "o": ["1,000", "2,000", "1,000 × 1,000"], "a": 1, "e": "Concatenating two 1,000-number states gives 2,000 numbers. That is why \\(U_a\\) has 2n columns.", "h": "Stack two vectors."},
+    {"q": "In the viewer, you change word 4 of a 7-word sentence. Which annotations change?", "o": ["All of them: rows 4–7 in their forward half, rows 1–4 in their backward half", "Only row 4", "Only rows after 4"], "a": 0, "e": "Every reader that passes word 4 carries the change onward.", "h": "Which readers pass through word 4?"}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-annot" data-title="What an annotation knows" data-part="Part II · Reading a sentence">
+  <header>
+    <div class="kicker">Reading a sentence</div>
+    <h2 class="title">What an annotation knows</h2>
+    <p class="lede">Each annotation contains the whole sentence in principle, but mostly the words near its own position.</p>
+  </header>
+  <p>In principle, \(h_j\) has read the whole sentence. In practice, RNNs remember recent inputs best, so each annotation is mostly about its own word and its neighbours. That is useful: it gives the translator a sequence of local summaries, one per source position, to pick from.</p>
+  <div class="widget" data-widget="annotProbe"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“In this way, the annotation \(h_j\) contains the summaries of both the preceding words and the following words. Due to the tendency of RNNs to better represent recent inputs, the annotation \(h_j\) will be focused on the words around \(x_j\)” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §3.2</a>.</p></div>
+  <div class="callout intuition"><div class="ct">💡 Intuition</div><p>This is the encoder’s whole job in the new model: not to compress the sentence, but to describe every position in context. Part III shows what goes wrong when one vector must hold everything.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "The probe measures how much h_j moves when word k is replaced. Where is it largest?", "o": ["Near the diagonal, k close to j", "Always at k = 1", "Evenly everywhere"], "a": 0, "e": "Annotations focus on nearby words, as §3.2 predicts.", "h": "Look at the band."},
+    {"q": "With “forward half” selected, why is everything above the diagonal (k > j) dark?", "o": ["A bug", "The forward reader at position j has not read words after j", "Those words are unimportant"], "a": 1, "e": "→h_j depends only on words 1…j; the backward half covers the rest.", "h": "Which words has →h_j read?"}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-encdec" data-title="The encoder–decoder" data-part="Part III · The bottleneck">
+  <header>
+    <div class="kicker">The bottleneck</div>
+    <h2 class="title">The encoder–decoder</h2>
+    <p class="lede">One RNN reads the source into a vector c; a second RNN writes the translation from c, one word at a time.</p>
+  </header>
+  <p>By 2014 the standard neural translator had two parts. An <strong>encoder</strong> RNN reads the English sentence and keeps its last state as a summary vector \(c\). A <strong>decoder</strong> RNN is a language model for French that also receives \(c\): at every step it predicts the next French word from \(c\), its own state and the word it just wrote. This is the <strong>RNN Encoder–Decoder</strong> of Cho et al. (2014a) and Sutskever et al. (2014), lesson 6 of this collection (<a href="../seq2seq/">Seq2Seq</a>).</p>
+  <div class="widget" data-widget="encdecDiagram"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>The paper’s summary of the framework <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §2.1</a>. The encoder: \(h_t = f(x_t, h_{t-1})\) (Eq. 1) and</p>
+  \[ c = q\big(\{h_1, \dots, h_{T_x}\}\big), \]
+  <p>with f and q “some nonlinear functions”; “Sutskever et al. (2014) used an LSTM as f and \(q(\{h_1, \dots, h_T\}) = h_T\)”. The decoder factorises the translation’s probability with the chain rule (Eq. 2) and models each factor as</p>
+  \[ p\big(y_t \mid \{y_1, \dots, y_{t-1}\},\, c\big) = g(y_{t-1},\, s_t,\, c), \tag{3} \]
+  <p>where \(s_t\) is the decoder’s hidden state and g a nonlinear, “potentially multi-layered” function that outputs the probability of \(y_t\) <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper Eq. 3</a>. Note: the same \(c\) appears in every factor.</p>
+  </div>
+  <div class="widget" data-widget="encdecWrite"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>The paper calls this baseline <strong>RNNencdec</strong> and trains it with “the same training procedures and the same dataset” as its own model <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §4</a>. Its encoder and decoder have 1,000 gated hidden units each <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §4.2</a>.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "In the basic encoder–decoder, what does the decoder know about the English sentence?", "o": ["Every encoder state", "Only the vector c", "Only the first English word"], "a": 1, "e": "q = h_T: one vector, the same for every French word.", "h": "Look at Eq. (3)."},
+    {"q": "Eq. (3) gives the probability of y_t from three things. Which?", "o": ["The previous word, the decoder state, and c", "The previous word, the encoder states, and the next word", "Only c"], "a": 0, "e": "g(y_{t−1}, s_t, c).", "h": "Read the arguments of g."},
+    {"q": "In the toy, c has 32 numbers. How many numbers describe a 30-word English sentence?", "o": ["30 × 32", "32", "30"], "a": 1, "e": "Whatever the length, the summary has the same size. Next chapter: that is the problem.", "h": "Fixed-length."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-bottleneck" data-title="One vector for a whole sentence" data-part="Part III · The bottleneck">
+  <header>
+    <div class="kicker">The bottleneck</div>
+    <h2 class="title">One vector for a whole sentence</h2>
+    <p class="lede">A fixed-size summary must hold more and more as sentences grow, and eventually it cannot.</p>
+  </header>
+  <p>A 5-word sentence and a 50-word sentence get summaries of exactly the same size. Something has to give. The paper’s starting point is this suspicion, which it calls a conjecture: the fixed-length vector is a <strong>bottleneck</strong>.</p>
+  <div class="widget" data-widget="memoryBox"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“A potential issue with this encoder–decoder approach is that a neural network needs to be able to compress all the necessary information of a source sentence into a fixed-length vector. This may make it difficult for the neural network to cope with long sentences, especially those that are longer than the sentences in the training corpus. Cho et al. (2014b) showed that indeed the performance of a basic encoder–decoder deteriorates rapidly as the length of an input sentence increases” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §1</a>.</p></div>
+  <div class="callout intuition"><div class="ct">💡 Intuition</div><p>The widget is not a translator, only a memory in the abstract. It shows the general fact: anything of fixed size fills up. A footnote of the paper makes the alternative explicit: “it may be beneficial to have a variable-length vector” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper fn 2</a>.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "In the widget, what happens to recall as more words are stored in the same c?", "o": ["It falls, whatever the size of c", "It stays perfect if c is large enough for 6 words", "It improves, because there is more information"], "a": 0, "e": "Each new item adds interference to the same numbers. A larger c only moves the drop further out.", "h": "Watch the orange curve for several sizes."},
+    {"q": "The paper calls the bottleneck…", "o": ["A proven theorem", "A conjecture, supported by Cho et al. (2014b)", "A bug in Sutskever et al.’s code"], "a": 1, "e": "“we conjecture that the use of a fixed-length vector is a bottleneck” [Abstract]. The experiments test it.", "h": "Read the abstract’s wording."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-bottletoy" data-title="The bottleneck in a working translator" data-part="Part III · The bottleneck">
+  <header>
+    <div class="kicker">The bottleneck</div>
+    <h2 class="title">The bottleneck in a working translator</h2>
+    <p class="lede">The trained toy encoder–decoder translates short sentences well and long ones badly.</p>
+  </header>
+  <p>Now a real (toy) translator. It was trained on toy sentences of up to 20 words with one 32-number vector \(c\). Try short and long sentences:</p>
+  <div class="widget" data-widget="encdecLong"></div>
+  <p>The errors are not random. The beginning of a long sentence is usually fine and the rest drifts: the decoder keeps writing fluent toy French, but about the wrong things. The paper reports exactly this for its RNNencdec-50 on real sentences (<a href="#ch-long">Chapter 47</a>).</p>
+  <div class="callout warn"><div class="ct">⚠ Careful</div><p>A toy is not the paper. Our sizes (32 numbers, 16-number word vectors) are tiny, so our encoder–decoder fails earlier than the paper’s 1,000-unit one. The <em>shape</em> of the failure is what carries over; every number in this widget is a toy number.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Where do the toy encoder–decoder’s mistakes mostly appear in a long sentence?", "o": ["At the start", "Later in the sentence", "Evenly everywhere"], "a": 1, "e": "The decoder starts well and drifts as it runs out of what c could hold.", "h": "Try a 30-word sentence a few times."},
+    {"q": "The toy was trained on sentences of up to 20 words. Does its quality hold up to 20 words and then drop?", "o": ["Yes, exactly", "No, it already declines well inside the training range", "It improves with length"], "a": 1, "e": "Look at the curve: 15-word sentences are already worse than 8-word ones. Fixed capacity, not unseen lengths, is the main problem.", "h": "Read the curve between 6 and 20."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-idea" data-title="Look back instead of remembering" data-part="Part IV · Learning to align and translate">
+  <header>
+    <div class="kicker">Learning to align and translate</div>
+    <h2 class="title">Look back instead of remembering</h2>
+    <p class="lede">Keep one annotation per source word, and let the decoder search them afresh before writing each word.</p>
+  </header>
+  <p>Here is the paper’s idea in one sentence: do not squeeze the source into one vector; keep the whole sequence of annotations \(h_1, \dots, h_{T_x}\) from the bidirectional encoder, and before writing each French word, let the decoder look back at all of them and take a weighted mix of the ones that matter now.</p>
+  <div class="widget" data-widget="fig1"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“The most important distinguishing feature of this approach from the basic encoder–decoder is that it does not attempt to encode a whole input sentence into a single fixed-length vector. Instead, it encodes the input sentence into a sequence of vectors and chooses a subset of these vectors adaptively while decoding the translation” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §1</a>. The model “(soft-)searches for a set of positions in a source sentence where the most relevant information is concentrated” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §1</a>.</p></div>
+  <div class="callout intuition"><div class="ct">💡 Intuition</div><p>Translating by hand works like this too: you do not memorise the whole English sentence before writing; your eyes go back to the part you are translating now. The paper names it: “Intuitively, this implements a mechanism of <strong>attention</strong> in the decoder” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §3.1</a>.</p></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>The architecture “consists of a bidirectional RNN as an encoder (Sec. 3.2) and a decoder that emulates searching through a source sentence during decoding a translation (Sec. 3.1)” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §3</a>. The paper calls the model <strong>RNNsearch</strong> <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §4.2</a>. The widget redraws the paper’s Fig. 1 <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper Fig. 1</a> with the weights of this book’s toy.</p></div>
+  <p>How much more can the decoder read? Count it at the paper’s sizes:</p>
+  <div class="widget" data-widget="memoryCount"></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "What does RNNsearch keep from the encoder?", "o": ["Only the last state", "One annotation per source word", "Only the first and last states"], "a": 1, "e": "The whole sequence h_1 … h_Tx stays available to the decoder.", "h": "“a sequence of vectors”."},
+    {"q": "In Fig. 1, what do the α lines meet at?", "o": ["A sum ⊕ that forms the context for the next word", "The next encoder state", "The softmax over French words"], "a": 0, "e": "The weighted annotations are added up into the context, which flows into the decoder state.", "h": "Follow the orange lines up."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-context4" data-title="A different context for every word" data-part="Part IV · Learning to align and translate">
+  <header>
+    <div class="kicker">Learning to align and translate</div>
+    <h2 class="title">A different context for every word</h2>
+    <p class="lede">The decoder’s probability for word i uses its own context vector c_i instead of one shared c.</p>
+  </header>
+  <p>The first change is in the decoder’s formula. In the basic model every French word sees the same \(c\). In RNNsearch word \(i\) sees its own \(c_i\).</p>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>The paper’s Eq. (4) <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper Eq. 4</a>:</p>
+  \[ p(y_i \mid y_1, \dots, y_{i-1}, x) = g(y_{i-1},\, s_i,\, c_i), \qquad s_i = f(s_{i-1},\, y_{i-1},\, c_i). \]
+  <p>Compare Eq. (3): \(c\) has become \(c_i\), both in the output function g and in the state update f. \(s_i\) is the decoder’s hidden state “for time i”. The index i runs over French positions; the index j (next chapters) runs over English positions.</p>
+  </div>
+  <div class="widget" data-widget="contextPerWord"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“It should be noted that unlike the existing encoder–decoder approach (see Eq. (2)), here the probability is conditioned on a distinct context vector \(c_i\) for each target word \(y_i\)” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §3.1</a>.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "In Eq. (4), which symbol is new compared with Eq. (3)?", "o": ["s", "The index i on c", "g"], "a": 1, "e": "c becomes c_i: one context per target word.", "h": "Compare the arguments of g."},
+    {"q": "In the widget, why are all RNNencdec rows identical?", "o": ["Its decoder receives the same c at every step", "Its training failed", "It translates word for word"], "a": 0, "e": "That is the definition of the basic model.", "h": "Eq. (3)."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-score" data-title="The alignment model" data-part="Part IV · Learning to align and translate">
+  <header>
+    <div class="kicker">Learning to align and translate</div>
+    <h2 class="title">The alignment model</h2>
+    <p class="lede">A small neural network scores how well each source annotation fits the decoder’s current state.</p>
+  </header>
+  <p>To build \(c_i\), the decoder first scores every source position j: how useful is annotation \(h_j\) right now, given the state \(s_{i-1}\) it is in just before writing word i? The scorer is a small neural network, the <strong>alignment model</strong> a. Its output \(e_{ij}\) is called an <strong>energy</strong>.</p>
+  <div class="widget" data-widget="scoreStepper"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>“\(e_{ij} = a(s_{i-1}, h_j)\) is an alignment model which scores how well the inputs around position j and the output at position i match” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §3.1</a>. Its form <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.1.2</a>:</p>
+  \[ a(s_{i-1}, h_j) = v_a^\top \tanh\big(W_a s_{i-1} + U_a h_j\big). \]
+  <p>\(W_a \in \mathbb{R}^{n' \times n}\) projects the decoder state (n numbers) and \(U_a \in \mathbb{R}^{n' \times 2n}\) the annotation (2n numbers) into a common space of \(n'\) numbers; they are added, squashed by tanh, and \(v_a \in \mathbb{R}^{n'}\) turns the result into one number by a dot product. It is a “single-layer multilayer perceptron” (one hidden layer of \(n'\) tanh units). The paper uses \(n' = 1000\) <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.2.3</a>. Because the two inputs are <em>added</em> inside the tanh, this is now called <strong>additive attention</strong> (or Bahdanau attention).</p>
+  </div>
+  <div class="widget" data-widget="scoreCurves"></div>
+  <div class="callout warn"><div class="ct">⚠ Careful</div><p>App. A.1.2 prints the shapes as \(\mathbb{R}^{n \times n}\), \(\mathbb{R}^{n \times 2n}\), \(\mathbb{R}^{n}\); App. A.2.2 writes them with \(n'\), and App. A.2.3 sets \(n' = 1000 = n\), so the two agree for the paper’s model.</p></div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p>In GroundHog, <code>B_hp</code> is \(W_a\), <code>A_cp</code> is \(U_a\) and <code>D_pe</code> is \(v_a\) (<a class="cite" href="https://github.com/lisa-groundhog/GroundHog/blob/4d2433b6ff03da63f3619ecb3e8c501901779cdb/experiments/nmt/encdec.py#L269-L289">encdec.py, lines 269–289</a>). The score is <code>exp(dot(tanh(p_from_h + p_from_c), D_pe))</code> (<a class="cite" href="https://github.com/lisa-groundhog/GroundHog/blob/4d2433b6ff03da63f3619ecb3e8c501901779cdb/experiments/nmt/encdec.py#L365-L375">lines 365–375</a>).</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Which inputs does the alignment model see?", "o": ["The previous decoder state sᵢ₋₁ and one annotation h_j", "All annotations at once", "The French word y_i it is about to write"], "a": 0, "e": "e_ij = a(sᵢ₋₁, h_j). It cannot see y_i: that word has not been chosen yet.", "h": "Read the arguments of a."},
+    {"q": "With n = 1000 and n′ = 1000, how many numbers are in U_a?", "o": ["1,000,000", "2,000,000", "1,000"], "a": 1, "e": "n′ × 2n = 1000 × 2000.", "h": "Annotations have 2n numbers."},
+    {"q": "In the scoreCurves widget, what selects a different source word?", "o": ["Changing the annotations", "Changing the decoder state s", "Nothing; the scores are fixed"], "a": 1, "e": "The same annotations get different scores as the state moves, which is how each French word can look somewhere new.", "h": "Move the marker."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-weights" data-title="Scores into weights" data-part="Part IV · Learning to align and translate">
+  <header>
+    <div class="kicker">Learning to align and translate</div>
+    <h2 class="title">Scores into weights</h2>
+    <p class="lede">Softmax over the source positions turns the energies into attention weights that add up to 1.</p>
+  </header>
+  <p>The energies are turned into weights with a softmax across the English positions. The weight \(\alpha_{ij}\) is the share of attention French word i gives to English word j.</p>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>The paper’s Eq. (6) <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper Eq. 6</a>:</p>
+  \[ \alpha_{ij} = \frac{\exp(e_{ij})}{\sum_{k=1}^{T_x} \exp(e_{ik})}. \]
+  <p>The sum runs over all \(T_x\) source positions k, so for each i the weights \(\alpha_{i1}, \dots, \alpha_{iT_x}\) are positive and add up to 1. Arranged as a table with one row per French word and one column per English word, they form the <strong>alignment matrix</strong> the paper draws in Fig. 3.</p>
+  </div>
+  <div class="widget" data-widget="attnSoftmax"></div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p>GroundHog multiplies the exponentiated energies by the source mask before normalising (<code>energy *= c_mask</code>), so padding positions in a minibatch get weight 0 (<a class="cite" href="https://github.com/lisa-groundhog/GroundHog/blob/4d2433b6ff03da63f3619ecb3e8c501901779cdb/experiments/nmt/encdec.py#L375-L384">encdec.py, lines 375–384</a>).</p></div>
+  <p>In the trained toy most rows of α are close to one-hot, but not all. Measure it:</p>
+  <div class="widget" data-widget="peakedness"></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "A row of the alignment matrix sums to…", "o": ["1", "T_x", "It depends on the sentence"], "a": 0, "e": "Each row is a softmax over the source positions.", "h": "Eq. (6)."},
+    {"q": "Energies for three words are (2, 2, 4). Roughly what weight goes to the third?", "o": ["0.5", "0.79", "1.0"], "a": 1, "e": "e⁴/(e² + e² + e⁴) = 54.6/(7.39 + 7.39 + 54.6) ≈ 0.79.", "h": "Compute exp of each, divide by the total."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-context" data-title="The context vector" data-part="Part IV · Learning to align and translate">
+  <header>
+    <div class="kicker">Learning to align and translate</div>
+    <h2 class="title">The context vector</h2>
+    <p class="lede">The context for word i is the attention-weighted average of the annotations.</p>
+  </header>
+  <p>Finally the weights mix the annotations. If one weight is close to 1 the context is essentially that word’s annotation; if weights are spread, the context blends several words.</p>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>The paper’s Eq. (5) <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper Eq. 5</a>:</p>
+  \[ c_i = \sum_{j=1}^{T_x} \alpha_{ij}\, h_j. \]
+  <p>Each \(h_j\) has 2n numbers, so \(c_i\) has 2n numbers too (2,000 in the paper). Because the weights are positive and add to 1, \(c_i\) is a weighted average: it lies “between” the annotations it mixes.</p>
+  </div>
+  <div class="widget" data-widget="weightedSum"></div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p><code>ctx = (c * probs.dimshuffle(0, 1, 'x')).sum(axis=0)</code>: multiply every annotation by its weight and add along the source axis (<a class="cite" href="https://github.com/lisa-groundhog/GroundHog/blob/4d2433b6ff03da63f3619ecb3e8c501901779cdb/experiments/nmt/encdec.py#L389">encdec.py, line 389</a>).</p></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“By letting the decoder have an attention mechanism, we relieve the encoder from the burden of having to encode all information in the source sentence into a fixed-length vector. With this new approach the information can be spread throughout the sequence of annotations, which can be selectively retrieved by the decoder accordingly” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §3.1</a>.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "α = (0, 1, 0). What is c_i?", "o": ["Exactly h_2", "The average of all three annotations", "Zero"], "a": 0, "e": "Only the second annotation gets weight.", "h": "Plug into Eq. (5)."},
+    {"q": "How long is c_i in the paper’s model?", "o": ["1,000", "2,000", "T_x"], "a": 1, "e": "It is a weighted sum of 2,000-number annotations. Its length does not depend on the sentence length, but it is rebuilt for every word.", "h": "Same length as an annotation."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-stepper" data-title="One attention step, end to end" data-part="Part IV · Learning to align and translate">
+  <header>
+    <div class="kicker">Learning to align and translate</div>
+    <h2 class="title">One attention step, end to end</h2>
+    <p class="lede">Score, normalise, average: the three equations together, on real trained vectors.</p>
+  </header>
+  <p>Put the last three chapters together: the decoder state is projected once, every annotation is projected (once per sentence), the two are added and squashed, scored, normalised and averaged. Here it is on the trained toy, with every vector visible:</p>
+  <div class="widget" data-widget="attnStepper"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>For French position i, in order:</p>
+  \[ e_{ij} = v_a^\top \tanh(W_a s_{i-1} + U_a h_j) \;\; (j = 1..T_x), \qquad \alpha_{ij} = \frac{\exp(e_{ij})}{\sum_k \exp(e_{ik})}, \qquad c_i = \sum_j \alpha_{ij} h_j. \]
+  <p>Three matrix sizes to remember for the paper’s model: \(s_{i-1}\): 1,000 numbers; \(h_j\): 2,000; \(c_i\): 2,000.</p>
+  </div>
+  <div class="callout intuition"><div class="ct">💡 Intuition</div><p>Nothing in these equations is told which English word translates which French word. The alignment emerges because it helps predict the right French word, and training rewards that.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Which part of the computation depends on i (the French position)?", "o": ["U_a h_j", "W_a sᵢ₋₁, the energies, the weights and the context", "The annotations h_j"], "a": 1, "e": "The annotations and their projections are fixed for the sentence; everything that involves sᵢ₋₁ is recomputed for each French word.", "h": "Which inputs change from word to word?"},
+    {"q": "In the toy, the predicted word for “européenne” attends mostly to which English word?", "o": ["European", "area", "the"], "a": 0, "e": "The toy learned the mirror order: zone ← area, économique ← economic, européenne ← European.", "h": "Try i = 7 with the first sentence."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-expect" data-title="An expected annotation" data-part="Part IV · Learning to align and translate">
+  <header>
+    <div class="kicker">Learning to align and translate</div>
+    <h2 class="title">An expected annotation</h2>
+    <p class="lede">The weights can be read as the probability that a French word comes from each English word; c_i is then an average over alignments.</p>
+  </header>
+  <p>The paper offers a second way to read Eq. (5). Treat \(\alpha_{ij}\) as a probability: “the probability that the target word \(y_i\) is aligned to, or translated from, a source word \(x_j\)”. Then \(c_i\) is the annotation you would get <em>on average</em> if you picked a source word at random with those probabilities.</p>
+  <div class="widget" data-widget="expectedAnnot"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>For a random source position J with \(P(J = j) = \alpha_{ij}\), the <strong>expected value</strong> (average over many draws) of its annotation is</p>
+  \[ \mathbb{E}\big[h_J\big] = \sum_{j=1}^{T_x} P(J = j)\, h_j = \sum_{j=1}^{T_x} \alpha_{ij} h_j = c_i. \]
+  <p>“We can understand the approach of taking a weighted sum of all the annotations as computing an expected annotation, where the expectation is over possible alignments” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §3.1</a>.</p>
+  </div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Does the model actually draw random source positions?", "o": ["Yes, many times per word", "No, it computes the expectation directly as a weighted sum", "Only during training"], "a": 1, "e": "Sampling is only a way to understand it. Computing the average directly is exact and differentiable.", "h": "Read the widget’s note."},
+    {"q": "α = (0.5, 0.5) over annotations h₁ = (2, 0) and h₂ = (0, 2). The expected annotation is…", "o": ["(1, 1)", "(2, 2)", "(0, 0)"], "a": 0, "e": "0.5·(2, 0) + 0.5·(0, 2).", "h": "Weighted average."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-soft" data-title="Soft search can be learned" data-part="Part IV · Learning to align and translate">
+  <header>
+    <div class="kicker">Learning to align and translate</div>
+    <h2 class="title">Soft search can be learned</h2>
+    <p class="lede">Because the weights are smooth functions of the energies, the gradient flows through the alignment, and the alignment is trained with everything else.</p>
+  </header>
+  <p>Older statistical systems treat the alignment as a hidden choice (a <strong>latent variable</strong>): each French word comes from exactly one English word, and the system must reason about which. Choosing exactly one position is a <strong>hard alignment</strong>. RNNsearch instead mixes all positions with smooth weights: a <strong>soft alignment</strong>. Soft has a decisive advantage for training: small changes in the scores give small changes in the loss, so gradient descent can see which way to move.</p>
+  <div class="widget" data-widget="softGrad"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“Note that unlike in traditional machine translation, the alignment is not considered to be a latent variable. Instead, the alignment model directly computes a soft alignment, which allows the gradient of the cost function to be backpropagated through. This gradient can be used to train the alignment model as well as the whole translation model jointly” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §3.1</a>. The title of the paper says it: “jointly learning to align and translate”.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Why can’t gradient descent train a hard (one-position) choice directly?", "o": ["The loss is flat almost everywhere as a function of the scores, so the gradient is zero", "Hard choices are too expensive", "The gradient is infinite everywhere"], "a": 0, "e": "Small score changes do not change which position wins, so the loss does not change; only the jumps matter.", "h": "Look at the red dashed curve."},
+    {"q": "What does “jointly” mean in the title?", "o": ["Two languages at once", "The alignment model and the translation model are trained together, by one gradient", "Training on two GPUs"], "a": 1, "e": "No separate alignment step: one loss, one backpropagation, all weights updated.", "h": "§3.1, last sentence of the quote."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-decgru" data-title="The decoder’s gated unit" data-part="Part IV · Learning to align and translate">
+  <header>
+    <div class="kicker">Learning to align and translate</div>
+    <h2 class="title">The decoder’s gated unit</h2>
+    <p class="lede">The decoder is a GRU that reads the previous French word and the context c_i, starting from a state computed from the backward encoder.</p>
+  </header>
+  <p>The decoder state is updated by the same gated unit as the encoder, with one more input: the context \(c_i\) enters the candidate and both gates.</p>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>From the paper <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.2.2</a>:</p>
+  \[ s_i = (1 - z_i) \circ s_{i-1} + z_i \circ \tilde s_i, \]
+  \[ \tilde s_i = \tanh\big(W E y_{i-1} + U[r_i \circ s_{i-1}] + C c_i\big), \quad z_i = \sigma\big(W_z E y_{i-1} + U_z s_{i-1} + C_z c_i\big), \quad r_i = \sigma\big(W_r E y_{i-1} + U_r s_{i-1} + C_r c_i\big). \]
+  <p>E is the French embedding matrix; \(W, W_z, W_r \in \mathbb{R}^{n \times m}\), \(U, U_z, U_r \in \mathbb{R}^{n \times n}\), \(C, C_z, C_r \in \mathbb{R}^{n \times 2n}\). The decoder starts from</p>
+  \[ s_0 = \tanh\big(W_s \overleftarrow h_1\big), \qquad W_s \in \mathbb{R}^{n \times n}. \]
+  </div>
+  <div class="widget" data-widget="decGru"></div>
+  <div class="widget" data-widget="s0Demo"></div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p>GroundHog adds the context’s contributions to the input, reset and update signals (<code>state_below += self.c_inputer(ctx)</code>, …, <a class="cite" href="https://github.com/lisa-groundhog/GroundHog/blob/4d2433b6ff03da63f3619ecb3e8c501901779cdb/experiments/nmt/encdec.py#L391-L393">encdec.py, lines 391–393</a>), and starts the decoder from the last n numbers of the first annotation, i.e. ←h₁ (<code>init_c = c[0, :, -dim:]</code>, <a class="cite" href="https://github.com/lisa-groundhog/GroundHog/blob/4d2433b6ff03da63f3619ecb3e8c501901779cdb/experiments/nmt/encdec.py#L1064">line 1064</a>).</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Why start the decoder from ←h₁ rather than →h₁?", "o": ["←h₁ has read the whole sentence (backwards); →h₁ has read only the first word", "It is shorter", "It contains the French"], "a": 0, "e": "The backward reader at position 1 has just finished reading everything.", "h": "Which reader has finished at position 1?"},
+    {"q": "What does the matrix C read?", "o": ["The previous French word", "The context vector c_i (2n numbers)", "The old state"], "a": 1, "e": "C ∈ R^{n×2n} multiplies c_i.", "h": "Count its columns."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-maxout" data-title="The deep output and maxout" data-part="Part IV · Learning to align and translate">
+  <header>
+    <div class="kicker">Learning to align and translate</div>
+    <h2 class="title">The deep output and maxout</h2>
+    <p class="lede">Before the softmax over French words, one hidden layer of maxout units combines the state, the previous word and the context.</p>
+  </header>
+  <p>The function g of Eq. (4) is “a multi-layered function” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.1.1</a>: one hidden layer between the inputs and the softmax, called a <strong>deep output</strong> (Pascanu et al., 2014). Its units are <strong>maxout</strong> units (Goodfellow et al., 2013): compute two numbers, keep the larger.</p>
+  <div class="widget" data-widget="maxoutDemo"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>From the paper <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.2.2</a>:</p>
+  \[ \tilde t_i = U_o s_{i-1} + V_o E y_{i-1} + C_o c_i, \qquad t_i = \Big[\max\{\tilde t_{i,2j-1},\, \tilde t_{i,2j}\}\Big]^\top_{j=1,\dots,l}, \qquad p(y_i \mid s_i, y_{i-1}, c_i) \propto \exp\big(y_i^\top W_o t_i\big). \]
+  <p>\(\tilde t_i\) has 2l numbers; maxout keeps the larger of each pair, leaving l. \(W_o \in \mathbb{R}^{K_y \times l}\) gives one score per French word; \(y_i^\top W_o t_i\) picks the score of word \(y_i\) (it is a 1-of-K vector), and “∝” (“proportional to”) means: divide by the sum over all words, i.e. apply softmax. \(U_o \in \mathbb{R}^{2l \times n}\), \(V_o \in \mathbb{R}^{2l \times m}\), \(C_o \in \mathbb{R}^{2l \times 2n}\); the paper’s l = 500 <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.2.3</a>.</p>
+  </div>
+  <div class="callout warn"><div class="ct">⚠ Careful</div><p>The left side conditions on \(s_i\), but the formula uses \(s_{i-1}\). GroundHog also reads the state from before the current word (it shifts the decoder states by one, <a class="cite" href="https://github.com/lisa-groundhog/GroundHog/blob/4d2433b6ff03da63f3619ecb3e8c501901779cdb/experiments/nmt/encdec.py#L1121-L1128">encdec.py, lines 1121–1128</a>); this book follows the code.</p></div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p>The maxout layer reshapes the vector into pairs and takes the maximum of each (<a class="cite" href="https://github.com/lisa-groundhog/GroundHog/blob/4d2433b6ff03da63f3619ecb3e8c501901779cdb/experiments/nmt/encdec.py#L541-L558">encdec.py, lines 541–558</a>); <code>maxout_part = 2</code> in state.py.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "t̃ = (1, −2, 0.5, 3). What is maxout(t̃) with pairs?", "o": ["(1, 3)", "(3)", "(1, −2)"], "a": 0, "e": "max(1, −2) = 1, max(0.5, 3) = 3.", "h": "Adjacent pairs."},
+    {"q": "With l = 500 and 30,000 French words, how many numbers does W_o have?", "o": ["500", "15,000,000", "30,000"], "a": 1, "e": "K_y × l = 30,000 × 500. It is one of the largest matrices of the model.", "h": "Shape K_y × l."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-whole" data-title="The whole RNNsearch, traced" data-part="Part IV · Learning to align and translate">
+  <header>
+    <div class="kicker">Learning to align and translate</div>
+    <h2 class="title">The whole RNNsearch, traced</h2>
+    <p class="lede">Encoder, alignment model, decoder and deep output, run together on any toy sentence.</p>
+  </header>
+  <p>Every piece is now in place. For each French position i: score all annotations from \(s_{i-1}\), normalise, average into \(c_i\), compute the output probabilities from \(s_{i-1}\), \(y_{i-1}\) and \(c_i\), pick a word, then update the state.</p>
+  <div class="widget" data-widget="fullTrace"></div>
+  <div class="callout warn"><div class="ct">⚠ Careful</div><p>One more index detail. In the paper, \(s_i = f(s_{i-1}, y_{i-1}, c_i)\): the state reads the previous word. In GroundHog, the decoder layer reads the embedding of the word at the same position (<code>approx_embeddings = self.approx_embedder(y)</code>, <a class="cite" href="https://github.com/lisa-groundhog/GroundHog/blob/4d2433b6ff03da63f3619ecb3e8c501901779cdb/experiments/nmt/encdec.py#L1030">encdec.py, line 1030</a>) and the states are then shifted by one. The net effect: the state used to predict \(y_i\) has already read \(y_{i-1}\). The toy follows the code; the two are the same model up to where the previous word enters.</p></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>A footnote names the general recipe: “Here, we show the formula of the decoder. The same formula can be used in the encoder by simply ignoring the context vector \(c_i\) and the related terms” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.1.1</a>.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "In what order does one decoder step run?", "o": ["Attention (from sᵢ₋₁) → output probabilities → choose y_i → new state s_i", "New state → attention → output", "Output → attention → new state"], "a": 0, "e": "The context must exist before the output and the state update can use it.", "h": "c_i appears in both g and f."},
+    {"q": "Type a 25-word toy sentence. What do you expect?", "o": ["Perfect output, like short sentences", "More errors, since the toy never saw sentences that long", "No output"], "a": 1, "e": "The toy was trained on up to 20 words; the paper’s RNNsearch-30 shows the same effect beyond its training lengths (Fig. 2).", "h": "Training range of the toy."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-variant" data-title="RNNencdec as a special case" data-part="Part IV · Learning to align and translate">
+  <header>
+    <div class="kicker">Learning to align and translate</div>
+    <h2 class="title">RNNencdec as a special case</h2>
+    <p class="lede">Fix the context to the last forward state and RNNsearch becomes the basic encoder–decoder.</p>
+  </header>
+  <p>To show that attention is what helps, the paper trains a baseline that differs in as little as possible. That baseline is a special case of the same equations.</p>
+  <div class="widget" data-widget="twoModels"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“Note that the model becomes RNN Encoder–Decoder (Cho et al., 2014a), if we fix \(c_i\) to \(\vec h_{T_x}\)” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.2.2</a>. Both are trained twice: on sentences of up to 30 words (RNNencdec-30, RNNsearch-30) and up to 50 (RNNencdec-50, RNNsearch-50) <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §4.2</a>.</p></div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p>The released configuration <code>prototype_search_state</code> differs from <code>prototype_encdec_state</code> by a handful of switches: <code>dec_rec_layer = 'RecurrentLayerWithSearch'</code>, <code>search = True</code>, <code>forward = True</code>, <code>backward = True</code>, <code>last_forward = False</code>, <code>seqlen = 50</code> (<a class="cite" href="https://github.com/lisa-groundhog/GroundHog/blob/4d2433b6ff03da63f3619ecb3e8c501901779cdb/experiments/nmt/state.py#L265-L280">state.py, lines 265–280</a>).</p></div>
+  <p>Going the other way: take the trained RNNsearch and replace its learned weights by fixed ones, including the encoder–decoder-like “last word only”:</p>
+  <div class="widget" data-widget="breakAttention"></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Which single change turns RNNsearch into RNNencdec?", "o": ["c_i = →h_Tx for every i", "Removing the decoder GRU", "Using LSTMs"], "a": 0, "e": "Without a per-word context there is nothing to align.", "h": "App. A.2.2, last sentence about c_i."},
+    {"q": "Why train the baseline with the same data and procedure?", "o": ["To save time", "So that any difference in results comes from the architecture", "Because the code only allows one setting"], "a": 1, "e": "A fair comparison changes one thing at a time.", "h": "§4: “the same training procedures and the same dataset”."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-cost" data-title="What attention costs" data-part="Part IV · Learning to align and translate">
+  <header>
+    <div class="kicker">Learning to align and translate</div>
+    <h2 class="title">What attention costs</h2>
+    <p class="lede">The alignment model runs once for every pair of source and target positions, so its cost grows with the product of the two lengths.</p>
+  </header>
+  <p>Attention is not free. For every French word, the alignment model scores every English word: \(T_x \times T_y\) evaluations per sentence pair. The paper keeps each evaluation cheap and avoids repeating work.</p>
+  <div class="widget" data-widget="costCalc"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“The alignment model should be designed considering that the model needs to be evaluated \(T_x \times T_y\) times for each sentence pair of lengths \(T_x\) and \(T_y\). In order to reduce computation, we use a single-layer multilayer perceptron … Since \(U_a h_j\) does not depend on i, we can pre-compute it in advance to minimize the computational cost” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.1.2</a>. The limitation is discussed in §6.1: this “drawback is not severe with the task of translation in which most of input and output sentences are only 15–40 words. However, this may limit the applicability of the proposed scheme to other tasks” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §6.1</a>.</p></div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p>GroundHog precomputes <code>p_from_c = dot(c, A_cp)</code> once and passes it into every decoder step (<a class="cite" href="https://github.com/lisa-groundhog/GroundHog/blob/4d2433b6ff03da63f3619ecb3e8c501901779cdb/experiments/nmt/encdec.py#L462">encdec.py, line 462</a>).</p></div>
+  <p>Counting operations is one thing; here is the clock:</p>
+  <div class="widget" data-widget="timing"></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Source and target both double in length. The number of α values…", "o": ["Doubles", "Quadruples", "Stays the same"], "a": 1, "e": "T_x × T_y: (2T_x)(2T_y) = 4 T_x T_y.", "h": "It is a product."},
+    {"q": "Why can U_a h_j be computed once per sentence?", "o": ["It does not depend on the target position i", "It is zero", "It is learned once"], "a": 0, "e": "Only W_a sᵢ₋₁ changes from step to step.", "h": "Which subscript does it lack?"}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-size" data-title="How big the real model is" data-part="Part IV · Learning to align and translate">
+  <header>
+    <div class="kicker">Learning to align and translate</div>
+    <h2 class="title">How big the real model is</h2>
+    <p class="lede">With 1,000 hidden units, 620-number embeddings and 30,000 words per language, the model has tens of millions of numbers, mostly in its word matrices.</p>
+  </header>
+  <p>The paper gives every size: “the size of a hidden layer n is 1000, the word embedding dimensionality m is 620 and the size of the maxout hidden layer in the deep output l is 500. The number of hidden units in the alignment model n′ is 1000” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.2.3</a>. Multiplying out the shapes gives the total.</p>
+  <div class="widget" data-widget="paramCount"></div>
+  <div class="callout warn"><div class="ct">⚠ Careful</div><p>The paper does not print a parameter total; the widget’s number is our arithmetic from the shapes in App. A.2, without biases (which the paper omits) and with K = 30,000 per side (the code’s vocabulary adds one symbol, <code>n_sym_source = 30001</code>, <a class="cite" href="https://github.com/lisa-groundhog/GroundHog/blob/4d2433b6ff03da63f3619ecb3e8c501901779cdb/experiments/nmt/state.py#L250-L253">state.py, lines 250–253</a>).</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Which part of the model holds the most numbers?", "o": ["The word matrices (embeddings and W_o), because they scale with the 30,000-word vocabulary", "The alignment model", "The gates"], "a": 0, "e": "Ē, E and W_o together hold well over half of the total.", "h": "Look at the longest bars."},
+    {"q": "Roughly how large is the alignment model compared with the whole?", "o": ["More than half", "A few percent", "Exactly a third"], "a": 1, "e": "W_a, U_a and v_a are about 3 million of roughly 80 million numbers (our count).", "h": "Read the widget’s last line."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-data" data-title="The data" data-part="Part V · Training and decoding">
+  <header>
+    <div class="kicker">Training and decoding</div>
+    <h2 class="title">The data</h2>
+    <p class="lede">348 million words of English–French sentence pairs, a 30,000-word vocabulary per language, and a held-out test set of 3,003 sentences.</p>
+  </header>
+  <p>A translator learns from a <strong>parallel corpus</strong>: sentences paired with their translations. The paper uses the English–French data of the 2014 Workshop on Machine Translation (WMT’14), a standard benchmark.</p>
+  <div class="widget" data-widget="corpusBars"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“WMT ’14 contains the following English–French parallel corpora: Europarl (61M words), news commentary (5.5M), UN (421M) and two crawled corpora of 90M and 272.5M words respectively, totaling 850M words. Following the procedure described in Cho et al. (2014a), we reduce the size of the combined corpus to have 348M words using the data selection method by Axelrod et al. (2011)” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §4.1</a>. No other monolingual data is used. The <strong>development set</strong> (used to watch progress and stop training) is news-test-2012 and news-test-2013 together; the <strong>test set</strong> is news-test-2014, “which consists of 3003 sentences not present in the training data” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §4.1</a>.</p></div>
+  <p>Real text has a long tail of rare words. The paper keeps a <strong>shortlist</strong> of the 30,000 most frequent words per language; every other word becomes the token [UNK]. Text is split into words with the Moses tokenizer <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper fn 6</a>, and nothing else is changed: “We do not apply any other special preprocessing, such as lowercasing or stemming” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §4.1</a>.</p>
+  <div class="widget" data-widget="shortlist"></div>
+  <div class="callout warn"><div class="ct">⚠ Careful</div><p>The widget uses Zipf’s law as a model of word frequencies to show the effect; it is not computed from WMT’14. The paper reports the consequence directly, by scoring separately on sentences without unknown words (Table 1, <a href="#ch-table1">Chapter 42</a>).</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "How many words of parallel text does RNNsearch train on?", "o": ["850 million", "348 million", "418 million"], "a": 1, "e": "850M before data selection, 348M after. 418M is Moses’ extra monolingual corpus.", "h": "“reduce the size of the combined corpus”."},
+    {"q": "A French word that is not among the 30,000 most frequent becomes…", "o": ["[UNK]", "Its closest frequent word", "Several shorter words"], "a": 0, "e": "Every word outside the shortlist maps to the same special token.", "h": "§4.1."},
+    {"q": "Why is the test set kept separate from training?", "o": ["It is too small to train on", "To measure how well the model translates sentences it has never seen", "Because it is in another language"], "a": 1, "e": "Scores on training sentences would reward memorisation.", "h": "“not present in the training data”."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-train" data-title="Training: maximise the log-likelihood" data-part="Part V · Training and decoding">
+  <header>
+    <div class="kicker">Training and decoding</div>
+    <h2 class="title">Training: maximise the log-likelihood</h2>
+    <p class="lede">Show the model millions of sentence pairs and nudge all weights so that the correct translations become more probable.</p>
+  </header>
+  <p>Training uses the quantity from <a href="#ch-chain">Chapter 8</a>: the log-probability of the correct French sentence given the English, \(\log p(y \mid x)\). Its negative, the <strong>negative log-likelihood</strong> (NLL), is the loss; gradient descent lowers it over minibatches of sentence pairs. Every weight, including the alignment model, receives a gradient from this single loss.</p>
+  <div class="widget" data-widget="liveTrain"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>For a training set of pairs \((x^{(k)}, y^{(k)})\), training maximises</p>
+  \[ \frac{1}{N}\sum_{k=1}^{N} \log p\big(y^{(k)} \mid x^{(k)}\big) = \frac{1}{N}\sum_{k=1}^{N} \sum_{i=1}^{T_y^{(k)}} \log p\big(y^{(k)}_i \mid y^{(k)}_{\lt i}, x^{(k)}\big). \]
+  <p>During training the decoder is fed the correct previous French word, not its own guess (“teacher forcing”), so every term can be computed in one pass. The paper reports the average NLL per sentence on the training and development sets in Table 2 <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper Table 2</a>.</p>
+  </div>
+  <div class="widget" data-widget="nllCurve"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“We use a minibatch stochastic gradient descent (SGD) algorithm together with Adadelta (Zeiler, 2012) to train each model. Each SGD update direction is computed using a minibatch of 80 sentences. We trained each model for approximately 5 days” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §4.2</a>.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "In the live widget, what happens to the alignment early in training?", "o": ["It is spread out at first and sharpens into a pattern as the loss falls", "It is perfect from the start", "It never changes"], "a": 0, "e": "Nothing tells the model where to look; it learns to look where it helps predict the French.", "h": "Train for a few seconds and watch."},
+    {"q": "Which part of RNNsearch is trained by the translation loss?", "o": ["Only the decoder", "Only the alignment model", "Everything: encoders, alignment model, decoder, embeddings"], "a": 2, "e": "One loss, one gradient for all weights: “jointly”.", "h": "§3.1."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-init" data-title="Starting weights" data-part="Part V · Training and decoding">
+  <header>
+    <div class="kicker">Training and decoding</div>
+    <h2 class="title">Starting weights</h2>
+    <p class="lede">Recurrent matrices start orthogonal, the alignment weights start tiny, and v_a starts at zero, so attention begins perfectly uniform.</p>
+  </header>
+  <p>Before training, every weight needs a starting value. The choices are small but deliberate.</p>
+  <div class="widget" data-widget="initDemo"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“We initialized the recurrent weight matrices \(U, U_z, U_r, \overleftarrow U, \overleftarrow U_z, \overleftarrow U_r, \vec U, \vec U_z\) and \(\vec U_r\) as random orthogonal matrices. For \(W_a\) and \(U_a\), we initialized them by sampling each element from the Gaussian distribution of mean 0 and variance \(0.001^2\). All the elements of \(V_a\) and all the bias vectors were initialized to zero. Any other weight matrix was initialized by sampling from the Gaussian distribution of mean 0 and variance \(0.01^2\)” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. B.1</a>. An <strong>orthogonal</strong> matrix rotates vectors without changing their length.</p></div>
+  <div class="widget" data-widget="uniformStart"></div>
+  <div class="callout warn"><div class="ct">⚠ Careful</div><p>This book’s stored toys start with larger random values (standard deviation 0.1 instead of 0.01, and 0.01 for \(W_a, U_a\)), because at the toy’s small sizes the paper’s values make training very slow. The widget above uses the paper’s values exactly.</p></div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p>GroundHog: <code>rec_weight_init_fn = 'sample_weights_orth'</code>, <code>weight_scale = 0.01</code> (<a class="cite" href="https://github.com/lisa-groundhog/GroundHog/blob/4d2433b6ff03da63f3619ecb3e8c501901779cdb/experiments/nmt/state.py#L118-L122">state.py, lines 118–122</a>); \(W_a\) and \(U_a\) at scale \(10^{-3}\), \(v_a\) zeros (<a class="cite" href="https://github.com/lisa-groundhog/GroundHog/blob/4d2433b6ff03da63f3619ecb3e8c501901779cdb/experiments/nmt/encdec.py#L269-L289">encdec.py, lines 269–289</a>).</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Why does attention start exactly uniform?", "o": ["v_a = 0 makes every energy 0, and softmax of equal energies is uniform", "The annotations start equal", "The decoder state starts at 0"], "a": 0, "e": "e_ij = v_aᵀ tanh(…) = 0 for all j.", "h": "What multiplies the tanh?"},
+    {"q": "What is special about an orthogonal matrix?", "o": ["All its entries are equal", "It preserves the length of every vector it multiplies", "It is all zeros except the diagonal"], "a": 1, "e": "Repeated multiplication neither shrinks nor explodes the state, a good start for a recurrent network.", "h": "Look at the teal line."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-adadelta" data-title="Adadelta" data-part="Part V · Training and decoding">
+  <header>
+    <div class="kicker">Training and decoding</div>
+    <h2 class="title">Adadelta</h2>
+    <p class="lede">Each weight gets its own step size, from running averages of its recent gradients and updates; no learning rate to tune.</p>
+  </header>
+  <p>Plain gradient descent uses one learning rate for all weights. But a translator’s weights differ wildly: an embedding of a rare word gets a gradient once in a while, a gate weight at every step. <strong>Adadelta</strong> (Zeiler, 2012) adapts the step for each weight from its own history.</p>
+  <div class="widget" data-widget="adadeltaValley"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>For every weight, with gradient \(g_t\) at step t (the paper’s settings: \(\rho = 0.95\), \(\epsilon = 10^{-6}\) <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. B.2</a>):</p>
+  \[ E[g^2]_t = \rho\, E[g^2]_{t-1} + (1 - \rho)\, g_t^2, \qquad \Delta_t = -\frac{\sqrt{E[\Delta^2]_{t-1} + \epsilon}}{\sqrt{E[g^2]_t + \epsilon}}\; g_t, \qquad E[\Delta^2]_t = \rho\, E[\Delta^2]_{t-1} + (1 - \rho)\, \Delta_t^2, \]
+  <p>and the weight moves by \(\Delta_t\). \(E[g^2]\) is a running average of squared gradients: weights with big gradients take smaller steps. The numerator, a running average of past squared updates, gives the step the right units and replaces the learning rate. ρ sets how long the memory is; ε keeps the very first steps finite. The paper names Adadelta and its two settings; the formulas are Zeiler’s.</p>
+  </div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p>GroundHog’s trainer <code>SGD_adadelta.py</code> implements exactly these three lines (<a class="cite" href="https://github.com/lisa-groundhog/GroundHog/blob/4d2433b6ff03da63f3619ecb3e8c501901779cdb/groundhog/trainer/SGD_adadelta.py#L121-L136">lines 121–136</a>), with <code>adarho = 0.95</code> and <code>adaeps = 1e-6</code> (<a class="cite" href="https://github.com/lisa-groundhog/GroundHog/blob/4d2433b6ff03da63f3619ecb3e8c501901779cdb/experiments/nmt/state.py#L150-L154">state.py, lines 150–154</a>).</p></div>
+  <div class="widget" data-widget="adadeltaRace"></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "A weight has had large gradients recently. Adadelta’s next step for it is…", "o": ["Scaled down, because E[g²] is large", "Scaled up", "Unchanged"], "a": 0, "e": "The denominator √(E[g²] + ε) grows.", "h": "Where does E[g²] appear?"},
+    {"q": "What plays the role of the learning rate in Adadelta?", "o": ["ρ", "The running average of past squared updates, √(E[Δ²] + ε)", "The minibatch size"], "a": 1, "e": "That is why the paper reports ρ and ε but no learning rate.", "h": "Look at the numerator."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-clip" data-title="Clipping the gradient" data-part="Part V · Training and decoding">
+  <header>
+    <div class="kicker">Training and decoding</div>
+    <h2 class="title">Clipping the gradient</h2>
+    <p class="lede">If the whole gradient is longer than 1, shrink it to length 1 before updating.</p>
+  </header>
+  <p>Recurrent networks occasionally produce huge gradients (the exploding case of <a href="#ch-vanish">Chapter 10</a>). One such step can wreck a model that took days to train. The fix is blunt and effective: measure the length of the gradient, and if it is above a threshold, scale it down.</p>
+  <div class="widget" data-widget="clipDemo"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>With \(g\) the gradient of all weights stacked into one vector and \(\lVert g \rVert_2 = \sqrt{\sum_k g_k^2}\) its length (L2-norm):</p>
+  \[ \text{if } \lVert g \rVert_2 > 1: \quad g \leftarrow \frac{g}{\lVert g \rVert_2}. \]
+  <p>“We explicitly normalized the L2-norm of the gradient of the cost function each time to be at most a predefined threshold of 1, when the norm was larger than the threshold (Pascanu et al., 2013b)” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. B.2</a>.</p>
+  </div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p>GroundHog computes one norm over all parameters and rescales by <code>c / norm_gs</code> when the norm is at least <code>cutoff = 1</code>; if the norm is not a finite number it replaces the gradient by 0.1 × the parameter instead (<a class="cite" href="https://github.com/lisa-groundhog/GroundHog/blob/4d2433b6ff03da63f3619ecb3e8c501901779cdb/groundhog/trainer/SGD_adadelta.py#L101-L116">SGD_adadelta.py, lines 101–116</a>).</p></div>
+  <p>How often would the threshold of 1 actually bite? Measure gradient norms on the toy:</p>
+  <div class="widget" data-widget="gradNorms"></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "The gradient has length 4. After clipping at 1, its direction…", "o": ["Is unchanged", "Is rotated", "Points to the origin"], "a": 0, "e": "Dividing by a positive number keeps the direction.", "h": "g / ‖g‖."},
+    {"q": "The gradient has length 0.3. Clipping at 1 does…", "o": ["Scales it up to 1", "Nothing", "Sets it to 0"], "a": 1, "e": "Only gradients above the threshold are touched.", "h": "“when the norm was larger than the threshold”."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-batches" data-title="Minibatches and sorting by length" data-part="Part V · Training and decoding">
+  <header>
+    <div class="kicker">Training and decoding</div>
+    <h2 class="title">Minibatches and sorting by length</h2>
+    <p class="lede">Group sentences of similar length so that little computation is wasted on padding.</p>
+  </header>
+  <p>A minibatch of 80 sentences is processed together, as one block of numbers. Sentences in a block must have the same length, so short ones are padded with empty positions up to the longest one, and the time spent on padding is wasted. Grouping sentences of similar length avoids most of it.</p>
+  <div class="widget" data-widget="sortBatches"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“At each update our implementation requires time proportional to the length of the longest sentence in a minibatch. Hence, to minimize the waste of computation, before every 20-th update, we retrieved 1600 sentence pairs, sorted them according to the lengths and split them into 20 minibatches. The training data was shuffled once before training and was traversed sequentially in this manner” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. B.2</a>.</p></div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p><code>sort_k_batches = 20</code> with <code>bs = 80</code> gives the 1,600 pairs (<a class="cite" href="https://github.com/lisa-groundhog/GroundHog/blob/4d2433b6ff03da63f3619ecb3e8c501901779cdb/experiments/nmt/state.py#L255-L277">state.py, lines 255–277</a>); the batch iterator sorts each group by length (<a class="cite" href="https://github.com/lisa-groundhog/GroundHog/blob/4d2433b6ff03da63f3619ecb3e8c501901779cdb/experiments/nmt/encdec.py#L141-L157">encdec.py, lines 141–157</a>). The attention softmax is masked so padding never gets weight (<code>energy *= c_mask</code>, <a class="cite" href="https://github.com/lisa-groundhog/GroundHog/blob/4d2433b6ff03da63f3619ecb3e8c501901779cdb/experiments/nmt/encdec.py#L378">line 378</a>).</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "1,600 pairs are split into minibatches of 80. How many minibatches?", "o": ["20", "80", "1,600"], "a": 0, "e": "1600 / 80 = 20.", "h": "Divide."},
+    {"q": "Why sort only within groups of 1,600 rather than the whole corpus?", "o": ["Sorting is impossible on large data", "The order of minibatches stays mixed, so training does not see all short sentences first and all long ones last", "The paper had no reason"], "a": 1, "e": "Local sorting saves padding while keeping the stream of batches varied. (The paper states the procedure; this reason is ours.)", "h": "What would global sorting do to the order of training?"}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-beam" data-title="Beam search" data-part="Part V · Training and decoding">
+  <header>
+    <div class="kicker">Training and decoding</div>
+    <h2 class="title">Beam search</h2>
+    <p class="lede">Keep the few most probable partial translations at every step, instead of committing to one word at a time.</p>
+  </header>
+  <p>Training gives a model of \(p(y \mid x)\). Translating needs the arg max over all sentences, which cannot be enumerated. <strong>Greedy decoding</strong> picks the single most probable word at each step, but an early choice that looks good can lead nowhere. <strong>Beam search</strong> keeps the B best partial translations (the <strong>beam</strong>) and extends all of them.</p>
+  <div class="widget" data-widget="beamViz"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“Once a model is trained, we use a beam search to find a translation that approximately maximizes the conditional probability (see, e.g., Graves, 2012; Boulanger-Lewandowski et al., 2013). Sutskever et al. (2014) used this approach to generate translations from their neural machine translation model” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §4.2</a>. The paper does not say which beam size it used.</p></div>
+  <div class="callout code"><div class="ct">⌨ In the code</div><p>GroundHog’s <code>BeamSearch.search</code> (<a class="cite" href="https://github.com/lisa-groundhog/GroundHog/blob/4d2433b6ff03da63f3619ecb3e8c501901779cdb/experiments/nmt/sample.py#L47-L135">sample.py, lines 47–135</a>) runs at most 3 × (source length) steps; finished hypotheses leave the beam, which shrinks; with <code>ignore_unk</code> it sets the probability of [UNK] to zero, which is how Table 1’s “No UNK” column was produced; and it forbids &lt;end&gt; before half the source length, with the comment “TODO: report me in the paper!!!”. The beam size is a command-line argument.</p></div>
+  <p>Does a wider beam help? On the toy, measure it:</p>
+  <div class="widget" data-widget="beamSize"></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Beam size 1 is the same as…", "o": ["Greedy decoding", "Exhaustive search", "Random sampling"], "a": 0, "e": "Only the single best continuation survives each step.", "h": "Set B = 1 in the widget."},
+    {"q": "Does beam search guarantee the most probable translation?", "o": ["Yes, always", "No, only an approximation; the best sentence may fall out of the beam early", "Only for sentences under 20 words"], "a": 1, "e": "“approximately maximizes” [§4.2].", "h": "Read the paper callout."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-bleu" data-title="Measuring a translation: BLEU" data-part="Part VI · The evidence">
+  <header>
+    <div class="kicker">The evidence</div>
+    <h2 class="title">Measuring a translation: BLEU</h2>
+    <p class="lede">A number that rewards a translation for sharing short word sequences with a human reference.</p>
+  </header>
+  <p>Before the paper’s results make sense, we need its yardstick. Judging translations by hand is slow, so the field uses <strong>BLEU</strong> (Papineni et al., 2002). It compares the machine’s output with a human <strong>reference</strong> translation and asks: how many of the output’s 1-word, 2-word, 3-word and 4-word sequences (called <strong>n-grams</strong>) also appear in the reference?</p>
+  <div class="widget" data-widget="bleuCalc"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>For each \(n = 1, \dots, 4\), the <strong>clipped precision</strong> \(p_n\) is the number of output n-grams that also occur in the reference (each counted at most as many times as it occurs there) divided by the number of output n-grams. With \(c\) the output length and \(r\) the reference length, summed over the whole test set,</p>
+  \[ \text{BLEU} = 100 \cdot \text{BP} \cdot \exp\Big(\tfrac{1}{4}\textstyle\sum_{n=1}^{4} \log p_n\Big), \qquad \text{BP} = \begin{cases} 1 & c > r \\ e^{\,1 - r/c} & c \le r. \end{cases} \]
+  <p>The geometric mean punishes a candidate that gets single words right but never their order. The <strong>brevity penalty</strong> BP stops a system from scoring well by writing only the few words it is sure of.</p>
+  </div>
+  <div class="callout intuition"><div class="ct">💡 Intuition</div><p>The paper reports BLEU on the WMT’14 test set of 3,003 sentences <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §4.1</a>. BLEU is computed over the whole test set at once: counts are summed over all sentences before dividing, which is why a single sentence’s BLEU (as in the widget) is only a rough guide. Our toy scores in this book use exactly this corpus-level formula (<code>ATT.bleu</code> in <code>attn.js</code>).</p></div>
+  <p>The brevity penalty on its own:</p>
+  <div class="widget" data-widget="bpCurve"></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "The candidate has every word of the reference but in reverse order. What is its 1-gram precision p₁?", "o": ["1 (every word matches)", "0", "0.25"], "a": 0, "e": "1-grams ignore order. The 2-, 3- and 4-gram precisions are what drop.", "h": "Try it in the widget."},
+    {"q": "Why does BLEU need a brevity penalty?", "o": ["To reward long translations", "Otherwise a very short output of a few safe words could have high precision", "To penalise unknown words"], "a": 1, "e": "Precision only looks at what the output says, not what it leaves out.", "h": "Type a two-word candidate."},
+    {"q": "BLEU here is computed…", "o": ["Sentence by sentence, then averaged", "By summing n-gram counts over the whole test set first", "Only on the first 100 sentences"], "a": 1, "e": "Corpus-level BLEU: counts first, ratios after.", "h": "Read the note under the formula."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-table1" data-title="Table 1: the main result" data-part="Part VI · The evidence">
+  <header>
+    <div class="kicker">The evidence</div>
+    <h2 class="title">Table 1: the main result</h2>
+    <p class="lede">Attention wins at every training length, and on sentences with known words it matches the phrase-based system.</p>
+  </header>
+  <p>The paper trained four models: RNNencdec and RNNsearch, each on sentences of up to 30 words (“-30”) and up to 50 words (“-50”) <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §4.2</a>. Same data, same training procedure, same number of hidden units (1,000). The main change is how the decoder gets its information about the English sentence. One more run, <strong>RNNsearch-50*</strong>, was simply trained longer.</p>
+  <div class="widget" data-widget="table1"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“It is clear from the table that in all the cases, the proposed RNNsearch outperforms the conventional RNNencdec. More importantly, the performance of the RNNsearch is as high as that of the conventional phrase-based translation system (Moses), when only the sentences consisting of known words are considered. This is a significant achievement, considering that Moses uses a separate monolingual corpus (418M words) in addition to the parallel corpora we used” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §5.1</a>.</p></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>Read the table as three comparisons <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper Table 1</a>:</p>
+  <ul><li><strong>Attention vs none</strong>, same training length: 21.50 vs 13.93 (−30), 26.75 vs 17.82 (−50). About +7.6 and +8.9 BLEU.</li>
+  <li><strong>Shorter training, still better</strong>: RNNsearch-30 (21.50) beats RNNencdec-50 (17.82), though it never saw a sentence longer than 30 words.</li>
+  <li><strong>Against Moses</strong>: on all sentences Moses leads (33.30 vs 28.45 for RNNsearch-50*); on sentences without unknown words RNNsearch-50* leads (36.15 vs 35.63).</li></ul>
+  </div>
+  <div class="callout warn"><div class="ct">⚠ Careful</div><p>The “No UNK” column is a friendlier test: it keeps only sentences whose source and reference contain no word outside the 30,000-word shortlists, and the models were not allowed to write [UNK] there (Table 1’s caption). Unknown words are the neural models’ weak point, which the paper names as its main open problem (<a href="#ch-limits">Chapter 49</a>).</p></div>
+  <p>The same comparison on the toy, from the four stored toy models of Part V:</p>
+  <div class="widget" data-widget="toyTable1"></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Which comparison shows that attention, not more training data or time, explains the gain?", "o": ["RNNsearch-30 vs RNNencdec-30", "RNNsearch-50* vs Moses", "RNNsearch-50 vs RNNsearch-50*"], "a": 0, "e": "Same data, same length limit, same procedure: only the architecture differs.", "h": "Pick the pair that changes one thing."},
+    {"q": "On all test sentences, which system has the highest BLEU?", "o": ["RNNsearch-50*", "Moses", "RNNsearch-50"], "a": 1, "e": "33.30 vs 28.45. RNNsearch-50* is ahead only in the No UNK column.", "h": "Switch the column to “All”."},
+    {"q": "What extra resource does Moses use that the neural models do not?", "o": ["More parallel sentences", "A 418M-word monolingual corpus", "A larger vocabulary of 1,000,000 words"], "a": 1, "e": "§5.1. The neural models use only the parallel corpora.", "h": "Read the quotation."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-fig2" data-title="Fig. 2: what happens to long sentences" data-part="Part VI · The evidence">
+  <header>
+    <div class="kicker">The evidence</div>
+    <h2 class="title">Fig. 2: what happens to long sentences</h2>
+    <p class="lede">The conjecture, tested: without attention BLEU collapses with length; with it, RNNsearch-50 holds steady.</p>
+  </header>
+  <p>Table 1 averages over all sentences. The paper’s real question was about <strong>length</strong>: does the fixed vector fail on long sentences, and does attention fix it? Fig. 2 answers it, plotting BLEU against the length of the source sentence.</p>
+  <div class="widget" data-widget="fig2"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“We conjectured that this limitation may make the basic encoder-decoder approach to underperform with long sentences. In Fig. 2, we see that the performance of RNNencdec dramatically drops as the length of the sentences increases. On the other hand, both RNNsearch-30 and RNNsearch-50 are more robust to the length of the sentences. RNNsearch-50, especially, shows no performance deterioration even with sentences of length 50 or more” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §5.1</a>.</p></div>
+  <div class="callout intuition"><div class="ct">💡 Intuition</div><p>Three things to see: (1) both RNNencdec curves peak around 15 words and fall steadily; (2) RNNsearch-30 holds up to about 20–25 words, falls from about 30 (its training limit) and keeps falling; (3) RNNsearch-50 stays near 26–27 BLEU from 20 words to the end. At the far left every model scores lower; the paper does not discuss why.</p></div>
+  <p>Now the same experiment on the toy. The toy’s four models were trained exactly like the paper’s four, with toy limits of 12 and 20 words standing in for 30 and 50 (Part V):</p>
+  <div class="widget" data-widget="toyFig2"></div>
+  <div class="callout warn"><div class="ct">⚠ Careful</div><p>Every number in this second chart is a toy number from our 32-unit models on an artificial language, not a measurement of the paper’s systems. What carries over is the shape: fixed-vector models decline with length even inside their training range, attention models hold to their training length. One thing does not carry over, and the widget says so: our toy RNNsearch-12 falls further after its limit than the paper’s RNNsearch-30.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "In Fig. 2, which model shows no deterioration on sentences of 50 words or more?", "o": ["RNNencdec-50", "RNNsearch-30", "RNNsearch-50"], "a": 2, "e": "Its curve stays flat to the end.", "h": "Move the marker to 55."},
+    {"q": "RNNencdec-50 was trained on sentences of up to 50 words. Where does its BLEU start falling?", "o": ["Already around 20 words, well inside its training range", "Only after 50 words", "It never falls"], "a": 0, "e": "That is the bottleneck: fixed capacity, not unseen lengths.", "h": "Read the purple solid curve."},
+    {"q": "In the toy chart, what happens to toy RNNsearch-12 after 12 words?", "o": ["It falls quickly, like RNNsearch-30 after 30 words", "It stays at 100", "It rises"], "a": 0, "e": "Attention does not teach a model lengths it never trained on; it removes the fixed-vector limit inside them.", "h": "Look right of the first dotted line."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-table2" data-title="Table 2: what training cost" data-part="Part VI · The evidence">
+  <header>
+    <div class="kicker">The evidence</div>
+    <h2 class="title">Table 2: what training cost</h2>
+    <p class="lede">About five days on one GPU per model, and the arithmetic hidden in the table.</p>
+  </header>
+  <p>Appendix B lists how each model was trained: how many updates, how many passes over the data (<strong>epochs</strong>), how long, on which GPU, and the final negative log-likelihood (NLL) on the training and development sets.</p>
+  <div class="widget" data-widget="table2"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>One <strong>update</strong> uses one minibatch of 80 sentence pairs <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. B.2</a>. So for RNNsearch-50:</p>
+  \[ 2.88 \times 10^{5} \text{ updates} \times 80 = 2.30 \times 10^{7} \text{ sentence pairs seen}, \]
+  \[ \frac{2.30\times 10^{7}}{2.2 \text{ epochs}} \approx 1.05 \times 10^{7} \text{ pairs per epoch}. \]
+  <p>The paper does not give the number of sentence pairs in the training set, so this “about 10 million pairs per epoch” is our arithmetic, not a reported figure. It counts only the pairs short enough for that model (up to 50 words).</p>
+  </div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>Table 2’s caption: “Each update corresponds to updating the parameters once using a single minibatch. One epoch is one pass through the training set. NLL is the average conditional log-probabilities of the sentences in either the training set or the development set. Note that the lengths of the sentences differ” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper Table 2</a>.</p></div>
+  <div class="callout intuition"><div class="ct">💡 Intuition</div><p>Why are attention models slower per update? Every French word computes a score for every English word (<a href="#ch-cost">Chapter 32</a>), and the score network runs over all \(T_x\) annotations at each of the \(T_y\) steps. In the same ~110 hours RNNsearch-50 made 2.88×10⁵ updates while RNNencdec-50 made 6.00×10⁵ <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper Table 2</a>.</p></div>
+  <p>And the toy’s own training log, for comparison:</p>
+  <div class="widget" data-widget="toyTable2"></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "How many sentence pairs does one update use?", "o": ["1", "80", "1600"], "a": 1, "e": "Minibatches of 80; 1,600 is the number fetched and sorted for 20 minibatches.", "h": "App. B.2."},
+    {"q": "Why should the NLL of RNNsearch-30 not be compared with that of RNNsearch-50?", "o": ["They used different GPUs", "NLL is per sentence, and the -30 and -50 training sets have sentences of different lengths", "One was trained longer"], "a": 1, "e": "Longer sentences have larger per-sentence NLL. Compare within a training length.", "h": "“Note that the lengths of the sentences differ”."},
+    {"q": "Roughly how long did each model (except RNNsearch-50*) train?", "o": ["About 4.5 days (108–113 hours)", "About 4.5 hours", "About a month"], "a": 0, "e": "The text says “approximately 5 days” [§4.2]; Table 2 gives the exact hours.", "h": "Read the hours column."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-fig3" data-title="Fig. 3: seeing the alignments" data-part="Part VI · The evidence">
+  <header>
+    <div class="kicker">The evidence</div>
+    <h2 class="title">Fig. 3: seeing the alignments</h2>
+    <p class="lede">Plot α as a grid of grey squares and the model shows you which English words it read for each French word.</p>
+  </header>
+  <p>Because \(\alpha_{ij}\) is a probability over English positions, all of the α’s for one sentence form a matrix: a row for each French word, a column for each English word. Draw it in greyscale (0 black, 1 white) and you get the paper’s Fig. 3.</p>
+  <div class="widget" data-widget="fig3"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“We can see from the alignments in Fig. 3 that the alignment of words between English and French is largely monotonic. We see strong weights along the diagonal of each matrix. However, we also observe a number of non-trivial, non-monotonic alignments. Adjectives and nouns are typically ordered differently between French and English, and we see an example in Fig. 3 (a). … The RNNsearch was able to correctly align [zone] with [Area], jumping over the two words ([European] and [Economic]), and then looked one word back at a time to complete the whole phrase” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §5.2.1</a>.</p></div>
+  <div class="callout warn"><div class="ct">⚠ Careful</div><p>This grid is a schematic: we marked the brightest cell or two of each row in Paper Fig. 3 (a) and (d) by eye and drew them as white. It reproduces where the model looked, not the exact α values. For the real image see the paper (page 6).</p></div>
+  <p>Nobody told the model about word alignment. It was trained only to make correct French likely, and the alignments are a by-product of that. The toy shows the same: type any toy sentence.</p>
+  <div class="widget" data-widget="toyAlign"></div>
+  <div class="callout intuition"><div class="ct">💡 Intuition</div><p>The toy language was designed with English–French word order differences of the same kind as Fig. 3 (a): adjectives follow the noun in French and come in mirror order. So the toy’s α matrix shows the same “jump to the noun, then step back” pattern. Toy weights, toy sentences.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "What does one row of the Fig. 3 matrix show?", "o": ["The weights α over all English words for one French word", "The weights for one English word over all French words", "The decoder’s hidden state"], "a": 0, "e": "Each row is one softmax, so each row sums to 1.", "h": "Rows are the generated French."},
+    {"q": "For “zone économique européenne”, the model looked at…", "o": ["European, then Economic, then Area", "Area, then Economic, then European", "Area three times"], "a": 1, "e": "It jumped over two words to the noun, then stepped back one word at a time.", "h": "Read rows 5–7 of plot (a)."},
+    {"q": "How did the model learn to align?", "o": ["From hand-made alignment data", "Only from translation pairs, because aligning helps it predict the French words", "From the Moses system"], "a": 1, "e": "The alignment model is trained jointly with everything else, by the same log-likelihood.", "h": "“jointly trained”."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-softhard" data-title="Soft versus hard alignment" data-part="Part VI · The evidence">
+  <header>
+    <div class="kicker">The evidence</div>
+    <h2 class="title">Soft versus hard alignment</h2>
+    <p class="lede">Why looking at two words at once can be exactly right: the French article depends on the noun after it.</p>
+  </header>
+  <p>A <strong>hard alignment</strong> links each French word to exactly one English word, as older statistical systems did. RNNsearch’s <strong>soft alignment</strong> spreads weight over several. The paper argues that soft is better, with an example from Fig. 3 (d).</p>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“Consider the source phrase [the man] which was translated into [l’ homme]. Any hard alignment will map [the] to [l’] and [man] to [homme]. This is not helpful for translation, as one must consider the word following [the] to determine whether it should be translated into [le], [la], [les] or [l’]. Our soft-alignment solves this issue naturally by letting the model look at both [the] and [man]” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §5.2.1</a>.</p></div>
+  <div class="widget" data-widget="softHard"></div>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <p>The widget replaces the trained \(\alpha_{i\cdot}\) by a one-hot vector and recomputes only the output step: \(c_i = \sum_j \alpha_{ij} h_j\) <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper Eq. 5</a>, then the deep output and the softmax. The decoder state \(s_{i-1}\) and the previous word are left unchanged. That isolates the question: what does the context vector alone contribute to choosing the article?</p>
+  </div>
+  <div class="callout intuition"><div class="ct">💡 Intuition</div><p>The paper adds a second benefit: soft alignment “naturally deals with source and target phrases of different lengths, without requiring a counter-intuitive way of mapping some words to or from nowhere ([NULL])” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §5.2.1</a>. In the toy, “a dit” style splits do not occur, but adjective jumps do: look at how weight spreads in <a href="#ch-fig3">Chapter 45</a>.</p></div>
+  <div class="callout warn"><div class="ct">⚠ Careful</div><p>In the toy the bidirectional encoder already carries some news of the noun into the annotation of “the” (Part II), so a hard alignment on “the” is sometimes still enough. Often it is not: in the first example the toy then picks “la” instead of “l’”. Notice also that the toy itself prefers to look mostly at the noun. Toy probabilities, not the paper’s.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Why can’t “the” be translated alone?", "o": ["The French article depends on the gender, number and first letter of the following noun", "“the” has no French translation", "Because it is the first word"], "a": 0, "e": "le, la, l’ or les: you need the noun.", "h": "§5.2.1."},
+    {"q": "What does a soft alignment let the decoder do here?", "o": ["Skip the article", "Combine the annotations of “the” and the noun in one context vector", "Write two words at once"], "a": 1, "e": "c_i is a weighted mix; weight on both gives both.", "h": "Eq. (5)."},
+    {"q": "Besides choosing words like l’, what other advantage of soft alignment does the paper mention?", "o": ["Source and target phrases of different lengths need no [NULL] mapping", "It is faster to compute", "It needs no softmax"], "a": 0, "e": "§5.2.1 cites Koehn (2010) for the [NULL] trick of hard-alignment systems.", "h": "Read the callout."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-long" data-title="Long sentences, up close" data-part="Part VI · The evidence">
+  <header>
+    <div class="kicker">The evidence</div>
+    <h2 class="title">Long sentences, up close</h2>
+    <p class="lede">The encoder–decoder keeps writing fluent French but forgets what the English said; RNNsearch keeps the meaning.</p>
+  </header>
+  <p>BLEU curves hide what goes wrong. The paper therefore shows two long test sentences, each about 40 words, with both models’ translations <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §5.2.2</a>. Here are the parts where they part ways:</p>
+  <div class="widget" data-widget="longSent"></div>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“This is likely due to the fact that the RNNsearch does not require encoding a long sentence into a fixed-length vector perfectly, but only accurately encoding the parts of the input sentence that surround a particular word” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §5.2.2</a>.</p></div>
+  <p>The same thing happens in miniature with the toys. These sentences are within both toys’ training range (up to 20 words):</p>
+  <div class="widget" data-widget="toyLong"></div>
+  <div class="callout intuition"><div class="ct">💡 Intuition</div><p>The pattern matches the paper’s: the encoder–decoder’s output still looks like toy French (right articles, “et”, verbs in place), but nouns and adjectives get replaced by others. Its single vector remembered the sentence’s shape better than its content. Appendix C of the paper (Table 3) shows three long sentences with a reference translation and Google Translate’s output of the time alongside.</p></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "In the paper’s first example, what did RNNencdec-50 write for “based on his status as a health care worker”?", "o": ["Nothing", "A phrase meaning “based on his state of health”", "An exact translation"], "a": 1, "e": "Fluent French, wrong meaning.", "h": "Read the table."},
+    {"q": "Why does RNNsearch not need to squeeze the whole sentence into one vector?", "o": ["Each French word gets its own context vector built from the annotations around the relevant English words", "It uses a longer vector", "It translates only short sentences"], "a": 0, "e": "“only accurately encoding the parts of the input sentence that surround a particular word”.", "h": "§5.2.2."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-related" data-title="Related work: who else aligned?" data-part="Part VI · The evidence">
+  <header>
+    <div class="kicker">The evidence</div>
+    <h2 class="title">Related work: who else aligned?</h2>
+    <p class="lede">Graves’s handwriting model also learned where to look, but only forwards; translation needs to look back.</p>
+  </header>
+  <p>The paper places its idea against earlier work <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §6</a>. The closest is Graves (2013), who generated handwriting from a text: the network chose which letter to draw using a mixture of Gaussian “windows” over the characters.</p>
+  <div class="callout paper"><div class="ct">📄 In the paper</div><p>“More specifically, his alignment was restricted to predict the location such that the location increases monotonically. The main difference from our approach is that, in (Graves, 2013), the modes of the weights of the annotations only move in one direction. In the context of machine translation, this is a severe limitation, as (long-distance) reordering is often needed to generate a grammatically correct translation (for instance, English-to-German)” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §6.1</a>.</p></div>
+  <div class="widget" data-widget="monotonic"></div>
+  <div class="callout intuition"><div class="ct">💡 Intuition</div><p>For handwriting this restriction is natural: you write letters in order. For translation it breaks on every reordering, and the toy language has plenty (every French noun phrase with adjectives). RNNsearch pays for its freedom with cost: it scores every English word for every French word (<a href="#ch-cost">Chapter 32</a>).</p></div>
+  <p>The paper also surveys neural networks in statistical translation <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §6.2</a>: earlier systems used a neural network as one feature among many, for example to score phrase pairs (Schwenk, 2012) or to rescore candidate translations. Like the encoder–decoder of Cho et al. (2014a) and Sutskever et al. (2014), RNNsearch is instead a complete translation system on its own, trained end to end.</p>
+  <div class="quiz"><script type="application/json">[
+    {"q": "What restriction did Graves (2013) put on the attention window?", "o": ["Its position could only move forward", "It could only look at one character", "It had a fixed width"], "a": 0, "e": "Monotonic location: fine for handwriting, bad for reordering.", "h": "§6.1."},
+    {"q": "Why is that a problem for English→French?", "o": ["French is written right to left", "Some French words must look back at earlier English words, e.g. adjectives after the noun", "French sentences are shorter"], "a": 1, "e": "zone économique européenne looks at Area, then back to Economic and European.", "h": "Try the widget with “the European economic area”."}
+  ]</script></div>
+</section>
+
+<section class="chapter" id="ch-limits" data-title="Limits and where this leads" data-part="Part VI · The evidence">
+  <header>
+    <div class="kicker">The evidence</div>
+    <h2 class="title">Limits and where this leads</h2>
+    <p class="lede">Rare words, quadratic cost and a sequential decoder were left open; dot-product attention and the Transformer came next.</p>
+  </header>
+  <p>The paper ends with one open problem: “One of challenges left for the future is to better handle unknown, or rare words. This will be required for the model to be more widely used and to match the performance of current state-of-the-art machine translation systems in all contexts” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §7</a>. Its 30,000-word shortlists turn every rarer word into [UNK]; the gap between the All and No UNK columns of Table 1 is the price.</p>
+  <p>Other limits are visible in the book:</p>
+  <div class="callout math"><div class="ct">∑ The math</div>
+  <ul><li><strong>Cost.</strong> Every French word scores every English word: \(T_x \cdot T_y\) scores per sentence. The paper says this “is not severe with the task of translation in which most of input and output sentences are only 15–40 words. However, this may limit the applicability of the proposed scheme to other tasks” <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §6.1</a>.</li>
+  <li><strong>Sequential.</strong> The encoder reads one word at a time and the decoder writes one word at a time, so long sentences take many sequential steps on a GPU.</li>
+  <li><strong>Unstated details.</strong> The paper does not give its beam size; the GroundHog code takes it as a command-line argument and also blocks [UNK] and short outputs during search (<a href="#ch-beam">Chapter 40</a>).</li></ul>
+  </div>
+  <div class="widget" data-widget="scoreFamilies"></div>
+  <p>Attention itself spread fast. Luong, Pham and Manning (2015) compared simpler <strong>multiplicative</strong> scores (a dot product, or \(s^\top W h_j\)) with this paper’s additive one. Vaswani et al. (2017) dropped the recurrent networks entirely and built a translator out of scaled dot-product attention alone: the <a href="../transformer/">Transformer (lesson 8)</a>. The vocabulary of this paper (queries, annotations as keys and values, weights from a softmax) is the vocabulary of every model after it: <a href="../bert/">BERT (9)</a>, <a href="../gpt3/">GPT-3 (10)</a>, <a href="../t5/">T5 (11)</a>.</p>
+  <div class="callout intuition"><div class="ct">💡 Intuition</div><p>The main lesson of this paper stays true for its successors. A model should not have to compress everything it read into one fixed-size vector. Let it look back at the pieces when it needs them, and let it learn where to look.</p></div>
+  <p>The unknown-word problem in miniature:</p>
+  <div class="widget" data-widget="unkDemo"></div>
+  <div class="quiz"><script type="application/json">[
+    {"q": "Which open problem does the paper itself name in its conclusion?", "o": ["Handling unknown or rare words", "Speed on GPUs", "Translating into German"], "a": 0, "e": "§7.", "h": "Read the first quotation."},
+    {"q": "For a 40-word source and 40-word translation, how many attention scores does RNNsearch compute?", "o": ["40", "80", "1,600"], "a": 2, "e": "T_x × T_y = 40 × 40.", "h": "One score per pair of positions."},
+    {"q": "Which later model is built from dot-product attention without any RNN?", "o": ["Seq2Seq", "The Transformer", "Word2Vec"], "a": 1, "e": "Lesson 8.", "h": "“Attention is all you need”."}
+  ]</script></div>
+</section>
+
+
+<section class="chapter" id="ch-cheatsheet" data-title="Equation cheat sheet" data-part="Back matter" data-nonum>
+  <header>
+    <div class="kicker">Back matter</div>
+    <h2 class="title">Equation cheat sheet</h2>
+    <p class="lede">Every formula of the paper (and the few it uses without printing), in one place.</p>
+  </header>
+  <div class="callout math"><div class="ct">∑ The framework (§2)</div>
+    <p><b>Translation as a conditional probability</b> <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §2</a>: \(\; \hat y = \arg\max_y p(y \mid x)\)</p>
+    <p><b>Encoder</b> <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper Eq. 1</a>: \(\; h_t = f(x_t, h_{t-1}), \quad c = q(\{h_1, \dots, h_{T_x}\})\)</p>
+    <p><b>Chain rule</b> <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper Eq. 2</a>: \(\; p(y) = \prod_{t=1}^{T} p(y_t \mid \{y_1, \dots, y_{t-1}\}, c)\)</p>
+    <p><b>Encoder–decoder output</b> <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper Eq. 3</a>: \(\; p(y_t \mid \{y_1, \dots, y_{t-1}\}, c) = g(y_{t-1}, s_t, c)\)</p>
+  </div>
+  <div class="callout math"><div class="ct">∑ RNNsearch (§3)</div>
+    <p><b>Output with a context per word</b> <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper Eq. 4</a>: \(\; p(y_i \mid y_1, \dots, y_{i-1}, x) = g(y_{i-1}, s_i, c_i), \quad s_i = f(s_{i-1}, y_{i-1}, c_i)\)</p>
+    <p><b>Context vector</b> <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper Eq. 5</a>: \(\; c_i = \sum_{j=1}^{T_x} \alpha_{ij} h_j\)</p>
+    <p><b>Weights and alignment model</b> <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper Eq. 6</a>: \(\; \alpha_{ij} = \dfrac{\exp(e_{ij})}{\sum_{k=1}^{T_x} \exp(e_{ik})}, \quad e_{ij} = a(s_{i-1}, h_j)\)</p>
+    <p><b>Annotation</b> <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper Eq. 7</a>: \(\; h_j = \big[\overrightarrow{h}_j^\top ; \overleftarrow{h}_j^\top\big]^\top\)</p>
+    <p><b>Alignment model</b> <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.1.2</a>: \(\; a(s_{i-1}, h_j) = v_a^\top \tanh(W_a s_{i-1} + U_a h_j)\)</p>
+  </div>
+  <div class="callout math"><div class="ct">∑ The details (App. A.1–A.2)</div>
+    <p><b>Gated hidden unit</b> <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.1.1</a>: \(\; s_i = (1 - z_i) \circ s_{i-1} + z_i \circ \tilde s_i\)</p>
+    <p>\(\tilde s_i = \tanh\big(W e(y_{i-1}) + U[r_i \circ s_{i-1}] + C c_i\big), \quad z_i = \sigma\big(W_z e(y_{i-1}) + U_z s_{i-1} + C_z c_i\big), \quad r_i = \sigma\big(W_r e(y_{i-1}) + U_r s_{i-1} + C_r c_i\big)\)</p>
+    <p><b>Encoder (forward; the backward RNN is the same, reading right to left)</b> <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.2.1</a>: \(\; \overrightarrow{h}_i = (1 - \overrightarrow{z}_i) \circ \overrightarrow{h}_{i-1} + \overrightarrow{z}_i \circ \tanh\big(\overrightarrow{W} \bar E x_i + \overrightarrow{U}[\overrightarrow{r}_i \circ \overrightarrow{h}_{i-1}]\big)\), gates as above without \(c\), \(\overrightarrow{h}_0 = 0\)</p>
+    <p><b>First decoder state</b> <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.2.2</a>: \(\; s_0 = \tanh\big(W_s \overleftarrow{h}_1\big)\)</p>
+    <p><b>Deep output with maxout</b> <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.2.2</a>: \(\; p(y_i \mid s_i, y_{i-1}, c_i) \propto \exp\big(y_i^\top W_o t_i\big), \quad t_i = \big[\max\{\tilde t_{i,2j-1}, \tilde t_{i,2j}\}\big]_{j=1,\dots,l}^\top, \quad \tilde t_i = U_o s_{i-1} + V_o E y_{i-1} + C_o c_i\)</p>
+    <p><b>RNNencdec as a special case</b> <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.2.2</a>: fix \(c_i = \overrightarrow{h}_{T_x}\).</p>
+    <p><b>Sizes</b> <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. A.2.3</a>: \(n = 1000\), \(m = 620\), \(l = 500\), \(n' = 1000\); shortlists of 30,000 words per language <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §4.1</a>.</p>
+  </div>
+  <div class="callout math"><div class="ct">∑ Training and evaluation (App. B, §5)</div>
+    <p><b>Objective</b>: maximise \(\tfrac1N \sum_k \log p(y^{(k)} \mid x^{(k)})\) over minibatches of 80 sentence pairs <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper §4.2</a>.</p>
+    <p><b>Initialisation</b> <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. B.1</a>: recurrent \(U, U_z, U_r\) (and their encoder versions) random orthogonal; \(W_a, U_a\) from \(\mathcal N(0, 0.001^2)\); \(v_a\) and biases 0; all other weights from \(\mathcal N(0, 0.01^2)\).</p>
+    <p><b>Adadelta</b> <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. B.2</a> (\(\rho = 0.95,\ \epsilon = 10^{-6}\)): \(\; E[g^2] \leftarrow \rho E[g^2] + (1-\rho) g^2,\;\; \Delta = -\dfrac{\sqrt{E[\Delta^2] + \epsilon}}{\sqrt{E[g^2] + \epsilon}}\, g,\;\; E[\Delta^2] \leftarrow \rho E[\Delta^2] + (1-\rho)\Delta^2\)</p>
+    <p><b>Gradient clipping</b> <a class="cite" href="https://arxiv.org/abs/1409.0473">Paper App. B.2</a>: if \(\lVert g \rVert_2 > 1\), \(g \leftarrow g / \lVert g \rVert_2\).</p>
+    <p><b>Softmax</b>: \(p_k = e^{z_k} / \sum_{k'} e^{z_{k'}}\) &nbsp; <b>BLEU</b>: \(100 \cdot \min(1, e^{1-r/c}) \cdot (\prod_{n=1}^4 p_n)^{1/4}\)</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch-glossary" data-title="Glossary" data-part="Back matter" data-nonum>
+  <header>
+    <div class="kicker">Back matter</div>
+    <h2 class="title">Glossary</h2>
+  </header>
+  <dl class="glossary" data-terms="Backpropagation; Corpus; Dimension; Dot product; Embedding; Epoch; Gradient; Matrix; Sigmoid; Softmax; Tanh; Vector; Vocabulary">
+    <dt>Adadelta</dt><dd>An optimizer that sets each weight’s step size from running averages of past gradients and past steps; used by the paper.</dd>
+    <dt>Alignment</dt><dd>Which source words correspond to which target word. In RNNsearch it is soft: a weight α<sub>ij</sub> for every pair.</dd>
+    <dt>Alignment model (a)</dt><dd>The small network that scores how well English position j matches French position i: \(v_a^\top \tanh(W_a s_{i-1} + U_a h_j)\).</dd>
+    <dt>Annotation (h<sub>j</sub>)</dt><dd>The encoder’s vector for English word j: forward and backward states side by side.</dd>
+    <dt>Attention</dt><dd>The general name, given later, for this paper’s mechanism: score, softmax, weighted sum.</dd>
+    <dt>Beam search</dt><dd>Keeping the B most probable partial translations at every step.</dd>
+    <dt>Bidirectional RNN (BiRNN)</dt><dd>Two recurrent networks reading the sentence left-to-right and right-to-left.</dd>
+    <dt>BLEU</dt><dd>A translation score counting shared n-grams (n = 1…4) with a reference, with a brevity penalty.</dd>
+    <dt>Bottleneck</dt><dd>The single fixed-length vector c of the encoder–decoder, conjectured to limit long sentences.</dd>
+    <dt>Context vector (c<sub>i</sub>)</dt><dd>The weighted sum of annotations the decoder reads for French word i.</dd>
+    <dt>Decoder</dt><dd>The network that writes the translation one word at a time.</dd>
+    <dt>Deep output</dt><dd>An extra hidden layer between the decoder state and the word probabilities; maxout in this paper.</dd>
+    <dt>Encoder</dt><dd>The network that reads the source sentence.</dd>
+    <dt>Gated hidden unit (GRU)</dt><dd>A recurrent unit with an update gate z and a reset gate r (Cho et al., 2014a).</dd>
+    <dt>Gradient clipping</dt><dd>Shrinking the gradient when its length is above a threshold (1 in the paper).</dd>
+    <dt>Greedy decoding</dt><dd>Always taking the most probable next word (beam size 1).</dd>
+    <dt>Hard alignment</dt><dd>Linking each target word to exactly one source word.</dd>
+    <dt>Maxout</dt><dd>A unit that outputs the larger of two (here) linear values.</dd>
+    <dt>Minibatch</dt><dd>The group of sentence pairs (80 in the paper) used for one update.</dd>
+    <dt>Moses</dt><dd>The open-source phrase-based translation system the paper compares with.</dd>
+    <dt>n-gram</dt><dd>A run of n words.</dd>
+    <dt>Negative log-likelihood (NLL)</dt><dd>Minus the log-probability the model gives the correct translation; the training loss.</dd>
+    <dt>Parallel corpus</dt><dd>Sentences paired with their translations.</dd>
+    <dt>Reset gate (r)</dt><dd>Decides how much of the previous state is used to build the new candidate.</dd>
+    <dt>RNNencdec</dt><dd>The paper’s name for the basic encoder–decoder baseline.</dd>
+    <dt>RNNsearch</dt><dd>The paper’s name for its model with attention.</dd>
+    <dt>Shortlist</dt><dd>The 30,000 most frequent words per language; every other word becomes [UNK].</dd>
+    <dt>Soft alignment</dt><dd>Weights α<sub>ij</sub> that spread over several source words and sum to 1.</dd>
+    <dt>Teacher forcing</dt><dd>Feeding the correct previous word during training.</dd>
+    <dt>UNK</dt><dd>The symbol for a word outside the shortlist.</dd>
+    <dt>Update gate (z)</dt><dd>Decides how much the state changes: z = 0 keeps the old state, z = 1 replaces it.</dd>
+    <dt>Vanishing gradient</dt><dd>A learning signal that shrinks with every step backwards through time.</dd>
+  </dl>
+</section>
+
+<section class="chapter" id="ch-refs" data-title="Sources and further reading" data-part="Back matter" data-nonum>
+  <header>
+    <div class="kicker">Back matter</div>
+    <h2 class="title">Sources and further reading</h2>
+  </header>
+  <ul>
+    <li><b>The paper:</b> Dzmitry Bahdanau, Kyunghyun Cho and Yoshua Bengio. <a href="https://arxiv.org/abs/1409.0473">Neural Machine Translation by Jointly Learning to Align and Translate</a>. ICLR 2015. Quoted from arXiv version 7 (19 May 2016), “Published as a conference paper at ICLR 2015”, including Appendices A–C.</li>
+    <li><b>Authors’ code:</b> <a href="https://github.com/lisa-groundhog/GroundHog/tree/4d2433b6ff03da63f3619ecb3e8c501901779cdb">lisa-groundhog/GroundHog</a> at commit 4d2433b (BSD-3-Clause, © 2014 LISA lab, University of Montréal), named in the paper’s footnote 4. Most cited: <a href="https://github.com/lisa-groundhog/GroundHog/blob/4d2433b6ff03da63f3619ecb3e8c501901779cdb/experiments/nmt/encdec.py">experiments/nmt/encdec.py</a> (RecurrentLayerWithSearch L188–499, Maxout L541–558, batch sorting L141–157, decoder L963–1171, bidirectional encoder L1323–1353), <a href="https://github.com/lisa-groundhog/GroundHog/blob/4d2433b6ff03da63f3619ecb3e8c501901779cdb/experiments/nmt/state.py">state.py</a> (settings; <code>prototype_search_state</code> is RNNsearch-50), <a href="https://github.com/lisa-groundhog/GroundHog/blob/4d2433b6ff03da63f3619ecb3e8c501901779cdb/experiments/nmt/sample.py">sample.py</a> (beam search) and <a href="https://github.com/lisa-groundhog/GroundHog/blob/4d2433b6ff03da63f3619ecb3e8c501901779cdb/groundhog/trainer/SGD_adadelta.py">groundhog/trainer/SGD_adadelta.py</a> (Adadelta and clipping).</li>
+    <li><b>In this book:</b> <a href="attn.js">attn.js</a> (vector autograd, the gated unit, the bidirectional encoder, additive attention, maxout output, Adadelta, Adam, clipping, beam search, BLEU), <a href="toy.js">toy.js</a> (the toy English–French language), <a href="toy-weights.js">toy-weights.js</a> and <a href="toy-results.js">toy-results.js</a> (four stored trained toys and their results), <a href="common.js">common.js</a>, <a href="ui.js">ui.js</a>, and the widget files.</li>
+    <li><b>Background cited by the paper:</b> Cho et al. (2014a), the RNN encoder–decoder and the gated unit; Sutskever, Vinyals &amp; Le (2014), sequence to sequence learning; Cho et al. (2014b) and Pouget-Abadie et al. (2014), the fall of BLEU with length; Schuster &amp; Paliwal (1997), bidirectional RNNs; Hochreiter &amp; Schmidhuber (1997), the LSTM; Bengio, Simard &amp; Frasconi (1994), long-term dependencies; Pascanu et al. (2013, 2014), clipping and deep output; Goodfellow et al. (2013), maxout; Zeiler (2012), Adadelta; Graves (2013), handwriting synthesis with a monotonic window; Koehn, Och &amp; Marcu (2003) and Koehn (2010), phrase-based translation.</li>
+    <li><b>Not cited by the paper:</b> Papineni et al. (2002), “BLEU: a Method for Automatic Evaluation of Machine Translation”, the metric of all its tables; and, after this paper, Luong, Pham &amp; Manning (2015), “Effective Approaches to Attention-based Neural Machine Translation” (multiplicative scores); Vaswani et al. (2017), “Attention Is All You Need”.</li>
+    <li><b>In this collection:</b> earlier, <a href="../seq2seq/">Seq2Seq (6)</a> and <a href="../adam/">Adam (3)</a>; next, <a href="../transformer/">the Transformer (8)</a>.</li>
+  </ul>
+  <p class="small">Figures: the paper’s figures are not reproduced. Fig. 1 is redrawn; Fig. 2 is redrawn from values read by eye (marked ≈); Fig. 3 (a) and (d) are drawn as schematics of the brightest cells; only short fragments of the long-sentence examples (§5.2.2, Table 3) are quoted. The toy language and its sentences are our own, made up for this book.</p>
+</section>
+
+<nav class="lesson-pager" id="lessonPager" aria-label="Previous and next lessons"></nav>
+
+<footer class="book-foot">Bahdanau Attention Interactive Web Book, lesson 7 of <a href="../">Modern AI in 49 Papers</a>. An independent educational companion to Bahdanau, Cho &amp; Bengio (ICLR 2015), not an official publication of the authors; all interactive models run locally in your browser.</footer>
+
+</main>
+</div>
+
+<!-- Order matters: catalogue + glossary + lesson-nav (fill the page) → core (engine) → shared libraries → refreshers → this book's model, toy language, stored weights and results, helpers and widgets. -->
+<script src="../collection.js"></script>
+<script src="../shared/glossary.js"></script>
+<script src="../shared/lesson-nav.js"></script>
+<script src="../shared/core.js"></script>
+<script src="../shared/lib/math.js"></script>
+<script src="../shared/lib/nn.js"></script>
+<script src="../shared/widgets/refreshers.js"></script>
+<script src="attn.js"></script>
+<script src="toy.js"></script>
+<script src="toy-weights.js"></script>
+<script src="toy-results.js"></script>
+<script src="common.js"></script>
+<script src="ui.js"></script>
+<script src="widgets-found.js"></script>
+<script src="widgets-read.js"></script>
+<script src="widgets-bottle.js"></script>
+<script src="widgets-attn.js"></script>
+<script src="widgets-train.js"></script>
+<script src="widgets-evidence.js"></script>
+<script src="widgets-more.js"></script>
+</body>
+</html>
